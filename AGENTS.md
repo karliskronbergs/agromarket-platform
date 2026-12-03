@@ -7,3 +7,103 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# lauks24.lv — project context
+
+A map-first agricultural marketplace for Latvia: businesses get a profile pinned
+on the map, and list things for sale or wanted (sludinājumi). Next.js 16 (App
+Router, Turbopack), Supabase (Postgres + Auth + Storage + Realtime), hosted on
+Vercel, localized with next-intl (`lv` default, `en`).
+
+## Related repo
+
+`izsole-lauks24` (izsole.lauks24.lv, a live cattle-auction app) is a **separate
+repo with no GitHub remote** — it deploys straight via `vercel --prod --yes`,
+not git push. It shares this project's Supabase project (same Postgres
+instance, same `auth.users`): the login cookie is scoped to `.lauks24.lv` in
+production, so signing in on either site signs you into both. The `auctions`,
+`lots`, `bids`, and `bidder_profiles` tables live in this same database.
+
+## Deploy workflow
+
+- This repo (`agromarket-platform`): GitHub-integrated with Vercel — push to
+  `origin/main` and Vercel auto-deploys. **Push immediately after every
+  commit, no confirmation needed** (standing preference).
+- `izsole-lauks24`: no remote, no CI. Deploy with `vercel --prod --yes` from
+  that repo's directory, immediately after committing there too.
+- CI here (`.github/workflows/ci.yml`): typecheck (`tsc --noEmit`) → unit
+  tests (`npm test`) → `npm run build`, on every push/PR to `main`. No GitHub
+  secrets are configured or needed — every route in this app renders on
+  demand (`ƒ` in the build output, not `○` static), so the Supabase/Resend/
+  Turnstile env reads never execute during `next build`.
+- `izsole-lauks24` has no CI (no remote to run it on) — a `prebuild` npm
+  script runs `vitest run` before `next build`, so a failing test fails the
+  Vercel build itself instead.
+
+## Testing
+
+Vitest (`npm test` / `npx vitest run`), tests live beside their source as
+`*.test.ts` (e.g. `src/lib/categories.test.ts`). Coverage today is the pure
+category-tree logic only — most of the app has none yet. Playwright is
+installed but used ad hoc for manual visual verification (screenshot a local
+`npm run build && npm run start -- -p 3100` against the design prototypes in
+`design_handoff_v2/`), not as an automated suite.
+
+## Domain / DNS / email
+
+- lauks24.lv's DNS is managed in **Vercel Domains**, not an external
+  registrar. Canonical site URL (`NEXT_PUBLIC_SITE_URL`) is
+  `https://www.lauks24.lv` — the bare apex 308-redirects to `www`, matching
+  that canonical.
+- `info@lauks24.lv` forwards via **ImprovMX** (MX/SPF records live in Vercel
+  DNS) to a personal inbox. Outbound transactional email goes through
+  **Resend** (backed by AWS SES).
+
+## Data model essentials
+
+- `categories`: a self-referencing tree, **3–4 levels deep in reality**.
+  `src/lib/categories.ts` has the traversal helpers — use
+  `flattenCategoryTree` when you need every descendant, never just
+  `.children` (that only gets direct children).
+- `listings` belongs to a `profiles` row + a `categories` row. `site_settings`
+  is a flat key/value table (e.g. logo URL).
+
+## Sharp edges hit in production (don't reintroduce these)
+
+- **Double-counting in multi-select category pickers.** When both a category
+  and one of its own descendants can be checked at once, only the topmost
+  checked node in a branch should count toward a total — an ancestor's count
+  already rolls up its checked descendants. See `hasCheckedAncestor` /
+  `sumTopmostCheckedCounts` in `categories.ts`, and their tests.
+- **A root category can bundle heterogeneous branches.** E.g. Lopkopība
+  contains animals *and* several unrelated equipment groups. Don't pick a
+  filter panel from the root category id alone — the most specific selected
+  subcategory is the real signal (see `effectiveCategoryId` in
+  `map-view.tsx`).
+- **Querying a not-yet-migrated column fails the whole Supabase query**, not
+  just that column. When a new DB column might not exist yet in every
+  environment, fetch it in an independent query from the rest, or the
+  already-working fields silently break too.
+- **React bubbles synthetic events by component tree, not DOM tree.** A
+  `createPortal`-ed child's native events (e.g. `wheel`) still reach an
+  ancestor's handler in the component tree even though the DOM node lives
+  elsewhere (`document.body`). Guard portaled-dropdown event handlers
+  accordingly (see `category-filter-bar.tsx`'s wheel handler).
+- **A derived timestamp that lives in a column has to be kept in sync by
+  every write path that touches it.** `auctions.current_end_at` (izsole-
+  lauks24) is the actual countdown target, separate from
+  `scheduled_end_at`; an edit that changes the schedule without resyncing
+  `current_end_at` leaves a "live" auction showing as ended. See
+  `auction-edit-form.tsx`.
+
+## Tooling notes
+
+- PowerShell `cd`/`Set-Location` does **not** persist across tool calls in
+  this harness — it resets to the primary working directory every time. For
+  any command that must run in `izsole-lauks24` (or anywhere else), use
+  `cmd /c "cd /d <path> && <command>"` as one atomic invocation.
+- `design_handoff_v2/` holds the design prototypes (`.dc.html` files) and
+  written specs (e.g. `MAP_PANEL_SPEC.md`, `FLUID.md`) — treat these as the
+  literal source of truth for pixel values. When a written spec is
+  ambiguous, open the actual prototype with Playwright and read its
+  `getComputedStyle()`/`getBoundingClientRect()` rather than guessing.
