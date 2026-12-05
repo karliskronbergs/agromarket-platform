@@ -1,3 +1,5 @@
+import { priceUnitSuffix } from "@/lib/format";
+
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lauks24.lv";
 
 // JSON-LD is embedded via dangerouslySetInnerHTML inside a literal <script>
@@ -87,7 +89,10 @@ export function buildListingProductJsonLd({
       price: listing.price,
       priceCurrency: "EUR",
       valueAddedTaxIncluded: !listing.price_plus_vat,
-      ...(listing.price_unit ? { unitText: listing.price_unit } : {}),
+      // priceUnitSuffix is the same locale-aware label shown on the page
+      // itself ("bale" -> "rullis" in Latvian) -- raw price_unit would have
+      // said "bale" even here, out of step with what the listing displays.
+      ...(listing.price_unit ? { unitText: priceUnitSuffix(listing.price_unit, locale).replace(/^\//, "") } : {}),
     };
   }
 

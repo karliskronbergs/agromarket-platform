@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { buildCategoryTree, type CategoryRow } from "@/lib/categories";
-import { getAttributesByProfileIds } from "@/lib/attributes";
+import { getAttributesByProfileIds, filterListingAttributes } from "@/lib/attributes";
 import { CATEGORY_ICONS } from "@/components/icons";
 import { HeroSearch } from "@/components/hero-search";
 import { HomeMapPreview } from "@/components/home-map-preview";
@@ -51,7 +51,7 @@ export default async function Home({
       supabase
         .from("listings")
         .select(
-          "id, title, description, price, price_unit, price_plus_vat, listing_type, availability, created_at, profiles(id, address, business_name, avatar_url), categories(name_lv, name_en), listing_images(url, sort_order)",
+          "id, title, description, price, price_unit, price_plus_vat, listing_type, availability, organic_certified, breed, created_at, profiles(id, address, business_name, avatar_url), categories(name_lv, name_en), listing_images(url, sort_order)",
         )
         .eq("status", "active")
         .gt("expires_at", new Date().toISOString())
@@ -81,7 +81,11 @@ export default async function Home({
     const images = (l.listing_images ?? []) as { url: string; sort_order: number }[];
     const firstImage = [...images].sort((a, b) => a.sort_order - b.sort_order)[0];
     const isSell = l.listing_type === "sell";
-    const badge = profile?.id ? attributesByProfile.get(profile.id)?.[0] : undefined;
+    const profileAttributes = profile?.id ? (attributesByProfile.get(profile.id) ?? []) : [];
+    const badge = filterListingAttributes(profileAttributes, {
+      organicCertified: !!l.organic_certified,
+      breed: l.breed,
+    })[0];
     return { listing: l, profile, category, firstImage, isSell, badge };
   });
 
@@ -129,32 +133,56 @@ export default async function Home({
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(webSiteJsonLd) }} />
       <RememberListContext />
-      {/* ======================= MOBILE ======================= */}
-      <div className="sm:hidden">
-        <section className="flex flex-col gap-4 border-b border-[#e3e6e8] bg-white px-4 pb-7 pt-6">
-          <h1 className="m-0 text-balance text-[30px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#1d2329]">
-            {t("title")}
-          </h1>
-          <p className="m-0 text-pretty text-base leading-[1.5] text-[#5d6670]">{t("subtitle")}</p>
-          <HeroSearch
-            labels={{
-              tabProfiles: t("heroTabProfiles"),
-              tabSell: t("heroTabSell"),
-              tabBuy: t("heroTabBuy"),
-              placeholderProfiles: tMap("searchPlaceholderProfiles"),
-              placeholderListings: tMap("searchPlaceholderListings"),
-              searchCta: t("heroSearchCta"),
-            }}
-          />
-        </section>
+      {/* Hero + map preview -- one instance at every breakpoint (a single
+          grid, collapsing to one column below 440px via the auto-fit/minmax
+          trick, no sm: toggle needed for the structure itself) so there's
+          exactly one <h1>, not the mobile/desktop pair this used to render.
+          The map-preview card is now a single tappable/clickable Link at
+          every size (previously only mobile's version was; desktop's own
+          "mapPreviewCta" was a separately-clickable link inside a
+          non-clickable card) -- a bigger click target, not a scope change
+          anywhere else. */}
+      <section className="border-b border-[#e3e6e8] bg-white px-4 pb-7 pt-6 sm:px-6 sm:py-14 md:py-16">
+        <div className="sm:mx-auto sm:grid sm:max-w-[1328px] sm:items-center sm:gap-12 sm:[grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))]">
+          <div className="flex flex-col gap-4 sm:gap-[22px]">
+            <h1 className="m-0 text-balance text-[30px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#1d2329] sm:text-[clamp(34px,4.4vw,52px)] sm:leading-[1.08]">
+              {t("title")}
+            </h1>
+            <p className="m-0 text-pretty text-base leading-[1.5] text-[#5d6670] sm:max-w-[540px] sm:text-lg sm:leading-[1.55]">
+              {t("subtitle")}
+            </p>
+            <HeroSearch
+              labels={{
+                tabProfiles: t("heroTabProfiles"),
+                tabSell: t("heroTabSell"),
+                tabBuy: t("heroTabBuy"),
+                placeholderProfiles: tMap("searchPlaceholderProfiles"),
+                placeholderListings: tMap("searchPlaceholderListings"),
+                searchCta: t("heroSearchCta"),
+              }}
+            />
+            {topCategories.length > 0 && (
+              <div className="hidden flex-wrap items-center gap-2 sm:flex">
+                <span className="mr-1 text-sm text-[#5d6670]">{t("popularLabel")}</span>
+                {topCategories.map((c) => (
+                  <Link
+                    key={c.id}
+                    href={{ pathname: "/map", query: { mode: "profiles", category: c.id } }}
+                    className="rounded-full border border-[#e3e6e8] bg-white px-3 py-1.5 text-sm text-[#1d2329] transition hover:border-[#3f6e4a] hover:text-[#2f5538]"
+                  >
+                    {locale === "lv" ? c.name_lv : c.name_en}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
 
-        <section className="px-4 pt-6">
           <Link
             href="/map"
-            className="relative block h-[200px] overflow-hidden rounded-2xl border border-[#e3e6e8] bg-[#e8ece6]"
+            className="relative mt-6 block h-[200px] overflow-hidden rounded-2xl border border-[#e3e6e8] bg-[#e8ece6] sm:mt-0 sm:h-[460px] sm:rounded-[20px]"
           >
             <HomeMapPreview points={mapPoints} />
-            <div className="absolute inset-x-2.5 bottom-2.5 z-[500] flex items-center gap-3 rounded-xl bg-white p-3 shadow-[0_4px_14px_rgba(29,35,41,0.12)]">
+            <div className="absolute inset-x-2.5 bottom-2.5 z-[500] flex items-center gap-3 rounded-xl bg-white p-3 shadow-[0_4px_14px_rgba(29,35,41,0.12)] sm:hidden">
               <div className="min-w-0 flex-1">
                 <div className="text-[15px] font-semibold text-[#1d2329]">{t("mapPreviewTitleMobile")}</div>
                 <div className="mt-0.5 text-xs text-[#5d6670]">{t("mapPreviewSubtitleMobile")}</div>
@@ -163,9 +191,21 @@ export default async function Home({
                 {t("mapPreviewCtaShort")}
               </span>
             </div>
+            <div className="absolute inset-x-4 bottom-4 z-[500] hidden flex-wrap items-center gap-4 rounded-2xl bg-white p-4 shadow-[0_6px_20px_rgba(29,35,41,0.12)] sm:flex">
+              <div className="min-w-[180px] flex-1">
+                <div className="text-[15px] font-semibold text-[#1d2329]">{t("mapPreviewTitle")}</div>
+                <div className="mt-0.5 text-[13px] text-[#5d6670]">{t("mapPreviewSubtitle")}</div>
+              </div>
+              <span className="rounded-[10px] bg-[#3b5166] px-4 py-2.5 text-sm font-semibold text-white">
+                {t("mapPreviewCta")}
+              </span>
+            </div>
           </Link>
-        </section>
+        </div>
+      </section>
 
+      {/* ======================= MOBILE ======================= */}
+      <div className="sm:hidden">
         {topCategories.length > 0 && (
           <section className="flex flex-col gap-3 pt-7">
             <h2 className="m-0 px-4 text-lg font-semibold text-[#1d2329]">{t("industriesLabel")}</h2>
@@ -237,62 +277,6 @@ export default async function Home({
 
       {/* ======================= DESKTOP ======================= */}
       <div className="hidden sm:block">
-        {/* Hero */}
-        <section className="border-b border-[#e3e6e8] bg-white">
-          <div className="mx-auto grid max-w-[1328px] items-center gap-12 px-6 py-14 sm:py-16 [grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))]">
-            <div className="flex flex-col gap-[22px]">
-              <h1 className="m-0 text-balance text-[clamp(34px,4.4vw,52px)] font-semibold leading-[1.08] tracking-[-0.02em] text-[#1d2329]">
-                {t("title")}
-              </h1>
-              <p className="m-0 max-w-[540px] text-pretty text-lg leading-[1.55] text-[#5d6670]">
-                {t("subtitle")}
-              </p>
-
-              <HeroSearch
-                labels={{
-                  tabProfiles: t("heroTabProfiles"),
-                  tabSell: t("heroTabSell"),
-                  tabBuy: t("heroTabBuy"),
-                  placeholderProfiles: tMap("searchPlaceholderProfiles"),
-                  placeholderListings: tMap("searchPlaceholderListings"),
-                  searchCta: t("heroSearchCta"),
-                }}
-              />
-
-              {topCategories.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="mr-1 text-sm text-[#5d6670]">{t("popularLabel")}</span>
-                  {topCategories.map((c) => (
-                    <Link
-                      key={c.id}
-                      href={{ pathname: "/map", query: { mode: "profiles", category: c.id } }}
-                      className="rounded-full border border-[#e3e6e8] bg-white px-3 py-1.5 text-sm text-[#1d2329] transition hover:border-[#3f6e4a] hover:text-[#2f5538]"
-                    >
-                      {locale === "lv" ? c.name_lv : c.name_en}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="relative h-[460px] overflow-hidden rounded-[20px] border border-[#e3e6e8] bg-[#e8ece6]">
-              <HomeMapPreview points={mapPoints} />
-              <div className="absolute inset-x-4 bottom-4 z-[500] flex flex-wrap items-center gap-4 rounded-2xl bg-white p-4 shadow-[0_6px_20px_rgba(29,35,41,0.12)]">
-                <div className="min-w-[180px] flex-1">
-                  <div className="text-[15px] font-semibold text-[#1d2329]">{t("mapPreviewTitle")}</div>
-                  <div className="mt-0.5 text-[13px] text-[#5d6670]">{t("mapPreviewSubtitle")}</div>
-                </div>
-                <Link
-                  href="/map"
-                  className="rounded-[10px] bg-[#3b5166] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2f4254]"
-                >
-                  {t("mapPreviewCta")}
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* Browse by industry */}
         {topCategories.length > 0 && (
           <section className="mx-auto max-w-[1328px] px-6 pb-6 pt-14">

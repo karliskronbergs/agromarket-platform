@@ -16,7 +16,7 @@ import { Gallery } from "./gallery";
 import { ViewTracker } from "./view-tracker";
 import { BackBar } from "@/components/back-bar";
 import { AttributeBadges, type AttributeInfo } from "@/components/attribute-badges";
-import { getAttributesByProfileIds } from "@/lib/attributes";
+import { getAttributesByProfileIds, filterListingAttributes } from "@/lib/attributes";
 import { buildListingProductJsonLd, buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/structured-data";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -144,7 +144,10 @@ export default async function ListingDetailPage({
         : Promise.resolve({ data: [] }),
     ]);
     activeListingsCount = count ?? 0;
-    sellerAttributes = attributesByProfile.get(profile.id) ?? [];
+    sellerAttributes = filterListingAttributes(attributesByProfile.get(profile.id) ?? [], {
+      organicCertified: !!listing.organic_certified,
+      breed: listing.breed,
+    });
     similar = similarData ?? [];
   }
 

@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, getMessages } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getSelfAndDescendantIds, type LocalizedCategoryRow } from "@/lib/categories";
-import { getAttributesByProfileIds } from "@/lib/attributes";
+import { getAttributesByProfileIds, filterListingAttributes } from "@/lib/attributes";
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { MapView, type MapMode, type MapPoint } from "@/components/map-view";
 import { pageMetadata } from "@/lib/metadata";
@@ -342,7 +342,12 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
           badge: cat ? (locale === "lv" ? cat.name_lv : cat.name_en) : undefined,
           imageUrl: firstImage?.url,
           reservation: mode === "sell" && l.availability === "reservation",
-          attributes: profile?.id ? (attributesByProfile.get(profile.id) ?? []) : [],
+          attributes: profile?.id
+            ? filterListingAttributes(attributesByProfile.get(profile.id) ?? [], {
+                organicCertified: !!l.organic_certified,
+                breed: l.breed as string | null,
+              })
+            : [],
         };
       })
       .filter((p) => p.lat != null && p.lng != null) as MapPoint[];
