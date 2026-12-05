@@ -10,6 +10,7 @@ import { IconCheck, IconShield } from "@/components/icons";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CatalogFilters } from "./catalog-filters";
 import { CatalogAttributeFilters } from "./catalog-attribute-filters";
+import { CatalogSearchBar } from "./catalog-search-bar";
 import { getAnimalGroupForCategory } from "@/lib/livestock";
 import { getEquipmentCategoryIds } from "@/lib/equipment";
 import { getMachineryCategoryIds } from "@/lib/machinery";
@@ -381,28 +382,9 @@ export default async function CatalogPage({
           labels={attributeLabels}
         />
       ) : (
-        <form action={`/${locale}/sludinajumi`} method="get" className="flex w-full max-w-sm items-center gap-2 rounded-full border border-[#e3e6e8] bg-white px-4 py-1">
-          <input type="hidden" name="mode" value={mode} />
-          {categoryId && <input type="hidden" name="category" value={categoryId} />}
-          {selectedSubcategoryIds.length > 0 && (
-            <input type="hidden" name="subcategories" value={selectedSubcategoryIds.join(",")} />
-          )}
-          {regionCode && <input type="hidden" name="region" value={regionCode} />}
-          <input
-            type="text"
-            name="q"
-            defaultValue={q ?? ""}
-            placeholder={searchPlaceholder}
-            className="flex-1 border-0 bg-transparent py-2 text-sm text-[#1d2329] outline-none placeholder:text-[#8a929a]"
-          />
-          <button
-            type="submit"
-            aria-label={searchPlaceholder}
-            className="rounded-full bg-[#3f6e4a] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#355d3e]"
-          >
-            &rarr;
-          </button>
-        </form>
+        <div className="w-full max-w-sm">
+          <CatalogSearchBar value={q} placeholder={searchPlaceholder} baseQuery={attributeBaseQuery} />
+        </div>
       )}
 
       {sortedRegions.length > 0 && (
