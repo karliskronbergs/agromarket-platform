@@ -32,16 +32,35 @@ function slugify(input: string) {
   );
 }
 
+type NominatimAddress = {
+  municipality?: string;
+  city?: string;
+  "ISO3166-2-lvl5"?: string;
+};
+
+// addressdetails=1 is the only change from the plain lat/lng lookup this
+// already was -- same one request, but now also returns a structured region:
+// address.municipality for a novads (e.g. "Dobeles novads"), or address.city
+// for one of Latvia's handful of independent "valstspilsētas" (Rīga,
+// Jelgava, ...) that aren't part of any novads. ISO3166-2-lvl5 is the stable
+// region code either way (e.g. "LV-026" / "LV-JEL"), used as the canonical
+// identifier since the display name has two different source fields.
 async function geocode(address: string) {
   try {
-    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=lv&q=${encodeURIComponent(address)}`;
+    const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&countrycodes=lv&q=${encodeURIComponent(address)}`;
     const res = await fetch(url, {
       headers: { "User-Agent": "lauks24.lv (contact: info@lauks24.lv)" },
     });
     if (!res.ok) return null;
-    const results = (await res.json()) as Array<{ lat: string; lon: string }>;
+    const results = (await res.json()) as Array<{ lat: string; lon: string; address?: NominatimAddress }>;
     if (!results.length) return null;
-    return { lat: parseFloat(results[0].lat), lng: parseFloat(results[0].lon) };
+    const a = results[0].address;
+    return {
+      lat: parseFloat(results[0].lat),
+      lng: parseFloat(results[0].lon),
+      regionName: a?.municipality ?? a?.city ?? null,
+      regionCode: a?.["ISO3166-2-lvl5"] ?? null,
+    };
   } catch {
     return null;
   }
@@ -87,7 +106,7 @@ export async function saveProfile(
 
   const { data: existing } = await supabase
     .from("profiles")
-    .select("id, slug, address, lat, lng")
+    .select("id, slug, address, lat, lng, region_name, region_code")
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -121,7 +140,7 @@ export async function saveProfile(
   const addressChanged = !existing || existing.address !== parsed.data.address;
   const geo = addressChanged
     ? await geocode(parsed.data.address)
-    : { lat: existing?.lat, lng: existing?.lng };
+    : { lat: existing?.lat, lng: existing?.lng, regionName: existing?.region_name, regionCode: existing?.region_code };
 
   const avatarFile = formData.get("avatar") as File | null;
   const coverFile = formData.get("cover") as File | null;
@@ -168,6 +187,8 @@ export async function saveProfile(
         country: parsed.data.country,
         lat: geo?.lat ?? null,
         lng: geo?.lng ?? null,
+        region_name: geo?.regionName ?? null,
+        region_code: geo?.regionCode ?? null,
         ...(avatarUrl ? { avatar_url: avatarUrl } : {}),
         ...(coverUrl ? { cover_url: coverUrl } : {}),
       },
