@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getTranslations, getMessages } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { pickMessages } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
-import { buildCategoryTree, getSelfAndDescendantIds, type CategoryRow } from "@/lib/categories";
-import { CATEGORY_ICONS, IconCheck, IconShield } from "@/components/icons";
+import { buildCategoryTree, getSelfAndDescendantIds, type CategoryRow, type LocalizedCategoryRow } from "@/lib/categories";
+import { IconCheck, IconShield } from "@/components/icons";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { CatalogFilters } from "./catalog-filters";
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -23,12 +26,13 @@ function resolveMode(raw: string | undefined): Mode {
   return raw === "profiles" || raw === "buy" ? raw : "sell";
 }
 
-type Filters = { mode?: string; category?: string; region?: string };
+type Filters = { mode?: string; category?: string; subcategories?: string; region?: string };
 
 function pathAndQueryFor(filters: Filters): string {
   const q = new URLSearchParams();
   if (filters.mode) q.set("mode", filters.mode);
   if (filters.category) q.set("category", filters.category);
+  if (filters.subcategories) q.set("subcategories", filters.subcategories);
   if (filters.region) q.set("region", filters.region);
   const qs = q.toString();
   return `/sludinajumi${qs ? `?${qs}` : ""}`;
@@ -64,10 +68,12 @@ export default async function CatalogPage({
   const mode = resolveMode(filters.mode);
   const categoryId = filters.category;
   const regionCode = filters.region;
+  const selectedSubcategoryIds = filters.subcategories ? filters.subcategories.split(",").filter(Boolean) : [];
 
   const t = await getTranslations("Catalog");
   const tMap = await getTranslations("Map");
   const tListing = await getTranslations("Listing");
+  const messages = await getMessages();
   const supabase = await createClient();
 
   const { data: allCategories } = await supabase
@@ -76,7 +82,57 @@ export default async function CatalogPage({
     .order("sort_order")
     .order("name_lv");
   const rootCategories = buildCategoryTree<CategoryRow>(allCategories ?? []);
-  const categoryIds = categoryId ? getSelfAndDescendantIds(allCategories ?? [], categoryId) : null;
+  // Client-bound: resolve to one locale's name here so the unused
+  // language's ~150 category names don't also cross the server/client
+  // boundary (same reasoning as the map page's localizedCategories).
+  const localizedCategories: LocalizedCategoryRow[] = (allCategories ?? []).map((c) => ({
+    id: c.id,
+    slug: c.slug,
+    parent_id: c.parent_id,
+    name: locale === "lv" ? c.name_lv : c.name_en,
+  }));
+
+  const categoryIds =
+    selectedSubcategoryIds.length > 0
+      ? Array.from(new Set(selectedSubcategoryIds.flatMap((id) => getSelfAndDescendantIds(allCategories ?? [], id))))
+      : categoryId
+        ? getSelfAndDescendantIds(allCategories ?? [], categoryId)
+        : null;
+
+  // Subcategory dropdown counts -- same pattern as the map page's
+  // subcategoryCounts: exact per-category counts over the whole subtree,
+  // then each node's displayed count rolls up its own descendants.
+  // Scoped to mode only (not region), matching the map page's convention.
+  const subcategoryCounts: Record<string, number> = {};
+  if (categoryId) {
+    const subtreeIds = getSelfAndDescendantIds(allCategories ?? [], categoryId).filter((id) => id !== categoryId);
+    if (subtreeIds.length > 0) {
+      const exactCounts: Record<string, number> = {};
+      if (mode === "profiles") {
+        const { data: countRows } = await supabase
+          .from("profile_categories")
+          .select("category_id, profiles!inner(status)")
+          .in("category_id", subtreeIds)
+          .eq("profiles.status", "active");
+        for (const row of countRows ?? []) exactCounts[row.category_id] = (exactCounts[row.category_id] ?? 0) + 1;
+      } else {
+        const { data: countRows } = await supabase
+          .from("listings")
+          .select("category_id")
+          .in("category_id", subtreeIds)
+          .eq("status", "active")
+          .eq("listing_type", mode)
+          .gt("expires_at", new Date().toISOString());
+        for (const row of countRows ?? []) exactCounts[row.category_id] = (exactCounts[row.category_id] ?? 0) + 1;
+      }
+      for (const id of subtreeIds) {
+        subcategoryCounts[id] = getSelfAndDescendantIds(allCategories ?? [], id).reduce(
+          (sum, descId) => sum + (exactCounts[descId] ?? 0),
+          0,
+        );
+      }
+    }
+  }
 
   type Item = {
     id: string;
@@ -190,10 +246,16 @@ export default async function CatalogPage({
     .map(([code, v]) => ({ code, ...v }))
     .sort((a, b) => b.count - a.count);
 
+  const categoryQueryNoRegion: Record<string, string> = {};
+  if (categoryId) categoryQueryNoRegion.category = categoryId;
+  if (selectedSubcategoryIds.length > 0) categoryQueryNoRegion.subcategories = selectedSubcategoryIds.join(",");
+  const categoryQuery: Record<string, string> = { ...categoryQueryNoRegion };
+  if (regionCode) categoryQuery.region = regionCode;
+
   const modeItems = [
-    { value: "profiles" as const, label: tMap("modeProfiles"), href: { pathname: "/sludinajumi", query: { mode: "profiles", ...(categoryId ? { category: categoryId } : {}) } } },
-    { value: "sell" as const, label: tMap("modeSell"), href: { pathname: "/sludinajumi", query: { mode: "sell", ...(categoryId ? { category: categoryId } : {}) } } },
-    { value: "buy" as const, label: tMap("modeBuy"), href: { pathname: "/sludinajumi", query: { mode: "buy", ...(categoryId ? { category: categoryId } : {}) } } },
+    { value: "profiles" as const, label: tMap("modeProfiles"), href: { pathname: "/sludinajumi", query: { mode: "profiles", ...categoryQuery } } },
+    { value: "sell" as const, label: tMap("modeSell"), href: { pathname: "/sludinajumi", query: { mode: "sell", ...categoryQuery } } },
+    { value: "buy" as const, label: tMap("modeBuy"), href: { pathname: "/sludinajumi", query: { mode: "buy", ...categoryQuery } } },
   ];
 
   return (
@@ -205,38 +267,24 @@ export default async function CatalogPage({
         <SegmentedControl items={modeItems} value={mode} fill={false} className="w-fit" />
       </div>
 
-      <div className="flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <Link
-          href={{ pathname: "/sludinajumi", query: { mode } }}
-          className={`flex-shrink-0 rounded-full px-3.5 py-2 text-sm font-medium transition ${
-            !categoryId ? "bg-[#3f6e4a] text-white" : "bg-[#f0f2f0] text-[#1d2329] hover:bg-[#e3e6e8]"
-          }`}
-        >
-          {tMap("allCategories")}
-        </Link>
-        {rootCategories.map((c) => {
-          const CategoryIcon = CATEGORY_ICONS[c.slug ?? ""];
-          const active = categoryId === c.id;
-          return (
-            <Link
-              key={c.id}
-              href={{ pathname: "/sludinajumi", query: { mode, category: c.id } }}
-              className={`flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition ${
-                active ? "bg-[#3f6e4a] text-white" : "bg-[#f0f2f0] text-[#1d2329] hover:bg-[#e3e6e8]"
-              }`}
-            >
-              {CategoryIcon && <CategoryIcon className="h-4 w-4" />}
-              {locale === "lv" ? c.name_lv : c.name_en}
-            </Link>
-          );
-        })}
-      </div>
+      <NextIntlClientProvider messages={pickMessages(messages, ["Map"])}>
+        <CatalogFilters
+          categories={localizedCategories}
+          mode={mode}
+          selectedCategory={categoryId}
+          selectedSubcategories={selectedSubcategoryIds}
+          counts={subcategoryCounts}
+          locale={locale}
+          allLabel={tMap("allCategories")}
+          region={regionCode}
+        />
+      </NextIntlClientProvider>
 
       {sortedRegions.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 text-sm text-[#5d6670]">{t("regionLabel")}:</span>
           <Link
-            href={{ pathname: "/sludinajumi", query: { mode, ...(categoryId ? { category: categoryId } : {}) } }}
+            href={{ pathname: "/sludinajumi", query: { mode, ...categoryQueryNoRegion } }}
             className={`rounded-full border px-3 py-1.5 text-sm transition ${
               !regionCode
                 ? "border-[#3f6e4a] bg-[#eef3ee] text-[#2f5538]"
@@ -250,7 +298,7 @@ export default async function CatalogPage({
               key={r.code}
               href={{
                 pathname: "/sludinajumi",
-                query: { mode, ...(categoryId ? { category: categoryId } : {}), region: r.code },
+                query: { mode, ...categoryQuery, region: r.code },
               }}
               className={`rounded-full border px-3 py-1.5 text-sm transition ${
                 regionCode === r.code
