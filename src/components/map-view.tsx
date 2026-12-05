@@ -37,6 +37,7 @@ import {
   springDefault,
   fadeTransition,
   usePrefersReducedMotion,
+  useMediaQuery,
   rubberband,
   projectMomentum,
   nearestSnapPoint,
@@ -79,6 +80,41 @@ type Category = LocalizedCategoryRow;
 const PIN = "#3f6e4a";
 const PIN_SELECTED = "#3b5166";
 const LATVIA_CENTER: [number, number] = [56.9, 24.6];
+
+// Multiple listings/profiles at the same address (common -- one farm, many
+// listings) share exact coordinates, so their pins would stack into what
+// looks like a single marker. Spread each group of exact duplicates into a
+// small ring around their shared point (~25m radius, invisible at any zoom
+// level that matters but enough that each pin is its own clickable target).
+// Deterministic by point id order, not random, so re-renders don't jiggle.
+function jitterOverlappingPoints(points: MapPoint[]): Map<string, { lat: number; lng: number }> {
+  const groups = new Map<string, MapPoint[]>();
+  for (const p of points) {
+    const key = `${p.lat.toFixed(6)},${p.lng.toFixed(6)}`;
+    const group = groups.get(key);
+    if (group) group.push(p);
+    else groups.set(key, [p]);
+  }
+
+  const RADIUS_METERS = 25;
+  const METERS_PER_DEGREE_LAT = 111_320;
+  const result = new Map<string, { lat: number; lng: number }>();
+  for (const group of groups.values()) {
+    if (group.length === 1) {
+      result.set(group[0].id, { lat: group[0].lat, lng: group[0].lng });
+      continue;
+    }
+    const metersPerDegreeLng = METERS_PER_DEGREE_LAT * Math.cos((group[0].lat * Math.PI) / 180);
+    group.forEach((p, i) => {
+      const angle = (2 * Math.PI * i) / group.length;
+      result.set(p.id, {
+        lat: p.lat + (RADIUS_METERS * Math.sin(angle)) / METERS_PER_DEGREE_LAT,
+        lng: p.lng + (RADIUS_METERS * Math.cos(angle)) / metersPerDegreeLng,
+      });
+    });
+  }
+  return result;
+}
 
 function initialsFor(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -196,6 +232,13 @@ export function MapView({
   }
   const desktopListRef = useRef<HTMLDivElement | null>(null);
   const mobileListRef = useRef<HTMLDivElement | null>(null);
+  // Only one of the desktop panel / mobile sheet actually renders (see their
+  // use below) instead of both always existing in the DOM with CSS just
+  // hiding one -- that used to double the h1, filter bar and every listing
+  // card in the page's HTML. SSR defaults to false (mobile), consistent with
+  // every other useMediaQuery call in this codebase, so a desktop visitor
+  // sees the mobile sheet for one frame before hydration corrects it.
+  const isDesktop = useMediaQuery("(min-width: 900px)");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [selected, setSelected] = useState<string | null>(null);
@@ -425,8 +468,11 @@ export function MapView({
       Object.values(markersRef.current).forEach((marker) => marker.remove());
       markersRef.current = {};
 
+      const displayCoords = jitterOverlappingPoints(points);
+
       points.forEach((point) => {
-        const marker = L.circleMarker([point.lat, point.lng], {
+        const coord = displayCoords.get(point.id) ?? point;
+        const marker = L.circleMarker([coord.lat, coord.lng], {
           radius: 8,
           color: "#fff",
           weight: 3,
@@ -445,7 +491,7 @@ export function MapView({
           // the sheet to peek so the map (and the pin's popup) is visible.
           if (window.innerWidth >= 640) {
             const panelRight = 16 + 400 + 24;
-            const pt = map.latLngToContainerPoint([point.lat, point.lng]);
+            const pt = map.latLngToContainerPoint([coord.lat, coord.lng]);
             if (pt.x < panelRight) {
               markProgrammaticMove();
               map.panBy([-(panelRight - pt.x), 0], { animate: true });
@@ -470,7 +516,12 @@ export function MapView({
         } else {
           markProgrammaticMove();
           if (points.length > 1) {
-            const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number]));
+            const bounds = L.latLngBounds(
+              points.map((p) => {
+                const c = displayCoords.get(p.id) ?? p;
+                return [c.lat, c.lng] as [number, number];
+              }),
+            );
             // Capped lower than the "fits nicely" zoom would otherwise go:
             // a tight, data-specific zoom/bbox is a tile combination almost
             // nobody else requests, so it's cold at the tile server's own
@@ -884,62 +935,67 @@ export function MapView({
           </AnimatePresence>
         </div>
 
-        {/* Desktop: a frosted results panel floating over the full-bleed map */}
-        <div
-          data-panel-root
-          style={{ width: "min(400px, calc(100% - 32px))" }}
-          className="absolute inset-y-4 left-4 z-[600] hidden flex-col overflow-hidden rounded-[22px] bg-white/[0.86] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_12px_40px_rgba(20,26,32,0.18)] backdrop-blur-[24px] backdrop-saturate-[1.8] min-[900px]:flex"
-        >
-          <div className="flex flex-shrink-0 flex-col gap-[10px] border-b border-black/[0.06] px-4 pb-3 pt-4">
-            {/* MAP_PANEL_SPEC.md "2.1": the only <h1> on the page,
-                server-rendered, above search. */}
-            <div className="flex flex-col gap-[3px] px-1 py-0.5">
-              <h1 className="m-0 text-[22px] font-semibold leading-[1.18] tracking-[-0.025em] text-[#1d2329] [text-wrap:balance]">
-                {seoH1}
-              </h1>
-              <span className="text-sm font-semibold text-[#2f5538] [font-variant-numeric:tabular-nums]">
-                {resultLabel}
-              </span>
-            </div>
-            {filterContent}
-          </div>
-          <div ref={desktopListRef} className="flex flex-1 flex-col gap-[2px] overflow-y-auto overscroll-contain p-2 pb-4">
-            {resultList}
-          </div>
-        </div>
-
-        {/* Mobile: a draggable 3-stop sheet (peek / half / full) over the full-bleed map */}
-        <motion.div
-          data-panel-root
-          style={sheetReady ? { y: sheetY, height: sheetFullHeight } : undefined}
-          className={
-            "fixed inset-x-0 bottom-0 z-[600] flex flex-col overflow-hidden rounded-t-[22px] bg-white/[0.86] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_12px_40px_rgba(20,26,32,0.18)] backdrop-blur-[24px] backdrop-saturate-[1.8] min-[900px]:hidden" +
-            (sheetReady ? "" : " h-[calc(100dvh_-_72px)] translate-y-[calc(50dvh_-_72px)]")
-          }
-        >
-          <motion.div
-            onPanStart={handleSheetPanStart}
-            onPan={handleSheetPan}
-            onPanEnd={handleSheetPanEnd}
-            onClick={stepSheetUp}
-            className="flex flex-shrink-0 touch-none flex-col items-center gap-2 pb-1.5 pt-2"
-            style={{ cursor: "grab" }}
+        {/* Desktop: a frosted results panel floating over the full-bleed map.
+            Mobile: a draggable 3-stop sheet (peek / half / full) over the same
+            map. Only one of these ever renders -- see isDesktop above -- so
+            the heading, filter bar and result list each exist once, not
+            twice with CSS just hiding one. */}
+        {isDesktop ? (
+          <div
+            data-panel-root
+            style={{ width: "min(400px, calc(100% - 32px))" }}
+            className="absolute inset-y-4 left-4 z-[600] flex flex-col overflow-hidden rounded-[22px] bg-white/[0.86] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_12px_40px_rgba(20,26,32,0.18)] backdrop-blur-[24px] backdrop-saturate-[1.8]"
           >
-            <span className="h-[5px] w-[38px] rounded-full bg-black/[0.18]" />
-            <div className="flex w-full flex-col gap-[3px] self-stretch px-4">
-              <h1 className="m-0 text-[18px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#1d2329] [text-wrap:balance]">
-                {seoH1}
-              </h1>
-              <span className="text-[13px] font-semibold text-[#2f5538] [font-variant-numeric:tabular-nums]">
-                {resultLabel}
-              </span>
+            <div className="flex flex-shrink-0 flex-col gap-[10px] border-b border-black/[0.06] px-4 pb-3 pt-4">
+              {/* MAP_PANEL_SPEC.md "2.1": the only <h1> on the page,
+                  server-rendered, above search. */}
+              <div className="flex flex-col gap-[3px] px-1 py-0.5">
+                <h1 className="m-0 text-[22px] font-semibold leading-[1.18] tracking-[-0.025em] text-[#1d2329] [text-wrap:balance]">
+                  {seoH1}
+                </h1>
+                <span className="text-sm font-semibold text-[#2f5538] [font-variant-numeric:tabular-nums]">
+                  {resultLabel}
+                </span>
+              </div>
+              {filterContent}
+            </div>
+            <div ref={desktopListRef} className="flex flex-1 flex-col gap-[2px] overflow-y-auto overscroll-contain p-2 pb-4">
+              {resultList}
+            </div>
+          </div>
+        ) : (
+          <motion.div
+            data-panel-root
+            style={sheetReady ? { y: sheetY, height: sheetFullHeight } : undefined}
+            className={
+              "fixed inset-x-0 bottom-0 z-[600] flex flex-col overflow-hidden rounded-t-[22px] bg-white/[0.86] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_12px_40px_rgba(20,26,32,0.18)] backdrop-blur-[24px] backdrop-saturate-[1.8]" +
+              (sheetReady ? "" : " h-[calc(100dvh_-_72px)] translate-y-[calc(50dvh_-_72px)]")
+            }
+          >
+            <motion.div
+              onPanStart={handleSheetPanStart}
+              onPan={handleSheetPan}
+              onPanEnd={handleSheetPanEnd}
+              onClick={stepSheetUp}
+              className="flex flex-shrink-0 touch-none flex-col items-center gap-2 pb-1.5 pt-2"
+              style={{ cursor: "grab" }}
+            >
+              <span className="h-[5px] w-[38px] rounded-full bg-black/[0.18]" />
+              <div className="flex w-full flex-col gap-[3px] self-stretch px-4">
+                <h1 className="m-0 text-[18px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#1d2329] [text-wrap:balance]">
+                  {seoH1}
+                </h1>
+                <span className="text-[13px] font-semibold text-[#2f5538] [font-variant-numeric:tabular-nums]">
+                  {resultLabel}
+                </span>
+              </div>
+            </motion.div>
+            <div className="flex-shrink-0 border-b border-black/[0.06] px-4 pb-3 pt-0.5">{filterContent}</div>
+            <div ref={mobileListRef} className="flex flex-1 flex-col gap-[2px] overflow-y-auto overscroll-contain p-2 pb-4">
+              {resultList}
             </div>
           </motion.div>
-          <div className="flex-shrink-0 border-b border-black/[0.06] px-4 pb-3 pt-0.5">{filterContent}</div>
-          <div ref={mobileListRef} className="flex flex-1 flex-col gap-[2px] overflow-y-auto overscroll-contain p-2 pb-4">
-            {resultList}
-          </div>
-        </motion.div>
+        )}
       </div>
   );
 }
