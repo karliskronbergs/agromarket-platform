@@ -10,6 +10,7 @@ import { HomeMapPreview } from "@/components/home-map-preview";
 import { LatestListingsShelf, type QuickLookListing } from "@/components/latest-listings";
 import { RememberListContext } from "@/components/remember-list-context";
 import { pageMetadata } from "@/lib/metadata";
+import { buildOrganizationJsonLd, buildWebSiteJsonLd } from "@/lib/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -34,28 +35,33 @@ export default async function Home({
   const tMap = await getTranslations("Map");
   const supabase = await createClient();
 
-  const [{ data: allCategories }, { data: mapProfiles }, { data: latestListings }] = await Promise.all([
-    supabase
-      .from("categories")
-      .select("id, slug, name_lv, name_en, parent_id")
-      .order("sort_order")
-      .order("name_lv"),
-    supabase
-      .from("profiles")
-      .select("id, lat, lng")
-      .eq("status", "active")
-      .not("lat", "is", null)
-      .limit(300),
-    supabase
-      .from("listings")
-      .select(
-        "id, title, description, price, price_unit, price_plus_vat, listing_type, availability, created_at, profiles(id, address, business_name, avatar_url), categories(name_lv, name_en), listing_images(url, sort_order)",
-      )
-      .eq("status", "active")
-      .gt("expires_at", new Date().toISOString())
-      .order("created_at", { ascending: false })
-      .limit(4),
-  ]);
+  const [{ data: allCategories }, { data: mapProfiles }, { data: latestListings }, { data: logoSetting }] =
+    await Promise.all([
+      supabase
+        .from("categories")
+        .select("id, slug, name_lv, name_en, parent_id")
+        .order("sort_order")
+        .order("name_lv"),
+      supabase
+        .from("profiles")
+        .select("id, lat, lng")
+        .eq("status", "active")
+        .not("lat", "is", null)
+        .limit(300),
+      supabase
+        .from("listings")
+        .select(
+          "id, title, description, price, price_unit, price_plus_vat, listing_type, availability, created_at, profiles(id, address, business_name, avatar_url), categories(name_lv, name_en), listing_images(url, sort_order)",
+        )
+        .eq("status", "active")
+        .gt("expires_at", new Date().toISOString())
+        .order("created_at", { ascending: false })
+        .limit(4),
+      supabase.from("site_settings").select("value").eq("key", "logo_url").maybeSingle(),
+    ]);
+
+  const organizationJsonLd = buildOrganizationJsonLd({ locale, logoUrl: logoSetting?.value ?? null });
+  const webSiteJsonLd = buildWebSiteJsonLd(locale);
 
   const categoryTree = buildCategoryTree<CategoryRow>(allCategories ?? []);
   const topCategories = categoryTree.slice(0, 5);
@@ -117,6 +123,11 @@ export default async function Home({
 
   return (
     <main className="flex flex-1 flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }} />
       <RememberListContext />
       {/* ======================= MOBILE ======================= */}
       <div className="sm:hidden">

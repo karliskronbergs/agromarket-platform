@@ -106,6 +106,43 @@ export function buildProfileLocalBusinessJsonLd({
   };
 }
 
+const SITE_NAME = "lauks24.lv";
+
+// Organization: brand identity markup -- lets Google associate a logo and
+// name with the site (a prerequisite for a Knowledge Panel).
+export function buildOrganizationJsonLd({
+  locale,
+  logoUrl,
+}: {
+  locale: string;
+  logoUrl: string | null;
+}): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: `${SITE_URL}/${locale}`,
+    ...(logoUrl ? { logo: logoUrl } : {}),
+  };
+}
+
+// WebSite + SearchAction: the homepage search genuinely leads to a working
+// search (/map?q=...), so this is also what makes the site eligible for
+// Google's sitelinks searchbox, not just inert markup.
+export function buildWebSiteJsonLd(locale: string): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: `${SITE_URL}/${locale}`,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${SITE_URL}/${locale}/map?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  };
+}
+
 export function buildBreadcrumbJsonLd(items: { name: string; url: string }[]): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
