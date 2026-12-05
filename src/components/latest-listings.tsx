@@ -3,7 +3,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, type PanInfo } from "motion/react";
+import { AnimatePresence, motion, useDragControls, type PanInfo } from "motion/react";
 import { Link } from "@/i18n/navigation";
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { springDefault, fadeTransition, usePrefersReducedMotion, useMediaQuery } from "@/lib/motion";
@@ -202,10 +202,23 @@ function QuickLookSheet({
 }) {
   const reducedMotion = usePrefersReducedMotion();
   const isWide = useMediaQuery("(min-width: 640px)");
+  const dragControls = useDragControls();
 
   function onDragEnd(_: unknown, info: PanInfo) {
     if (info.offset.y > 110 || info.velocity.y > 500) onClose();
   }
+
+  // Lock background scroll while the sheet is open -- without this, a touch
+  // that starts over the sheet's content can still scroll the homepage
+  // behind the backdrop on mobile.
+  useEffect(() => {
+    if (!listing) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [listing]);
 
   return (
     <AnimatePresence>
@@ -222,6 +235,8 @@ function QuickLookSheet({
           <div className="pointer-events-none fixed inset-0 z-[3001] flex items-end justify-center sm:items-center sm:p-4">
             <motion.div
               drag={!isWide && !reducedMotion ? "y" : false}
+              dragListener={false}
+              dragControls={dragControls}
               dragConstraints={{ top: 0, bottom: 0 }}
               dragElastic={{ top: 0, bottom: 0.5 }}
               onDragEnd={onDragEnd}
@@ -232,7 +247,10 @@ function QuickLookSheet({
               className="pointer-events-auto flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-[22px] bg-white shadow-[0_30px_80px_rgba(20,26,32,0.3)] sm:w-[min(480px,calc(100%-32px))] sm:rounded-[22px]"
             >
               {!isWide && (
-                <div className="flex flex-shrink-0 touch-none justify-center pb-2 pt-2.5">
+                <div
+                  onPointerDown={(e) => dragControls.start(e)}
+                  className="flex flex-shrink-0 touch-none justify-center pb-2 pt-2.5"
+                >
                   <span className="h-[5px] w-10 rounded-full bg-[#d4d8dc]" />
                 </div>
               )}
