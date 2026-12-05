@@ -10,7 +10,7 @@ import { HomeMapPreview } from "@/components/home-map-preview";
 import { LatestListingsShelf, type QuickLookListing } from "@/components/latest-listings";
 import { RememberListContext } from "@/components/remember-list-context";
 import { pageMetadata } from "@/lib/metadata";
-import { buildOrganizationJsonLd, buildWebSiteJsonLd } from "@/lib/structured-data";
+import { buildOrganizationJsonLd, buildWebSiteJsonLd, safeJsonLd } from "@/lib/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -125,9 +125,9 @@ export default async function Home({
     <main className="flex flex-1 flex-col">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(organizationJsonLd) }}
       />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(webSiteJsonLd) }} />
       <RememberListContext />
       {/* ======================= MOBILE ======================= */}
       <div className="sm:hidden">

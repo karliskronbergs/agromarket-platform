@@ -10,10 +10,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient();
 
   const [{ data: profiles }, { data: listings }, { data: rootCategories }] = await Promise.all([
-    supabase.from("profiles").select("slug").eq("status", "active").limit(500),
+    supabase.from("profiles").select("slug, created_at").eq("status", "active").limit(500),
     supabase
       .from("listings")
-      .select("id")
+      .select("id, created_at")
       .eq("status", "active")
       .gt("expires_at", new Date().toISOString())
       .limit(500),
@@ -33,10 +33,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     }
     for (const p of profiles ?? []) {
-      entries.push({ url: `${SITE_URL}/${locale}/profiles/${p.slug}`, changeFrequency: "weekly" });
+      // created_at, not a real updated_at (profiles doesn't have one) -- still
+      // a better signal for crawl freshness than omitting lastModified.
+      entries.push({
+        url: `${SITE_URL}/${locale}/profiles/${p.slug}`,
+        lastModified: new Date(p.created_at),
+        changeFrequency: "weekly",
+      });
     }
     for (const l of listings ?? []) {
-      entries.push({ url: `${SITE_URL}/${locale}/listings/${l.id}`, changeFrequency: "weekly" });
+      entries.push({
+        url: `${SITE_URL}/${locale}/listings/${l.id}`,
+        lastModified: new Date(l.created_at),
+        changeFrequency: "weekly",
+      });
     }
   }
 

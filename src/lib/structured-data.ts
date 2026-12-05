@@ -1,33 +1,53 @@
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lauks24.lv";
 
+// JSON-LD is embedded via dangerouslySetInnerHTML inside a literal <script>
+// tag, and listing/profile titles & descriptions are seller-authored text --
+// without this, a description containing "</script><script>..." would close
+// the JSON-LD script tag early and inject arbitrary script into every
+// visitor's page. Escaping "<" (as the standard <) is the documented
+// fix; every call site below must go through this, not raw JSON.stringify.
+export function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 type ListingForJsonLd = {
   id: string;
   listing_type: string;
   title: string;
   description: string | null;
   price: number | null;
+  price_unit: string | null;
+  price_plus_vat: boolean;
   availability: string | null;
   condition: string | null;
+  category_id: string | null;
+  expires_at: string;
 };
 
-type ProfileForJsonLd = { business_name: string; slug: string } | null;
+type ProfileForJsonLd = { business_name: string; slug: string; address: string | null } | null;
 
 // Only "sell" listings are real products -- marking up "buy" (wanted) posts
 // as schema.org Product/Offer would be semantically wrong and risks Google
-// treating the markup as mismatched/spammy.
+// treating the markup as mismatched/spammy. A missing price ("price on
+// request") still gets a Product/Offer, just without a price -- Google
+// won't show a price snippet for it, but the markup stays valid rather than
+// skipping the listing entirely.
 export function buildListingProductJsonLd({
   listing,
   profile,
   images,
+  categoryName,
   locale,
 }: {
   listing: ListingForJsonLd;
   profile: ProfileForJsonLd;
   images: string[];
+  categoryName: string | null;
   locale: string;
 }): Record<string, unknown> | null {
-  if (listing.listing_type !== "sell" || listing.price == null) return null;
+  if (listing.listing_type !== "sell") return null;
 
+  const url = `${SITE_URL}/${locale}/listings/${listing.id}`;
   const availability =
     listing.availability === "reservation" ? "https://schema.org/PreOrder" : "https://schema.org/InStock";
 
@@ -38,29 +58,49 @@ export function buildListingProductJsonLd({
         ? "https://schema.org/UsedCondition"
         : undefined;
 
+  const offer: Record<string, unknown> = {
+    "@type": "Offer",
+    url,
+    priceCurrency: "EUR",
+    availability,
+    priceValidUntil: listing.expires_at.slice(0, 10),
+    ...(itemCondition ? { itemCondition } : {}),
+    ...(profile
+      ? {
+          seller: {
+            "@type": "Organization",
+            name: profile.business_name,
+            url: `${SITE_URL}/${locale}/profiles/${profile.slug}`,
+          },
+          ...(profile.address ? { availableAtOrFrom: { "@type": "Place", address: profile.address } } : {}),
+        }
+      : {}),
+  };
+
+  // "+PVN" means the shown price excludes VAT (added on top) -- so the price
+  // itself is still exactly the number on the page, Google just also needs
+  // to know whether that number already has VAT folded in.
+  if (listing.price != null) {
+    offer.price = listing.price;
+    offer.priceSpecification = {
+      "@type": "UnitPriceSpecification",
+      price: listing.price,
+      priceCurrency: "EUR",
+      valueAddedTaxIncluded: !listing.price_plus_vat,
+      ...(listing.price_unit ? { unitText: listing.price_unit } : {}),
+    };
+  }
+
   return {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": `${url}#product`,
     name: listing.title,
     ...(listing.description ? { description: listing.description } : {}),
     ...(images.length > 0 ? { image: images } : {}),
-    ...(itemCondition ? { itemCondition } : {}),
-    offers: {
-      "@type": "Offer",
-      price: listing.price,
-      priceCurrency: "EUR",
-      availability,
-      url: `${SITE_URL}/${locale}/listings/${listing.id}`,
-      ...(profile
-        ? {
-            seller: {
-              "@type": "Organization",
-              name: profile.business_name,
-              url: `${SITE_URL}/${locale}/profiles/${profile.slug}`,
-            },
-          }
-        : {}),
-    },
+    ...(categoryName ? { category: categoryName } : {}),
+    url,
+    offers: offer,
   };
 }
 

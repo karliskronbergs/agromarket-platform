@@ -38,7 +38,7 @@ export async function generateMetadata({
     metadataBase: new URL(
       process.env.NEXT_PUBLIC_SITE_URL ?? "https://agromarket-platform-three.vercel.app",
     ),
-    title: t("title"),
+    title: { template: "%s | lauks24.lv", default: t("title") },
     description: t("subtitle"),
     manifest: "/site.webmanifest",
   };

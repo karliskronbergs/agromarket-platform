@@ -14,7 +14,7 @@ import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { ProfileTabs } from "@/components/profile-tabs";
 import { MobileActionBar } from "@/components/mobile-action-bar";
 import { BackBar } from "@/components/back-bar";
-import { buildProfileLocalBusinessJsonLd, buildBreadcrumbJsonLd } from "@/lib/structured-data";
+import { buildProfileLocalBusinessJsonLd, buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/structured-data";
 import { pageMetadata } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
@@ -204,11 +204,11 @@ export default async function PublicProfilePage({
     <div className="pb-24 sm:pb-0">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(localBusinessJsonLd) }}
       />
       <ViewTracker profileId={profile.id} />
       <BackBar
