@@ -27,6 +27,7 @@ export type QuickLookListing = {
   address: string | null;
   createdAt: string;
   sellerName: string | null;
+  sellerAvatarUrl: string | null;
   badgeName: string | null;
   badgeIcon: ReactNode | null;
 };
@@ -281,8 +282,12 @@ function QuickLookSheet({
                   )}
                   {listing.sellerName && (
                     <div className="flex items-center gap-3 rounded-2xl bg-[#f5f6f4] p-3.5">
-                      <div className="flex h-[42px] w-[42px] flex-shrink-0 items-center justify-center rounded-full bg-[#e4eaf0] text-sm font-semibold text-[#3b5166]">
-                        {initialsFor(listing.sellerName)}
+                      <div className="relative flex h-[42px] w-[42px] flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#e4eaf0] text-sm font-semibold text-[#3b5166]">
+                        {listing.sellerAvatarUrl ? (
+                          <Image src={listing.sellerAvatarUrl} alt={listing.sellerName} fill sizes="42px" className="object-cover" />
+                        ) : (
+                          initialsFor(listing.sellerName)
+                        )}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="text-[15px] font-semibold text-[#1d2329]">{listing.sellerName}</div>

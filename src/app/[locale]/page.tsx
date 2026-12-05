@@ -50,7 +50,7 @@ export default async function Home({
     supabase
       .from("listings")
       .select(
-        "id, title, description, price, price_unit, price_plus_vat, listing_type, availability, created_at, profiles(id, address, business_name), categories(name_lv, name_en), listing_images(url, sort_order)",
+        "id, title, description, price, price_unit, price_plus_vat, listing_type, availability, created_at, profiles(id, address, business_name, avatar_url), categories(name_lv, name_en), listing_images(url, sort_order)",
       )
       .eq("status", "active")
       .gt("expires_at", new Date().toISOString())
@@ -96,6 +96,7 @@ export default async function Home({
       address: profile?.address ?? null,
       createdAt: l.created_at,
       sellerName: profile?.business_name ?? null,
+      sellerAvatarUrl: profile?.avatar_url ?? null,
       badgeName: badge ? (locale === "lv" ? badge.name_lv : badge.name_en) : null,
       badgeIcon: badge && BadgeIcon ? <BadgeIcon className="h-3.5 w-3.5" /> : null,
     }),
