@@ -18,13 +18,17 @@ import { getSeedsCategoryIds } from "@/lib/seeds";
 import { getFeedCategoryIds } from "@/lib/feed";
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
+import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/structured-data";
 
-// First draft of the SEO catalog hub ("Visi sludinājumi"): category is the
-// primary drill-down axis (chips), region is a filter inside it (chips,
-// populated from profiles.region_name/region_code -- see the region-capture
-// work), content renders as a plain card grid (not the map's pin list) so
-// it's fully server-rendered, crawlable HTML. This is a visual/structural
-// draft to review before wiring up full JSON-LD/canonical/sitemap entries.
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lauks24.lv";
+
+// The SEO catalog hub ("Visi sludinājumi"): category is the primary
+// drill-down axis (chips), region is a filter inside it (chips, populated
+// from profiles.region_name/region_code -- see the region-capture work),
+// content renders as a plain card grid (not the map's pin list) so it's
+// fully server-rendered, crawlable HTML, with real <Link>s, a single h1,
+// and BreadcrumbList/ItemList JSON-LD per filtered view (see sitemap.ts for
+// which combinations get indexed).
 export const dynamic = "force-dynamic";
 
 type Mode = "profiles" | "sell" | "buy";
@@ -99,6 +103,7 @@ export default async function CatalogPage({
   const t = await getTranslations("Catalog");
   const tMap = await getTranslations("Map");
   const tListing = await getTranslations("Listing");
+  const tNav = await getTranslations("Nav");
   const messages = await getMessages();
   const supabase = await createClient();
 
@@ -341,6 +346,25 @@ export default async function CatalogPage({
   const searchPlaceholder =
     mode === "profiles" ? tMap("searchPlaceholderProfiles") : mode === "sell" ? tMap("searchPlaceholderSell") : tMap("searchPlaceholderBuy");
 
+  const categoryById = new Map((allCategories ?? []).map((c) => [c.id, c]));
+  const breadcrumbCategory = effectiveCategoryId ? categoryById.get(effectiveCategoryId) : undefined;
+  const breadcrumbRegion = regionCode ? sortedRegions.find((r) => r.code === regionCode) : undefined;
+  const breadcrumbItems = [{ name: tNav("tabHome"), url: `${SITE_URL}/${locale}` }];
+  if (breadcrumbCategory) {
+    breadcrumbItems.push({
+      name: locale === "lv" ? breadcrumbCategory.name_lv : breadcrumbCategory.name_en,
+      url: `${SITE_URL}/${locale}${pathAndQueryFor({ mode, category: categoryId, subcategories: filters.subcategories })}`,
+    });
+  }
+  if (breadcrumbRegion) {
+    breadcrumbItems.push({
+      name: breadcrumbRegion.name,
+      url: `${SITE_URL}/${locale}${pathAndQueryFor(filters)}`,
+    });
+  }
+  const breadcrumbJsonLd = breadcrumbItems.length > 1 ? buildBreadcrumbJsonLd(breadcrumbItems) : null;
+  const itemListJsonLd = items.length > 0 ? buildItemListJsonLd(items.map((i) => `${SITE_URL}/${locale}${i.href}`)) : null;
+
   const modeItems = [
     { value: "profiles" as const, label: tMap("modeProfiles"), href: { pathname: "/sludinajumi", query: { mode: "profiles", ...categoryQuery } } },
     { value: "sell" as const, label: tMap("modeSell"), href: { pathname: "/sludinajumi", query: { mode: "sell", ...categoryQuery } } },
@@ -348,7 +372,14 @@ export default async function CatalogPage({
   ];
 
   return (
-    <main className="mx-auto flex w-full max-w-[1328px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+    <>
+      {breadcrumbJsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
+      )}
+      {itemListJsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListJsonLd) }} />
+      )}
+      <main className="mx-auto flex w-full max-w-[1328px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
       <div className="flex flex-col gap-3">
         <h1 className="m-0 text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#1d2329] sm:text-[32px]">
           {t("title")}
@@ -474,6 +505,7 @@ export default async function CatalogPage({
           ))}
         </div>
       )}
-    </main>
+      </main>
+    </>
   );
 }

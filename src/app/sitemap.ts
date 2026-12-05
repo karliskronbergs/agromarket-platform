@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .eq("status", "active")
       .gt("expires_at", new Date().toISOString())
       .limit(500),
-    supabase.from("categories").select("slug").is("parent_id", null),
+    supabase.from("categories").select("id, slug").is("parent_id", null),
   ]);
 
   const entries: MetadataRoute.Sitemap = [];
@@ -25,11 +25,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const locale of routing.locales) {
     entries.push({ url: `${SITE_URL}/${locale}`, changeFrequency: "weekly" });
     entries.push({ url: `${SITE_URL}/${locale}/map`, changeFrequency: "daily" });
+    entries.push({ url: `${SITE_URL}/${locale}/sludinajumi`, changeFrequency: "daily" });
     // design_handoff_v2/FLUID.md "3b": each root category's clean URL,
     // for every mode -- these are the pages the category SEO copy lives on.
     for (const c of rootCategories ?? []) {
       for (const mode of MAP_MODES) {
         entries.push({ url: `${SITE_URL}/${locale}/map/${mode}/${c.slug}`, changeFrequency: "daily" });
+        entries.push({
+          url: `${SITE_URL}/${locale}/sludinajumi?mode=${mode}&category=${c.id}`,
+          changeFrequency: "daily",
+        });
       }
     }
     for (const p of profiles ?? []) {

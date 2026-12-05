@@ -3,16 +3,31 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export async function SiteFooter() {
+export async function SiteFooter({ locale }: { locale: string }) {
   const t = await getTranslations("Footer");
   const tNav = await getTranslations("Nav");
   const supabase = await createClient();
-  const { data: logoSetting } = await supabase
-    .from("site_settings")
-    .select("value")
-    .eq("key", "logo_url")
-    .maybeSingle();
+  const [{ data: logoSetting }, { data: rootCategories }, { data: regionRows }] = await Promise.all([
+    supabase.from("site_settings").select("value").eq("key", "logo_url").maybeSingle(),
+    supabase.from("categories").select("id, slug, name_lv, name_en").is("parent_id", null).order("sort_order"),
+    supabase.from("profiles").select("region_code, region_name").eq("status", "active").not("region_code", "is", null),
+  ]);
   const logoUrl = logoSetting?.value ?? null;
+
+  // Internal links for crawl discovery into the catalog page's filtered
+  // views (see sitemap.ts for which combinations get indexed directly) --
+  // most-common regions first, capped so the footer doesn't sprawl.
+  const regionCounts = new Map<string, { name: string; count: number }>();
+  for (const r of regionRows ?? []) {
+    if (!r.region_code) continue;
+    const entry = regionCounts.get(r.region_code) ?? { name: r.region_name ?? r.region_code, count: 0 };
+    entry.count += 1;
+    regionCounts.set(r.region_code, entry);
+  }
+  const topRegions = Array.from(regionCounts.entries())
+    .map(([code, v]) => ({ code, ...v }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 8);
 
   return (
     <footer className="bg-[#2f4254] text-[#d6dee6]">
@@ -46,13 +61,41 @@ export async function SiteFooter() {
               <Link href="/map" className="transition hover:text-white">
                 {tNav("map")}
               </Link>
-              <Link href={{ pathname: "/map", query: { mode: "sell" } }} className="transition hover:text-white">
-                {tNav("listings")}
+              <Link href="/sludinajumi" className="transition hover:text-white">
+                {tNav("catalog")}
               </Link>
               <Link href="/auth/sign-up" className="transition hover:text-white">
                 {tNav("createProfile")}
               </Link>
             </div>
+            {(rootCategories ?? []).length > 0 && (
+              <div className="flex flex-col gap-2.5">
+                <span className="font-semibold text-white">{t("categories")}</span>
+                {(rootCategories ?? []).map((c) => (
+                  <Link
+                    key={c.id}
+                    href={{ pathname: "/sludinajumi", query: { category: c.id } }}
+                    className="transition hover:text-white"
+                  >
+                    {locale === "lv" ? c.name_lv : c.name_en}
+                  </Link>
+                ))}
+              </div>
+            )}
+            {topRegions.length > 0 && (
+              <div className="flex flex-col gap-2.5">
+                <span className="font-semibold text-white">{t("regions")}</span>
+                {topRegions.map((r) => (
+                  <Link
+                    key={r.code}
+                    href={{ pathname: "/sludinajumi", query: { mode: "profiles", region: r.code } }}
+                    className="transition hover:text-white"
+                  >
+                    {r.name}
+                  </Link>
+                ))}
+              </div>
+            )}
             <div className="flex flex-col gap-2.5">
               <span className="font-semibold text-white">{t("information")}</span>
               <Link href="/privacy" className="transition hover:text-white">

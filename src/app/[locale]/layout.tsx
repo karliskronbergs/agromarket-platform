@@ -75,7 +75,7 @@ export default async function LocaleLayout({
           <SiteHeader locale={locale} />
           {children}
           <FooterGate>
-            <SiteFooter />
+            <SiteFooter locale={locale} />
           </FooterGate>
         </NextIntlClientProvider>
         <Analytics />
