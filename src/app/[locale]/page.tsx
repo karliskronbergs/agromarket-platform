@@ -4,8 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { buildCategoryTree, type CategoryRow } from "@/lib/categories";
 import { getAttributesByProfileIds } from "@/lib/attributes";
-import { ATTRIBUTE_ICONS } from "@/components/attribute-badges";
-import { IconStar, CATEGORY_ICONS } from "@/components/icons";
+import { CATEGORY_ICONS } from "@/components/icons";
 import { HeroSearch } from "@/components/hero-search";
 import { HomeMapPreview } from "@/components/home-map-preview";
 import { LatestListingsShelf, type QuickLookListing } from "@/components/latest-listings";
@@ -77,12 +76,11 @@ export default async function Home({
     const firstImage = [...images].sort((a, b) => a.sort_order - b.sort_order)[0];
     const isSell = l.listing_type === "sell";
     const badge = profile?.id ? attributesByProfile.get(profile.id)?.[0] : undefined;
-    const BadgeIcon = badge ? (ATTRIBUTE_ICONS[badge.icon] ?? IconStar) : null;
-    return { listing: l, profile, category, firstImage, isSell, badge, BadgeIcon };
+    return { listing: l, profile, category, firstImage, isSell, badge };
   });
 
   const quickLookListings: QuickLookListing[] = listingCards.map(
-    ({ listing: l, profile, category, firstImage, isSell, badge, BadgeIcon }) => ({
+    ({ listing: l, profile, category, firstImage, isSell, badge }) => ({
       id: l.id,
       title: l.title,
       description: l.description,
@@ -98,7 +96,11 @@ export default async function Home({
       sellerName: profile?.business_name ?? null,
       sellerAvatarUrl: profile?.avatar_url ?? null,
       badgeName: badge ? (locale === "lv" ? badge.name_lv : badge.name_en) : null,
-      badgeIcon: badge && BadgeIcon ? <BadgeIcon className="h-3.5 w-3.5" /> : null,
+      // The icon *key*, not a rendered element -- resolving it to a component
+      // and rendering client-side keeps icons.tsx's SVG path data out of the
+      // RSC payload (a rendered element here gets serialized whole, once per
+      // listing, instead of living once in the client bundle).
+      badgeIcon: badge?.icon ?? null,
     }),
   );
 

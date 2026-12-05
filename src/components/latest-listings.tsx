@@ -7,7 +7,8 @@ import { AnimatePresence, motion, useDragControls, type PanInfo } from "motion/r
 import { Link } from "@/i18n/navigation";
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { springDefault, fadeTransition, usePrefersReducedMotion, useMediaQuery } from "@/lib/motion";
-import { IconClose } from "@/components/icons";
+import { IconClose, IconStar } from "@/components/icons";
+import { ATTRIBUTE_ICONS } from "@/components/attribute-badges";
 
 const STRIPE_BG = {
   backgroundImage: "repeating-linear-gradient(135deg, #eceee9 0px, #eceee9 10px, #e4e7e1 10px, #e4e7e1 20px)",
@@ -29,7 +30,10 @@ export type QuickLookListing = {
   sellerName: string | null;
   sellerAvatarUrl: string | null;
   badgeName: string | null;
-  badgeIcon: ReactNode | null;
+  // Icon key (e.g. "leaf", "medal") from ATTRIBUTE_ICONS, resolved to a
+  // component and rendered here rather than passed in already-rendered --
+  // see the comment on this field's source in page.tsx.
+  badgeIcon: string | null;
 };
 
 type Labels = {
@@ -51,6 +55,11 @@ function handleQuickLookClick(e: MouseEvent<HTMLAnchorElement>, open: () => void
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   open();
+}
+
+function BadgeIcon({ iconKey, className }: { iconKey: string; className?: string }) {
+  const Icon = ATTRIBUTE_ICONS[iconKey] ?? IconStar;
+  return <Icon className={className} />;
 }
 
 function initialsFor(name: string): string {
@@ -120,7 +129,7 @@ export function LatestListingsShelf({
                     title={l.badgeName ?? undefined}
                     className="absolute right-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#2f5538]"
                   >
-                    {l.badgeIcon}
+                    <BadgeIcon iconKey={l.badgeIcon} className="h-3.5 w-3.5" />
                   </span>
                 )}
                 {l.isSell && l.reservation && (
@@ -161,7 +170,7 @@ export function LatestListingsShelf({
                     title={l.badgeName ?? undefined}
                     className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#2f5538]"
                   >
-                    {l.badgeIcon}
+                    <BadgeIcon iconKey={l.badgeIcon} className="h-3.5 w-3.5" />
                   </span>
                 )}
                 {l.isSell && l.reservation && (
