@@ -230,14 +230,13 @@ export function MapView({
       programmaticMoveRef.current = false;
     }, 600);
   }
-  const desktopListRef = useRef<HTMLDivElement | null>(null);
-  const mobileListRef = useRef<HTMLDivElement | null>(null);
-  // Only one of the desktop panel / mobile sheet actually renders (see their
-  // use below) instead of both always existing in the DOM with CSS just
-  // hiding one -- that used to double the h1, filter bar and every listing
-  // card in the page's HTML. SSR defaults to false (mobile), consistent with
-  // every other useMediaQuery call in this codebase, so a desktop visitor
-  // sees the mobile sheet for one frame before hydration corrects it.
+  const listRef = useRef<HTMLDivElement | null>(null);
+  // The desktop panel and mobile sheet are one element whose position/size
+  // switches via the min-[900px]: CSS breakpoint (see the panel's className
+  // below), not this flag -- that keeps positioning correct from first
+  // paint regardless of hydration timing. isDesktop itself is still used to
+  // gate the sheet's JS-driven inline transform/height, which must stay off
+  // on desktop even after hydration (see the panel's style prop).
   const isDesktop = useMediaQuery("(min-width: 900px)");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -563,19 +562,14 @@ export function MapView({
   useEffect(() => {
     const key = `mapScroll:${window.location.pathname}${window.location.search}`;
     const saved = Number(sessionStorage.getItem(key) ?? "");
-    const els = [desktopListRef.current, mobileListRef.current].filter(
-      (el): el is HTMLDivElement => !!el,
-    );
-    if (!Number.isNaN(saved)) {
-      for (const el of els) el.scrollTop = saved;
-    }
+    const el = listRef.current;
+    if (!el) return;
+    if (!Number.isNaN(saved)) el.scrollTop = saved;
     function onScroll(e: Event) {
       sessionStorage.setItem(key, String((e.currentTarget as HTMLDivElement).scrollTop));
     }
-    for (const el of els) el.addEventListener("scroll", onScroll);
-    return () => {
-      for (const el of els) el.removeEventListener("scroll", onScroll);
-    };
+    el.addEventListener("scroll", onScroll);
+    return () => el.removeEventListener("scroll", onScroll);
     // Runs once per mount (a fresh instance per navigation) -- re-running
     // on every point/selection change would thrash the saved value.
   }, []);
@@ -937,65 +931,58 @@ export function MapView({
 
         {/* Desktop: a frosted results panel floating over the full-bleed map.
             Mobile: a draggable 3-stop sheet (peek / half / full) over the same
-            map. Only one of these ever renders -- see isDesktop above -- so
-            the heading, filter bar and result list each exist once, not
-            twice with CSS just hiding one. */}
-        {isDesktop ? (
-          <div
-            data-panel-root
-            style={{ width: "min(400px, calc(100% - 32px))" }}
-            className="absolute inset-y-4 left-4 z-[600] flex flex-col overflow-hidden rounded-[22px] bg-white/[0.86] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_12px_40px_rgba(20,26,32,0.18)] backdrop-blur-[24px] backdrop-saturate-[1.8]"
-          >
-            <div className="flex flex-shrink-0 flex-col gap-[10px] border-b border-black/[0.06] px-4 pb-3 pt-4">
-              {/* MAP_PANEL_SPEC.md "2.1": the only <h1> on the page,
-                  server-rendered, above search. */}
-              <div className="flex flex-col gap-[3px] px-1 py-0.5">
-                <h1 className="m-0 text-[22px] font-semibold leading-[1.18] tracking-[-0.025em] text-[#1d2329] [text-wrap:balance]">
-                  {seoH1}
-                </h1>
-                <span className="text-sm font-semibold text-[#2f5538] [font-variant-numeric:tabular-nums]">
-                  {resultLabel}
-                </span>
-              </div>
-              {filterContent}
-            </div>
-            <div ref={desktopListRef} className="flex flex-1 flex-col gap-[2px] overflow-y-auto overscroll-contain p-2 pb-4">
-              {resultList}
-            </div>
-          </div>
-        ) : (
+            map. A single element whose position/size switches entirely via
+            the min-[900px]: CSS breakpoint below (never isDesktop/JS) -- the
+            previous JS-swap version visibly stayed in mobile-sheet position
+            for 4+ seconds on a throttled desktop load, since isDesktop only
+            resolves once hydration completes. The style prop (sheetY/
+            sheetFullHeight) and the drag handle are still mobile-only, but
+            gated so they're inert on desktop rather than racing hydration:
+            the handle is CSS-hidden (so it can never receive the pointer
+            events that would animate sheetY), and the inline transform/
+            height only ever gets applied once isDesktop has also resolved,
+            never before. One deliberate deviation from MAP_PANEL_SPEC.md
+            "2.1": the spec has mobile's heading live inside the drag-handle
+            area, above a separate bordered header -- here it's one header
+            block (heading + filters together, like desktop's) so there's
+            only one <h1> and one header subtree to restyle per breakpoint,
+            not two to keep duplicating. */}
+        <motion.div
+          data-panel-root
+          style={!isDesktop && sheetReady ? { y: sheetY, height: sheetFullHeight } : undefined}
+          className={
+            "fixed inset-x-0 bottom-0 z-[600] flex flex-col overflow-hidden rounded-t-[22px] bg-white/[0.86] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_12px_40px_rgba(20,26,32,0.18)] backdrop-blur-[24px] backdrop-saturate-[1.8]" +
+            (sheetReady ? "" : " h-[calc(100dvh_-_72px)] translate-y-[calc(50dvh_-_72px)]") +
+            " min-[900px]:absolute min-[900px]:inset-x-auto min-[900px]:inset-y-4 min-[900px]:bottom-auto min-[900px]:left-4 min-[900px]:h-auto min-[900px]:w-[min(400px,calc(100%-32px))] min-[900px]:translate-y-0 min-[900px]:rounded-[22px]"
+          }
+        >
           <motion.div
-            data-panel-root
-            style={sheetReady ? { y: sheetY, height: sheetFullHeight } : undefined}
-            className={
-              "fixed inset-x-0 bottom-0 z-[600] flex flex-col overflow-hidden rounded-t-[22px] bg-white/[0.86] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_12px_40px_rgba(20,26,32,0.18)] backdrop-blur-[24px] backdrop-saturate-[1.8]" +
-              (sheetReady ? "" : " h-[calc(100dvh_-_72px)] translate-y-[calc(50dvh_-_72px)]")
-            }
+            onPanStart={handleSheetPanStart}
+            onPan={handleSheetPan}
+            onPanEnd={handleSheetPanEnd}
+            onClick={stepSheetUp}
+            className="flex flex-shrink-0 touch-none flex-col items-center gap-2 pb-1.5 pt-2 min-[900px]:hidden"
+            style={{ cursor: "grab" }}
           >
-            <motion.div
-              onPanStart={handleSheetPanStart}
-              onPan={handleSheetPan}
-              onPanEnd={handleSheetPanEnd}
-              onClick={stepSheetUp}
-              className="flex flex-shrink-0 touch-none flex-col items-center gap-2 pb-1.5 pt-2"
-              style={{ cursor: "grab" }}
-            >
-              <span className="h-[5px] w-[38px] rounded-full bg-black/[0.18]" />
-              <div className="flex w-full flex-col gap-[3px] self-stretch px-4">
-                <h1 className="m-0 text-[18px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#1d2329] [text-wrap:balance]">
-                  {seoH1}
-                </h1>
-                <span className="text-[13px] font-semibold text-[#2f5538] [font-variant-numeric:tabular-nums]">
-                  {resultLabel}
-                </span>
-              </div>
-            </motion.div>
-            <div className="flex-shrink-0 border-b border-black/[0.06] px-4 pb-3 pt-0.5">{filterContent}</div>
-            <div ref={mobileListRef} className="flex flex-1 flex-col gap-[2px] overflow-y-auto overscroll-contain p-2 pb-4">
-              {resultList}
-            </div>
+            <span className="h-[5px] w-[38px] rounded-full bg-black/[0.18]" />
           </motion.div>
-        )}
+          <div className="flex flex-shrink-0 flex-col gap-[10px] border-b border-black/[0.06] px-4 pb-3 pt-0.5 min-[900px]:pt-4">
+            {/* MAP_PANEL_SPEC.md "2.1": the only <h1> on the page,
+                server-rendered, above search. */}
+            <div className="flex flex-col gap-[3px] min-[900px]:px-1 min-[900px]:py-0.5">
+              <h1 className="m-0 text-[18px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#1d2329] [text-wrap:balance] min-[900px]:text-[22px] min-[900px]:leading-[1.18] min-[900px]:tracking-[-0.025em]">
+                {seoH1}
+              </h1>
+              <span className="text-[13px] font-semibold text-[#2f5538] [font-variant-numeric:tabular-nums] min-[900px]:text-sm">
+                {resultLabel}
+              </span>
+            </div>
+            {filterContent}
+          </div>
+          <div ref={listRef} className="flex flex-1 flex-col gap-[2px] overflow-y-auto overscroll-contain p-2 pb-4">
+            {resultList}
+          </div>
+        </motion.div>
       </div>
   );
 }
