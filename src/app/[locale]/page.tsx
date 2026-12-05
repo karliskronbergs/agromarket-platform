@@ -60,7 +60,7 @@ export default async function Home({
       supabase.from("site_settings").select("value").eq("key", "logo_url").maybeSingle(),
     ]);
 
-  const organizationJsonLd = buildOrganizationJsonLd({ locale, logoUrl: logoSetting?.value ?? null });
+  const organizationJsonLd = buildOrganizationJsonLd({ logoUrl: logoSetting?.value ?? null });
   const webSiteJsonLd = buildWebSiteJsonLd(locale);
 
   const categoryTree = buildCategoryTree<CategoryRow>(allCategories ?? []);

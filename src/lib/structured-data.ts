@@ -107,34 +107,36 @@ export function buildProfileLocalBusinessJsonLd({
 }
 
 const SITE_NAME = "lauks24.lv";
+// The Organization/WebSite entities represent the brand as a whole, not one
+// locale's page -- a single @id reused across locales, not duplicated per
+// language, linked from WebSite.publisher the way most sites running this
+// pattern do it.
+const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
 // Organization: brand identity markup -- lets Google associate a logo and
 // name with the site (a prerequisite for a Knowledge Panel).
-export function buildOrganizationJsonLd({
-  locale,
-  logoUrl,
-}: {
-  locale: string;
-  logoUrl: string | null;
-}): Record<string, unknown> {
+export function buildOrganizationJsonLd({ logoUrl }: { logoUrl: string | null }): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": ORGANIZATION_ID,
     name: SITE_NAME,
-    url: `${SITE_URL}/${locale}`,
+    url: `${SITE_URL}/`,
     ...(logoUrl ? { logo: logoUrl } : {}),
   };
 }
 
-// WebSite + SearchAction: the homepage search genuinely leads to a working
-// search (/map?q=...), so this is also what makes the site eligible for
-// Google's sitelinks searchbox, not just inert markup.
+// WebSite + SearchAction: /map?q= genuinely filters results (confirmed: it
+// ilike-matches business_name/title server-side), so this isn't inert even
+// though Google retired the sitelinks searchbox that used to be the payoff
+// for it -- still correct, just no longer a ranking lever.
 export function buildWebSiteJsonLd(locale: string): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
-    url: `${SITE_URL}/${locale}`,
+    url: `${SITE_URL}/`,
+    publisher: { "@id": ORGANIZATION_ID },
     potentialAction: {
       "@type": "SearchAction",
       target: `${SITE_URL}/${locale}/map?q={search_term_string}`,
