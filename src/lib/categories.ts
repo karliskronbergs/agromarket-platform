@@ -6,9 +6,25 @@ export type CategoryRow = {
   parent_id: string | null;
 };
 
-export type CategoryNode<T extends CategoryRow = CategoryRow> = T & { children: CategoryNode<T>[] };
+// The minimal shape every tree-traversal helper below actually needs --
+// CategoryRow satisfies it, but so does LocalizedCategoryRow (a single-
+// locale-resolved row for client components, see below), without forcing
+// every caller to carry both language names just to build/walk a tree.
+export type CategoryIdentity = {
+  id: string;
+  slug?: string;
+  parent_id: string | null;
+};
 
-export function buildCategoryTree<T extends CategoryRow>(categories: T[]): CategoryNode<T>[] {
+// A category row resolved to one language's name -- pass this to client
+// components instead of the bilingual CategoryRow so name_lv/name_en for
+// every category in the tree (~150 rows) don't both cross into the client
+// bundle when only one is ever displayed at a time.
+export type LocalizedCategoryRow = CategoryIdentity & { name: string };
+
+export type CategoryNode<T extends CategoryIdentity = CategoryRow> = T & { children: CategoryNode<T>[] };
+
+export function buildCategoryTree<T extends CategoryIdentity>(categories: T[]): CategoryNode<T>[] {
   const byId = new Map<string, CategoryNode<T>>();
   categories.forEach((c) => byId.set(c.id, { ...c, children: [] }));
 
@@ -23,7 +39,7 @@ export function buildCategoryTree<T extends CategoryRow>(categories: T[]): Categ
   return roots;
 }
 
-export function flattenCategoryTree<T extends CategoryRow>(
+export function flattenCategoryTree<T extends CategoryIdentity>(
   nodes: CategoryNode<T>[],
   depth = 0,
 ): Array<{ node: CategoryNode<T>; depth: number }> {
@@ -35,7 +51,7 @@ export function flattenCategoryTree<T extends CategoryRow>(
   return out;
 }
 
-export function findCategoryPath<T extends CategoryRow>(
+export function findCategoryPath<T extends CategoryIdentity>(
   nodes: CategoryNode<T>[],
   id?: string | null,
 ): CategoryNode<T>[] {
@@ -54,7 +70,7 @@ export function findCategoryPath<T extends CategoryRow>(
 // ancestor's count already rolls up every checked descendant beneath it.
 // `rootId` bounds the walk to one root's own branch (a dropdown only ever
 // resolves ancestors up to the root chip it belongs to, never past it).
-export function hasCheckedAncestor<T extends CategoryRow>(
+export function hasCheckedAncestor<T extends CategoryIdentity>(
   id: string,
   checked: ReadonlySet<string>,
   descendantById: ReadonlyMap<string, T>,
@@ -70,7 +86,7 @@ export function hasCheckedAncestor<T extends CategoryRow>(
 
 // Sums `counts` across only the topmost checked id in each branch, so a
 // checked parent + checked child never get added together.
-export function sumTopmostCheckedCounts<T extends CategoryRow>(
+export function sumTopmostCheckedCounts<T extends CategoryIdentity>(
   checked: ReadonlySet<string>,
   descendantById: ReadonlyMap<string, T>,
   rootId: string,
@@ -81,7 +97,7 @@ export function sumTopmostCheckedCounts<T extends CategoryRow>(
     .reduce((sum, id) => sum + (counts[id] ?? 0), 0);
 }
 
-export function getSelfAndDescendantIds(categories: CategoryRow[], rootId: string): string[] {
+export function getSelfAndDescendantIds(categories: CategoryIdentity[], rootId: string): string[] {
   const childrenByParent = new Map<string, string[]>();
   for (const c of categories) {
     if (!c.parent_id) continue;

@@ -9,7 +9,7 @@ import {
   flattenCategoryTree,
   sumTopmostCheckedCounts,
   type CategoryNode,
-  type CategoryRow,
+  type LocalizedCategoryRow,
 } from "@/lib/categories";
 import { CATEGORY_ICONS, IconChevronDown, IconChevronLeft, IconCheckmark } from "@/components/icons";
 import { usePrefersReducedMotion, fadeTransition } from "@/lib/motion";
@@ -46,7 +46,7 @@ function RootChip({
   locale,
   onSelect,
 }: {
-  root: CategoryNode<CategoryRow>;
+  root: CategoryNode<LocalizedCategoryRow>;
   mode: MapMode;
   selectedCategory?: string;
   selectedSubcategories: string[];
@@ -56,7 +56,7 @@ function RootChip({
 }) {
   const t = useTranslations("Map");
   const reducedMotion = usePrefersReducedMotion();
-  const label = (c: CategoryRow) => (locale === "lv" ? c.name_lv : c.name_en);
+  const label = (c: LocalizedCategoryRow) => c.name;
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Set<string>>(new Set());
   const [position, setPosition] = useState<{ top: number; left: number; width: number; maxHeight: number; originX: number } | null>(
@@ -268,7 +268,7 @@ export function CategoryFilterBar({
   allLabel,
   onSelect,
 }: {
-  categories: CategoryRow[];
+  categories: LocalizedCategoryRow[];
   mode: MapMode;
   selectedCategory?: string;
   selectedSubcategories: string[];

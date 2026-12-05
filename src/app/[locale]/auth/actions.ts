@@ -21,6 +21,14 @@ const signUpSchema = credentialsSchema
 
 export type AuthState = { error: string | null; success?: boolean };
 
+// `next` comes from a URL query param (attacker-controllable), so it must be
+// a same-site relative path, never an absolute/protocol-relative URL --
+// otherwise this becomes an open redirect (e.g. ?next=https://evil.com or
+// ?next=//evil.com).
+function isSafeNextPath(next: string | null): next is string {
+  return !!next && next.startsWith("/") && !next.startsWith("//");
+}
+
 export async function signUp(
   locale: string,
   _prevState: AuthState,
@@ -63,6 +71,7 @@ export async function signUp(
 
 export async function login(
   locale: string,
+  next: string | null,
   _prevState: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
@@ -86,7 +95,7 @@ export async function login(
     return { error: error.message };
   }
 
-  redirect(`/${locale}/dashboard`);
+  redirect(isSafeNextPath(next) ? next : `/${locale}/dashboard`);
 }
 
 export async function signOut(locale: string) {

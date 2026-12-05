@@ -1,4 +1,4 @@
-import { type CategoryRow, getSelfAndDescendantIds } from "@/lib/categories";
+import { type CategoryIdentity, getSelfAndDescendantIds } from "@/lib/categories";
 
 export const EQUIPMENT_ROOT_SLUG = "fermu-aprikojums";
 
@@ -9,7 +9,7 @@ export const CONDITION_OPTIONS: ConditionOption[] = [
   { value: "used", name_lv: "Lietots", name_en: "Used" },
 ];
 
-export function getEquipmentCategoryIds(categories: CategoryRow[]): Set<string> {
+export function getEquipmentCategoryIds(categories: CategoryIdentity[]): Set<string> {
   const root = categories.find((c) => c.slug === EQUIPMENT_ROOT_SLUG);
   return root ? new Set(getSelfAndDescendantIds(categories, root.id)) : new Set<string>();
 }

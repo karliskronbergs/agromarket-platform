@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, getMessages } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
-import { getSelfAndDescendantIds } from "@/lib/categories";
+import { getSelfAndDescendantIds, type LocalizedCategoryRow } from "@/lib/categories";
 import { getAttributesByProfileIds } from "@/lib/attributes";
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { MapView, type MapMode, type MapPoint } from "@/components/map-view";
 import { pageMetadata } from "@/lib/metadata";
 import { pickMessages } from "@/lib/messages";
+import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/structured-data";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lauks24.lv";
 
 export type MapFilters = {
   mode?: string;
@@ -87,7 +90,16 @@ export async function buildMapMetadata(
   pathAndQuery: string,
 ): Promise<Metadata> {
   const { h1, description, metaTitle } = await resolveMapSeo(mode, category, locale);
-  return pageMetadata({ locale, pathAndQuery, title: metaTitle ?? h1, description });
+  const metadata = pageMetadata({ locale, pathAndQuery, title: metaTitle ?? h1, description });
+  // meta_title is an admin-authored override (categories.meta_title) that
+  // already has its own "| lauks24.lv"-style suffix baked in -- going
+  // through the root layout's title template on top of that doubles it.
+  // The h1 fallback has no such suffix, so it's fine to let the template
+  // apply normally.
+  if (metaTitle) {
+    metadata.title = { absolute: metaTitle };
+  }
+  return metadata;
 }
 
 export function resolveMode(rawMode: string | undefined): MapMode {
@@ -125,6 +137,7 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
 
   const tListing = await getTranslations("Listing");
   const tProfile = await getTranslations("Profile");
+  const tNav = await getTranslations("Nav");
   const t = await getTranslations("Map");
   const supabase = await createClient();
   const seo = await resolveMapSeo(mode, category, locale);
@@ -337,86 +350,120 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
 
   const messages = await getMessages();
 
+  // Client-bound: resolve to one locale's name here so the unused language's
+  // ~150 category names (and this component's own re-renders) don't also
+  // have to carry the other locale across the server/client boundary.
+  const localizedCategories: LocalizedCategoryRow[] = (categories ?? []).map((c) => ({
+    id: c.id,
+    slug: c.slug,
+    parent_id: c.parent_id,
+    name: locale === "lv" ? c.name_lv : c.name_en,
+  }));
+
+  const selectedCategoryRow = category ? (categories ?? []).find((c) => c.id === category) : undefined;
+  const selectedCategoryName = selectedCategoryRow
+    ? locale === "lv"
+      ? selectedCategoryRow.name_lv
+      : selectedCategoryRow.name_en
+    : null;
+
+  const breadcrumbJsonLd =
+    category && selectedCategoryName
+      ? buildBreadcrumbJsonLd([
+          { name: tNav("tabHome"), url: `${SITE_URL}/${locale}` },
+          { name: selectedCategoryName, url: `${SITE_URL}/${locale}/map?mode=${mode}&category=${category}` },
+        ])
+      : null;
+  const itemListJsonLd = points.length > 0 ? buildItemListJsonLd(points.map((p) => `${SITE_URL}${p.href}`)) : null;
+
   return (
-    <NextIntlClientProvider messages={pickMessages(messages, ["Map"])}>
-      <MapView
-        mode={mode}
-        points={points}
-        seoH1={seo.h1}
-        loggedOut={!user}
-        categories={categories ?? []}
-        selectedCategory={category}
-        selectedSubcategories={selectedSubcategoryIds}
-        subcategoryCounts={subcategoryCounts}
-        initialView={initialView}
-        locale={locale}
-        sort={sort}
-        search={q}
-        livestockFilters={{
-          breed,
-          ageMin,
-          ageMax,
-          quantityMin,
-          priceMin,
-          priceMax,
-          organic,
-        }}
-        equipmentFilters={{ condition, priceMin, priceMax }}
-        machineryFilters={{ manufacturer, model, condition, priceMin, priceMax }}
-        seedsFilters={{ title: titleSearch, priceMin, priceMax, organic }}
-        labels={{
-          profiles: t("modeProfiles"),
-          sell: t("modeSell"),
-          buy: t("modeBuy"),
-          all: t("allCategories"),
-          filtri: t("filtri"),
-          back: t("back"),
-          filterBreed: t("filterBreed"),
-          anyBreed: t("anyBreed"),
-          filterAge: t("filterAge"),
-          ageMinPlaceholder: t("ageMinPlaceholder"),
-          ageMaxPlaceholder: t("ageMaxPlaceholder"),
-          filterQuantity: t("filterQuantity"),
-          quantityMinPlaceholder: t("quantityMinPlaceholder"),
-          filterPrice: t("filterPrice"),
-          priceMinPlaceholder: t("priceMinPlaceholder"),
-          priceMaxPlaceholder: t("priceMaxPlaceholder"),
-          apply: t("apply"),
-          clearFilters: t("clearFilters"),
-          ageMonthsShort: tListing("ageMonthsShort"),
-          filterCondition: t("filterCondition"),
-          anyCondition: t("anyCondition"),
-          filterManufacturer: t("filterManufacturer"),
-          manufacturerPlaceholder: t("manufacturerPlaceholder"),
-          filterModel: t("filterModel"),
-          modelPlaceholder: t("modelPlaceholder"),
-          filterTitle: tListing("title"),
-          titlePlaceholder: t("titlePlaceholder"),
-          organicCertified: t("organicCertified"),
-          sortLabel: t("sortLabel"),
-          sortDefault: t("sortDefault"),
-          sortPriceAsc: t("sortPriceAsc"),
-          sortPriceDesc: t("sortPriceDesc"),
-          sortAgeAsc: t("sortAgeAsc"),
-          sortAgeDesc: t("sortAgeDesc"),
-          searchPlaceholderProfiles: t("searchPlaceholderProfiles"),
-          searchPlaceholderListings: t("searchPlaceholderListings"),
-          searchPlaceholderSell: t("searchPlaceholderSell"),
-          searchPlaceholderBuy: t("searchPlaceholderBuy"),
-          empty: t("empty"),
-          resultLabel:
-            mode === "profiles"
-              ? t("resultCountProfiles", { count: points.length })
-              : t("resultCountListings", { count: points.length }),
-          noResultsTitle: t("noResultsTitle"),
-          noResultsBody: t("noResultsBody"),
-          addListingCta: t("addListingCta"),
-          createProfileCta: t("createProfileCta"),
-          verifiedShort: tProfile("verifiedShort"),
-          reservation: tListing("availabilityReservation"),
-          closePin: t("closePin"),
-        }}
-      />
-    </NextIntlClientProvider>
+    <>
+      {breadcrumbJsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} />
+      )}
+      {itemListJsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListJsonLd) }} />
+      )}
+      <NextIntlClientProvider messages={pickMessages(messages, ["Map"])}>
+        <MapView
+          mode={mode}
+          points={points}
+          seoH1={seo.h1}
+          loggedOut={!user}
+          categories={localizedCategories}
+          selectedCategory={category}
+          selectedSubcategories={selectedSubcategoryIds}
+          subcategoryCounts={subcategoryCounts}
+          initialView={initialView}
+          locale={locale}
+          sort={sort}
+          search={q}
+          livestockFilters={{
+            breed,
+            ageMin,
+            ageMax,
+            quantityMin,
+            priceMin,
+            priceMax,
+            organic,
+          }}
+          equipmentFilters={{ condition, priceMin, priceMax }}
+          machineryFilters={{ manufacturer, model, condition, priceMin, priceMax }}
+          seedsFilters={{ title: titleSearch, priceMin, priceMax, organic }}
+          labels={{
+            profiles: t("modeProfiles"),
+            sell: t("modeSell"),
+            buy: t("modeBuy"),
+            all: t("allCategories"),
+            filtri: t("filtri"),
+            back: t("back"),
+            filterBreed: t("filterBreed"),
+            anyBreed: t("anyBreed"),
+            filterAge: t("filterAge"),
+            ageMinPlaceholder: t("ageMinPlaceholder"),
+            ageMaxPlaceholder: t("ageMaxPlaceholder"),
+            filterQuantity: t("filterQuantity"),
+            quantityMinPlaceholder: t("quantityMinPlaceholder"),
+            filterPrice: t("filterPrice"),
+            priceMinPlaceholder: t("priceMinPlaceholder"),
+            priceMaxPlaceholder: t("priceMaxPlaceholder"),
+            apply: t("apply"),
+            clearFilters: t("clearFilters"),
+            ageMonthsShort: tListing("ageMonthsShort"),
+            filterCondition: t("filterCondition"),
+            anyCondition: t("anyCondition"),
+            filterManufacturer: t("filterManufacturer"),
+            manufacturerPlaceholder: t("manufacturerPlaceholder"),
+            filterModel: t("filterModel"),
+            modelPlaceholder: t("modelPlaceholder"),
+            filterTitle: tListing("title"),
+            titlePlaceholder: t("titlePlaceholder"),
+            organicCertified: t("organicCertified"),
+            sortLabel: t("sortLabel"),
+            sortDefault: t("sortDefault"),
+            sortPriceAsc: t("sortPriceAsc"),
+            sortPriceDesc: t("sortPriceDesc"),
+            sortAgeAsc: t("sortAgeAsc"),
+            sortAgeDesc: t("sortAgeDesc"),
+            searchPlaceholderProfiles: t("searchPlaceholderProfiles"),
+            searchPlaceholderListings: t("searchPlaceholderListings"),
+            searchPlaceholderSell: t("searchPlaceholderSell"),
+            searchPlaceholderBuy: t("searchPlaceholderBuy"),
+            empty: t("empty"),
+            resultLabel:
+              mode === "profiles"
+                ? t("resultCountProfiles", { count: points.length })
+                : t("resultCountListings", { count: points.length }),
+            noResultsTitle: t("noResultsTitle"),
+            noResultsBody: t("noResultsBody"),
+            addListingCta: t("addListingCta"),
+            createProfileCta: t("createProfileCta"),
+            verifiedShort: tProfile("verifiedShort"),
+            reservation: tListing("availabilityReservation"),
+            closePin: t("closePin"),
+          }}
+        />
+      </NextIntlClientProvider>
+    </>
   );
 }

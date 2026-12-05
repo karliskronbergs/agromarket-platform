@@ -185,6 +185,20 @@ export function buildWebSiteJsonLd(locale: string): Record<string, unknown> {
   };
 }
 
+// ItemList of the listings/profiles actually shown on a map/category page --
+// tells Google this is a collection page, not a single item.
+export function buildItemListJsonLd(urls: string[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: urls.map((url, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url,
+    })),
+  };
+}
+
 export function buildBreadcrumbJsonLd(items: { name: string; url: string }[]): Record<string, unknown> {
   return {
     "@context": "https://schema.org",

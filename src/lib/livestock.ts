@@ -1,4 +1,4 @@
-import { type CategoryRow, getSelfAndDescendantIds } from "@/lib/categories";
+import { type CategoryIdentity, getSelfAndDescendantIds } from "@/lib/categories";
 
 export type AnimalGroup = "sheep" | "beef-cattle" | "dairy-cattle";
 
@@ -53,7 +53,7 @@ export const BREED_OPTIONS: Record<AnimalGroup, BreedOption[]> = {
 };
 
 export function getAnimalGroupForCategory(
-  categories: CategoryRow[],
+  categories: CategoryIdentity[],
   categoryId?: string | null,
 ): AnimalGroup | null {
   if (!categoryId) return null;
@@ -68,7 +68,7 @@ export function getAnimalGroupForCategory(
   return null;
 }
 
-export function getLivestockCategoryIds(categories: CategoryRow[]): Set<string> {
+export function getLivestockCategoryIds(categories: CategoryIdentity[]): Set<string> {
   const root = categories.find((c) => c.slug === DZIVNIEKI_ROOT_SLUG);
   return root ? new Set(getSelfAndDescendantIds(categories, root.id)) : new Set<string>();
 }

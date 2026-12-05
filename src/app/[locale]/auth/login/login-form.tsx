@@ -14,9 +14,9 @@ const inputErrorClass = "border-red-400 focus:border-red-400";
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
 
-export function LoginForm({ locale }: { locale: string }) {
+export function LoginForm({ locale, next }: { locale: string; next?: string }) {
   const t = useTranslations("Auth");
-  const boundLogin = login.bind(null, locale);
+  const boundLogin = login.bind(null, locale, next ?? null);
   const [state, formAction, isPending] = useActionState<AuthState, FormData>(boundLogin, {
     error: null,
   });
