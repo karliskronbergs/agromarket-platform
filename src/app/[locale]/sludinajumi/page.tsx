@@ -381,7 +381,7 @@ export default async function CatalogPage({
           labels={attributeLabels}
         />
       ) : (
-        <form action={`/${locale}/sludinajumi`} method="get" className="flex items-center gap-2 rounded-full border border-[#e3e6e8] bg-white px-4 py-1">
+        <form action={`/${locale}/sludinajumi`} method="get" className="flex w-full max-w-sm items-center gap-2 rounded-full border border-[#e3e6e8] bg-white px-4 py-1">
           <input type="hidden" name="mode" value={mode} />
           {categoryId && <input type="hidden" name="category" value={categoryId} />}
           {selectedSubcategoryIds.length > 0 && (
