@@ -9,6 +9,12 @@ import { buildCategoryTree, getSelfAndDescendantIds, type CategoryRow, type Loca
 import { IconCheck, IconShield } from "@/components/icons";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CatalogFilters } from "./catalog-filters";
+import { CatalogAttributeFilters } from "./catalog-attribute-filters";
+import { getAnimalGroupForCategory } from "@/lib/livestock";
+import { getEquipmentCategoryIds } from "@/lib/equipment";
+import { getMachineryCategoryIds } from "@/lib/machinery";
+import { getSeedsCategoryIds } from "@/lib/seeds";
+import { getFeedCategoryIds } from "@/lib/feed";
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -26,7 +32,24 @@ function resolveMode(raw: string | undefined): Mode {
   return raw === "profiles" || raw === "buy" ? raw : "sell";
 }
 
-type Filters = { mode?: string; category?: string; subcategories?: string; region?: string };
+type Filters = {
+  mode?: string;
+  category?: string;
+  subcategories?: string;
+  region?: string;
+  q?: string;
+  breed?: string;
+  ageMin?: string;
+  ageMax?: string;
+  quantityMin?: string;
+  priceMin?: string;
+  priceMax?: string;
+  condition?: string;
+  manufacturer?: string;
+  model?: string;
+  title?: string;
+  organic?: string;
+};
 
 function pathAndQueryFor(filters: Filters): string {
   const q = new URLSearchParams();
@@ -69,6 +92,8 @@ export default async function CatalogPage({
   const categoryId = filters.category;
   const regionCode = filters.region;
   const selectedSubcategoryIds = filters.subcategories ? filters.subcategories.split(",").filter(Boolean) : [];
+  const { q, breed, ageMin, ageMax, quantityMin, priceMin, priceMax, condition, manufacturer, model, title: titleSearch, organic } =
+    filters;
 
   const t = await getTranslations("Catalog");
   const tMap = await getTranslations("Map");
@@ -98,6 +123,21 @@ export default async function CatalogPage({
       : categoryId
         ? getSelfAndDescendantIds(allCategories ?? [], categoryId)
         : null;
+
+  // Same "most specific subcategory wins" signal map-view.tsx uses to pick
+  // which attribute filter panel applies (a root like Lopkopība bundles
+  // animals and several unrelated equipment groups -- see AGENTS.md).
+  const effectiveCategoryId = selectedSubcategoryIds[0] ?? categoryId;
+  const animalGroup = mode !== "profiles" ? getAnimalGroupForCategory(allCategories ?? [], effectiveCategoryId) : null;
+  const isEquipment =
+    mode !== "profiles" && !!effectiveCategoryId && getEquipmentCategoryIds(allCategories ?? []).has(effectiveCategoryId);
+  const isMachinery =
+    mode !== "profiles" && !!effectiveCategoryId && getMachineryCategoryIds(allCategories ?? []).has(effectiveCategoryId);
+  const isSeeds =
+    mode !== "profiles" &&
+    !!effectiveCategoryId &&
+    (getSeedsCategoryIds(allCategories ?? []).has(effectiveCategoryId) || getFeedCategoryIds(allCategories ?? []).has(effectiveCategoryId));
+  const attributeKind = animalGroup ? "livestock" : isEquipment ? "equipment" : isMachinery ? "machinery" : isSeeds ? "seeds" : null;
 
   // Subcategory dropdown counts -- same pattern as the map page's
   // subcategoryCounts: exact per-category counts over the whole subtree,
@@ -158,6 +198,7 @@ export default async function CatalogPage({
           .not("region_code", "is", null)
           .in("profile_categories.category_id", categoryIds)
       : supabase.from("profiles").select("region_code, region_name").eq("status", "active").not("region_code", "is", null);
+    if (q) countsQuery = countsQuery.ilike("business_name", `%${q}%`);
     const { data: countsData } = await countsQuery;
     for (const p of countsData ?? []) {
       if (!p.region_code) continue;
@@ -179,6 +220,7 @@ export default async function CatalogPage({
           .select("id, business_name, slug, address, avatar_url, verified, admin_badge, region_code")
           .eq("status", "active");
     if (regionCode) query = query.eq("region_code", regionCode);
+    if (q) query = query.ilike("business_name", `%${q}%`);
     const { data } = await query.limit(60);
 
     items = (data ?? []).map((p) => ({
@@ -196,9 +238,11 @@ export default async function CatalogPage({
       .select("profiles!inner(region_code, region_name)")
       .eq("status", "active")
       .eq("listing_type", mode)
+      .eq("profiles.status", "active")
       .gt("expires_at", new Date().toISOString())
       .not("profiles.region_code", "is", null);
     if (categoryIds) countsQuery = countsQuery.in("category_id", categoryIds);
+    if (q) countsQuery = countsQuery.ilike("title", `%${q}%`);
     const { data: countsData } = await countsQuery;
     for (const l of countsData ?? []) {
       const profile = Array.isArray(l.profiles) ? l.profiles[0] : l.profiles;
@@ -215,10 +259,23 @@ export default async function CatalogPage({
       )
       .eq("status", "active")
       .eq("listing_type", mode)
+      .eq("profiles.status", "active")
       .gt("expires_at", new Date().toISOString())
       .order("created_at", { ascending: false });
     if (categoryIds) query = query.in("category_id", categoryIds);
     if (regionCode) query = query.eq("profiles.region_code", regionCode);
+    if (q) query = query.ilike("title", `%${q}%`);
+    if (breed) query = query.eq("breed", breed);
+    if (ageMin) query = query.gte("age_months", Number(ageMin));
+    if (ageMax) query = query.lte("age_months", Number(ageMax));
+    if (quantityMin) query = query.gte("quantity", Number(quantityMin));
+    if (priceMin) query = query.gte("price", Number(priceMin));
+    if (priceMax) query = query.lte("price", Number(priceMax));
+    if (condition) query = query.eq("condition", condition);
+    if (manufacturer) query = query.ilike("manufacturer", `%${manufacturer}%`);
+    if (model) query = query.ilike("model", `%${model}%`);
+    if (titleSearch) query = query.ilike("title", `%${titleSearch}%`);
+    if (organic) query = query.eq("organic_certified", true);
     const { data } = await query.limit(60);
 
     items = (data ?? []).map((l) => {
@@ -252,6 +309,37 @@ export default async function CatalogPage({
   const categoryQuery: Record<string, string> = { ...categoryQueryNoRegion };
   if (regionCode) categoryQuery.region = regionCode;
 
+  const attributeBaseQuery: Record<string, string> = { mode, ...categoryQuery };
+  if (q) attributeBaseQuery.q = q;
+
+  const attributeLabels = {
+    filterBreed: tMap("filterBreed"),
+    anyBreed: tMap("anyBreed"),
+    filterAge: tMap("filterAge"),
+    ageMinPlaceholder: tMap("ageMinPlaceholder"),
+    ageMaxPlaceholder: tMap("ageMaxPlaceholder"),
+    filterQuantity: tMap("filterQuantity"),
+    quantityMinPlaceholder: tMap("quantityMinPlaceholder"),
+    filterPrice: tMap("filterPrice"),
+    priceMinPlaceholder: tMap("priceMinPlaceholder"),
+    priceMaxPlaceholder: tMap("priceMaxPlaceholder"),
+    apply: tMap("apply"),
+    clearFilters: tMap("clearFilters"),
+    ageMonthsShort: tListing("ageMonthsShort"),
+    organicCertified: tMap("organicCertified"),
+    filterCondition: tMap("filterCondition"),
+    anyCondition: tMap("anyCondition"),
+    filterManufacturer: tMap("filterManufacturer"),
+    manufacturerPlaceholder: tMap("manufacturerPlaceholder"),
+    filterModel: tMap("filterModel"),
+    modelPlaceholder: tMap("modelPlaceholder"),
+    filterTitle: tListing("title"),
+    titlePlaceholder: tMap("titlePlaceholder"),
+  };
+
+  const searchPlaceholder =
+    mode === "profiles" ? tMap("searchPlaceholderProfiles") : mode === "sell" ? tMap("searchPlaceholderSell") : tMap("searchPlaceholderBuy");
+
   const modeItems = [
     { value: "profiles" as const, label: tMap("modeProfiles"), href: { pathname: "/sludinajumi", query: { mode: "profiles", ...categoryQuery } } },
     { value: "sell" as const, label: tMap("modeSell"), href: { pathname: "/sludinajumi", query: { mode: "sell", ...categoryQuery } } },
@@ -279,6 +367,43 @@ export default async function CatalogPage({
           region={regionCode}
         />
       </NextIntlClientProvider>
+
+      {attributeKind ? (
+        <CatalogAttributeFilters
+          kind={attributeKind}
+          animalGroup={animalGroup}
+          locale={locale}
+          baseQuery={attributeBaseQuery}
+          livestockFilters={{ breed, ageMin, ageMax, quantityMin, priceMin, priceMax, organic }}
+          equipmentFilters={{ condition, priceMin, priceMax }}
+          machineryFilters={{ manufacturer, model, condition, priceMin, priceMax }}
+          seedsFilters={{ title: titleSearch, priceMin, priceMax, organic }}
+          labels={attributeLabels}
+        />
+      ) : (
+        <form action={`/${locale}/sludinajumi`} method="get" className="flex items-center gap-2 rounded-full border border-[#e3e6e8] bg-white px-4 py-1">
+          <input type="hidden" name="mode" value={mode} />
+          {categoryId && <input type="hidden" name="category" value={categoryId} />}
+          {selectedSubcategoryIds.length > 0 && (
+            <input type="hidden" name="subcategories" value={selectedSubcategoryIds.join(",")} />
+          )}
+          {regionCode && <input type="hidden" name="region" value={regionCode} />}
+          <input
+            type="text"
+            name="q"
+            defaultValue={q ?? ""}
+            placeholder={searchPlaceholder}
+            className="flex-1 border-0 bg-transparent py-2 text-sm text-[#1d2329] outline-none placeholder:text-[#8a929a]"
+          />
+          <button
+            type="submit"
+            aria-label={searchPlaceholder}
+            className="rounded-full bg-[#3f6e4a] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#355d3e]"
+          >
+            &rarr;
+          </button>
+        </form>
+      )}
 
       {sortedRegions.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
