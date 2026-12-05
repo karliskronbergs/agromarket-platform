@@ -114,6 +114,14 @@ export function LatestListingsShelf({
                 >
                   {l.isSell ? labels.sell : labels.buy}
                 </span>
+                {l.badgeIcon && (
+                  <span
+                    title={l.badgeName ?? undefined}
+                    className="absolute right-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#2f5538]"
+                  >
+                    {l.badgeIcon}
+                  </span>
+                )}
                 {l.isSell && l.reservation && (
                   <span className="absolute bottom-2.5 right-2.5 rounded-full bg-[#3b5166] px-2.5 py-[3px] text-[11px] font-semibold text-white">
                     {labels.reservation}
