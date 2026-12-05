@@ -59,7 +59,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
 
   const navLinks = (
     <>
-      <SiteNavLinks mapLabel={t("map")} listingsLabel={t("listings")} />
+      <SiteNavLinks mapLabel={t("map")} listingsLabel={t("listings")} catalogLabel={t("catalog")} />
       <Link href="/#how" className={navItemClass}>
         {t("howItWorks")}
       </Link>
@@ -114,6 +114,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
           labels={{
             map: t("map"),
             listings: t("listings"),
+            catalog: t("catalog"),
             howItWorks: t("howItWorks"),
             signIn: t("signIn"),
             createProfile: t("createProfile"),

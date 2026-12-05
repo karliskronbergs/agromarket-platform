@@ -2,6 +2,7 @@
   "Nav": {
     "map": "Karte",
     "listings": "Sludinājumi",
+    "catalog": "Visi sludinājumi",
     "howItWorks": "Kā tas darbojas",
     "messages": "Ziņas",
     "signIn": "Ieiet",
@@ -241,6 +242,13 @@
     "profileMapHint": "Vieta tiek noteikta automātiski pēc adreses.",
     "profileCancel": "Atcelt",
     "addListingFab": "Pievienot sludinājumu"
+  },
+  "Catalog": {
+    "title": "Visi sludinājumi un uzņēmumi Latvijā",
+    "description": "Pārlūko visus lauksaimniecības uzņēmumus, pārdošanas un pirkšanas sludinājumus Latvijā pēc nozares un reģiona.",
+    "allRegions": "Visi reģioni",
+    "regionLabel": "Reģions",
+    "noResults": "Šeit vēl nav rezultātu."
   },
   "Map": {
     "modeProfiles": "Uzņēmumi",

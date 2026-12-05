@@ -2,6 +2,7 @@
   "Nav": {
     "map": "Map",
     "listings": "Listings",
+    "catalog": "All listings",
     "howItWorks": "How it works",
     "messages": "Messages",
     "signIn": "Sign in",
@@ -241,6 +242,13 @@
     "profileMapHint": "Determined automatically from the address.",
     "profileCancel": "Cancel",
     "addListingFab": "Add listing"
+  },
+  "Catalog": {
+    "title": "All listings and businesses in Latvia",
+    "description": "Browse every agricultural business, sell listing and wanted listing in Latvia by industry and region.",
+    "allRegions": "All regions",
+    "regionLabel": "Region",
+    "noResults": "No results here yet."
   },
   "Map": {
     "modeProfiles": "Businesses",
