@@ -17,7 +17,7 @@ export function MobileNavMenu({
   signOutAction: () => Promise<void>;
   labels: {
     map: string;
-    listings: string;
+    catalog: string;
     howItWorks: string;
     signIn: string;
     createProfile: string;
@@ -31,8 +31,9 @@ export function MobileNavMenu({
   const menuRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
   const pathname = usePathname();
-  const { isMapActive, isListingsActive } = useMapNavActive();
+  const { isMapActive } = useMapNavActive();
   const isSignInActive = pathname === "/auth/login";
+  const isCatalogActive = pathname === "/sludinajumi";
 
   useEffect(() => {
     if (!open) return;
@@ -85,11 +86,11 @@ export function MobileNavMenu({
               {labels.map}
             </Link>
             <Link
-              href={{ pathname: "/map", query: { mode: "sell" } }}
+              href="/sludinajumi"
               onClick={() => setOpen(false)}
-              className={isListingsActive ? activeItemClass : itemClass}
+              className={isCatalogActive ? activeItemClass : itemClass}
             >
-              {labels.listings}
+              {labels.catalog}
             </Link>
             <Link href="/#how" onClick={() => setOpen(false)} className={itemClass}>
               {labels.howItWorks}
