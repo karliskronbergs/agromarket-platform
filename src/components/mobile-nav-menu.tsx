@@ -18,7 +18,6 @@ export function MobileNavMenu({
   labels: {
     map: string;
     listings: string;
-    catalog: string;
     howItWorks: string;
     signIn: string;
     createProfile: string;
@@ -34,7 +33,6 @@ export function MobileNavMenu({
   const pathname = usePathname();
   const { isMapActive, isListingsActive } = useMapNavActive();
   const isSignInActive = pathname === "/auth/login";
-  const isCatalogActive = pathname === "/sludinajumi";
 
   useEffect(() => {
     if (!open) return;
@@ -92,13 +90,6 @@ export function MobileNavMenu({
               className={isListingsActive ? activeItemClass : itemClass}
             >
               {labels.listings}
-            </Link>
-            <Link
-              href="/sludinajumi"
-              onClick={() => setOpen(false)}
-              className={isCatalogActive ? activeItemClass : itemClass}
-            >
-              {labels.catalog}
             </Link>
             <Link href="/#how" onClick={() => setOpen(false)} className={itemClass}>
               {labels.howItWorks}

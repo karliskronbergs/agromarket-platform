@@ -29,18 +29,8 @@ export function useMapNavActive() {
   };
 }
 
-export function SiteNavLinks({
-  mapLabel,
-  listingsLabel,
-  catalogLabel,
-}: {
-  mapLabel: string;
-  listingsLabel: string;
-  catalogLabel: string;
-}) {
+export function SiteNavLinks({ mapLabel, listingsLabel }: { mapLabel: string; listingsLabel: string }) {
   const { isMapActive, isListingsActive } = useMapNavActive();
-  const pathname = usePathname();
-  const isCatalogActive = pathname === "/sludinajumi";
 
   return (
     <>
@@ -52,9 +42,6 @@ export function SiteNavLinks({
         className={`${baseClass} ${isListingsActive ? "bg-white/[0.16]" : ""}`}
       >
         {listingsLabel}
-      </Link>
-      <Link href="/sludinajumi" className={`${baseClass} ${isCatalogActive ? "bg-white/[0.16]" : ""}`}>
-        {catalogLabel}
       </Link>
     </>
   );
