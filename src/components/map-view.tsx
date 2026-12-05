@@ -951,7 +951,7 @@ export function MapView({
           data-panel-root
           style={!isDesktop && sheetReady ? { y: sheetY, height: sheetFullHeight } : undefined}
           className={
-            "fixed inset-x-0 bottom-0 z-[600] flex flex-col overflow-hidden rounded-t-[22px] bg-white/[0.86] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_12px_40px_rgba(20,26,32,0.18)] backdrop-blur-[24px] backdrop-saturate-[1.8]" +
+            "fixed inset-x-0 bottom-0 z-[600] flex flex-col overflow-hidden rounded-t-[22px] bg-white/[0.94] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_12px_40px_rgba(20,26,32,0.18)] backdrop-blur-[24px] backdrop-saturate-[1.2]" +
             (sheetReady ? "" : " h-[calc(100dvh_-_72px)] translate-y-[calc(50dvh_-_72px)]") +
             " min-[900px]:absolute min-[900px]:inset-x-auto min-[900px]:inset-y-4 min-[900px]:left-4 min-[900px]:h-auto min-[900px]:w-[min(400px,calc(100%-32px))] min-[900px]:translate-y-0 min-[900px]:rounded-[22px]"
           }
