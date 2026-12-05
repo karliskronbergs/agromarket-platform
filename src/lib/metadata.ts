@@ -18,16 +18,17 @@ function defaultOgImage(locale: string): string {
 // full metadata (legal pages, dashboard, auth) -- no canonical/alternates
 // here since those are per-path and this has no path to anchor them to.
 export function baseMetadata(locale: string): Metadata {
+  const image = { url: defaultOgImage(locale), alt: SITE_NAME };
   return {
     openGraph: {
       siteName: SITE_NAME,
       locale: ogLocale(locale),
       type: "website",
-      images: [defaultOgImage(locale)],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
-      images: [defaultOgImage(locale)],
+      images: [image],
     },
   };
 }
@@ -52,7 +53,8 @@ export function pageMetadata({
   ogType?: "website" | "profile";
 }): Metadata {
   const url = canonicalUrl(locale, pathAndQuery);
-  const ogImages = images && images.length > 0 ? images : [defaultOgImage(locale)];
+  const imageUrls = images && images.length > 0 ? images : [defaultOgImage(locale)];
+  const ogImages = imageUrls.map((imageUrl) => ({ url: imageUrl, alt: title }));
   return {
     title,
     description,
