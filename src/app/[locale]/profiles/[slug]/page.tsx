@@ -15,7 +15,7 @@ import { ProfileTabs } from "@/components/profile-tabs";
 import { MobileActionBar } from "@/components/mobile-action-bar";
 import { BackBar } from "@/components/back-bar";
 import { buildProfileLocalBusinessJsonLd, buildBreadcrumbJsonLd } from "@/lib/structured-data";
-import { buildLanguageAlternates } from "@/lib/alternates";
+import { pageMetadata } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -31,20 +31,23 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const supabase = await createClient();
   const { data: profile } = await supabase
     .from("profiles")
-    .select("business_name, description")
+    .select("business_name, description, avatar_url, cover_url")
     .eq("slug", slug)
     .maybeSingle();
 
   if (!profile) return {};
-  return {
+  return pageMetadata({
+    locale,
+    pathAndQuery: `/profiles/${slug}`,
     title: profile.business_name,
     description: profile.description ?? undefined,
-    alternates: { languages: buildLanguageAlternates(`/profiles/${slug}`) },
-  };
+    images: [profile.cover_url, profile.avatar_url].filter((u): u is string => !!u),
+    ogType: "profile",
+  });
 }
 
 export default async function PublicProfilePage({

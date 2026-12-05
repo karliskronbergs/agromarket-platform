@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getTranslations, getMessages } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { pickMessages } from "@/lib/messages";
 
 export const dynamic = "force-dynamic";
 
@@ -39,21 +41,24 @@ export default async function DashboardLayout({
     { id: "profile" as const, label: t("navProfile"), href: "/dashboard/profile" },
     { id: "account" as const, label: t("navAccount"), href: "/dashboard/account" },
   ];
+  const messages = await getMessages();
 
   return (
-    <div className="flex flex-1 flex-col bg-[#f5f6f4]">
-      <DashboardShell
-        locale={locale}
-        name={profile?.business_name ?? user.email ?? ""}
-        email={user.email ?? ""}
-        avatarUrl={profile?.avatar_url ?? null}
-        listingsCount={listingsCount ?? 0}
-        signOutLabel={t("signOut")}
-        newListingLabel={t("addListingFab")}
-        nav={nav}
-      >
-        {children}
-      </DashboardShell>
-    </div>
+    <NextIntlClientProvider messages={pickMessages(messages, ["Dashboard", "Listing", "Profile"])}>
+      <div className="flex flex-1 flex-col bg-[#f5f6f4]">
+        <DashboardShell
+          locale={locale}
+          name={profile?.business_name ?? user.email ?? ""}
+          email={user.email ?? ""}
+          avatarUrl={profile?.avatar_url ?? null}
+          listingsCount={listingsCount ?? 0}
+          signOutLabel={t("signOut")}
+          newListingLabel={t("addListingFab")}
+          nav={nav}
+        >
+          {children}
+        </DashboardShell>
+      </div>
+    </NextIntlClientProvider>
   );
 }

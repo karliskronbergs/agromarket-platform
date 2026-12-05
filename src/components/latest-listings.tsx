@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, type PanInfo } from "motion/react";
@@ -41,6 +41,16 @@ type Labels = {
   openListing: string;
   close: string;
 };
+
+// Opening the quick-look sheet is a progressive enhancement over the real
+// listing link -- a plain left click previews it in place, but ctrl/cmd/
+// shift/middle-click (or a crawler, which never fires onClick) still gets a
+// real, followable <a href> straight to the listing page.
+function handleQuickLookClick(e: MouseEvent<HTMLAnchorElement>, open: () => void) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  open();
+}
 
 function initialsFor(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -90,10 +100,10 @@ export function LatestListingsShelf({
       {variant === "mobile" ? (
         <div className="flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {listings.map((l) => (
-            <button
+            <Link
               key={l.id}
-              type="button"
-              onClick={() => setOpenId(l.id)}
+              href={`/listings/${l.id}`}
+              onClick={(e) => handleQuickLookClick(e, () => setOpenId(l.id))}
               className="flex flex-shrink-0 basis-[220px] flex-col overflow-hidden rounded-[14px] border border-[#e3e6e8] bg-white text-left"
             >
               <div style={STRIPE_BG} className="relative h-[130px]">
@@ -115,16 +125,16 @@ export function LatestListingsShelf({
                 <div className="text-base font-semibold text-[#1d2329]">{priceDisplay(l, locale, labels)}</div>
                 <div className="mt-auto text-xs text-[#5d6670]">{l.address ?? ""}</div>
               </div>
-            </button>
+            </Link>
           ))}
         </div>
       ) : (
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
           {listings.map((l) => (
-            <button
+            <Link
               key={l.id}
-              type="button"
-              onClick={() => setOpenId(l.id)}
+              href={`/listings/${l.id}`}
+              onClick={(e) => handleQuickLookClick(e, () => setOpenId(l.id))}
               className="flex flex-col overflow-hidden rounded-2xl border border-[#e3e6e8] bg-white text-left transition hover:shadow-[0_10px_24px_rgba(29,35,41,0.08)]"
             >
               <div style={STRIPE_BG} className="relative h-[170px]">
@@ -160,7 +170,7 @@ export function LatestListingsShelf({
                   <span className="flex-shrink-0">{formatRelativeDays(l.createdAt, locale)}</span>
                 </div>
               </div>
-            </button>
+            </Link>
           ))}
         </div>
       )}

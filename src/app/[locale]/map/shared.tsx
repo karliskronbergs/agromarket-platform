@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getTranslations, getMessages } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getSelfAndDescendantIds } from "@/lib/categories";
 import { getAttributesByProfileIds } from "@/lib/attributes";
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { MapView, type MapMode, type MapPoint } from "@/components/map-view";
-import { buildLanguageAlternates } from "@/lib/alternates";
+import { pageMetadata } from "@/lib/metadata";
+import { pickMessages } from "@/lib/messages";
 
 export type MapFilters = {
   mode?: string;
@@ -85,11 +87,7 @@ export async function buildMapMetadata(
   pathAndQuery: string,
 ): Promise<Metadata> {
   const { h1, description, metaTitle } = await resolveMapSeo(mode, category, locale);
-  return {
-    title: metaTitle ?? h1,
-    description,
-    alternates: { languages: buildLanguageAlternates(pathAndQuery) },
-  };
+  return pageMetadata({ locale, pathAndQuery, title: metaTitle ?? h1, description });
 }
 
 export function resolveMode(rawMode: string | undefined): MapMode {
@@ -337,84 +335,88 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
       .filter((p) => p.lat != null && p.lng != null) as MapPoint[];
   }
 
+  const messages = await getMessages();
+
   return (
-    <MapView
-      mode={mode}
-      points={points}
-      seoH1={seo.h1}
-      loggedOut={!user}
-      categories={categories ?? []}
-      selectedCategory={category}
-      selectedSubcategories={selectedSubcategoryIds}
-      subcategoryCounts={subcategoryCounts}
-      initialView={initialView}
-      locale={locale}
-      sort={sort}
-      search={q}
-      livestockFilters={{
-        breed,
-        ageMin,
-        ageMax,
-        quantityMin,
-        priceMin,
-        priceMax,
-        organic,
-      }}
-      equipmentFilters={{ condition, priceMin, priceMax }}
-      machineryFilters={{ manufacturer, model, condition, priceMin, priceMax }}
-      seedsFilters={{ title: titleSearch, priceMin, priceMax, organic }}
-      labels={{
-        profiles: t("modeProfiles"),
-        sell: t("modeSell"),
-        buy: t("modeBuy"),
-        all: t("allCategories"),
-        filtri: t("filtri"),
-        back: t("back"),
-        filterBreed: t("filterBreed"),
-        anyBreed: t("anyBreed"),
-        filterAge: t("filterAge"),
-        ageMinPlaceholder: t("ageMinPlaceholder"),
-        ageMaxPlaceholder: t("ageMaxPlaceholder"),
-        filterQuantity: t("filterQuantity"),
-        quantityMinPlaceholder: t("quantityMinPlaceholder"),
-        filterPrice: t("filterPrice"),
-        priceMinPlaceholder: t("priceMinPlaceholder"),
-        priceMaxPlaceholder: t("priceMaxPlaceholder"),
-        apply: t("apply"),
-        clearFilters: t("clearFilters"),
-        ageMonthsShort: tListing("ageMonthsShort"),
-        filterCondition: t("filterCondition"),
-        anyCondition: t("anyCondition"),
-        filterManufacturer: t("filterManufacturer"),
-        manufacturerPlaceholder: t("manufacturerPlaceholder"),
-        filterModel: t("filterModel"),
-        modelPlaceholder: t("modelPlaceholder"),
-        filterTitle: tListing("title"),
-        titlePlaceholder: t("titlePlaceholder"),
-        organicCertified: t("organicCertified"),
-        sortLabel: t("sortLabel"),
-        sortDefault: t("sortDefault"),
-        sortPriceAsc: t("sortPriceAsc"),
-        sortPriceDesc: t("sortPriceDesc"),
-        sortAgeAsc: t("sortAgeAsc"),
-        sortAgeDesc: t("sortAgeDesc"),
-        searchPlaceholderProfiles: t("searchPlaceholderProfiles"),
-        searchPlaceholderListings: t("searchPlaceholderListings"),
-        searchPlaceholderSell: t("searchPlaceholderSell"),
-        searchPlaceholderBuy: t("searchPlaceholderBuy"),
-        empty: t("empty"),
-        resultLabel:
-          mode === "profiles"
-            ? t("resultCountProfiles", { count: points.length })
-            : t("resultCountListings", { count: points.length }),
-        noResultsTitle: t("noResultsTitle"),
-        noResultsBody: t("noResultsBody"),
-        addListingCta: t("addListingCta"),
-        createProfileCta: t("createProfileCta"),
-        verifiedShort: tProfile("verifiedShort"),
-        reservation: tListing("availabilityReservation"),
-        closePin: t("closePin"),
-      }}
-    />
+    <NextIntlClientProvider messages={pickMessages(messages, ["Map"])}>
+      <MapView
+        mode={mode}
+        points={points}
+        seoH1={seo.h1}
+        loggedOut={!user}
+        categories={categories ?? []}
+        selectedCategory={category}
+        selectedSubcategories={selectedSubcategoryIds}
+        subcategoryCounts={subcategoryCounts}
+        initialView={initialView}
+        locale={locale}
+        sort={sort}
+        search={q}
+        livestockFilters={{
+          breed,
+          ageMin,
+          ageMax,
+          quantityMin,
+          priceMin,
+          priceMax,
+          organic,
+        }}
+        equipmentFilters={{ condition, priceMin, priceMax }}
+        machineryFilters={{ manufacturer, model, condition, priceMin, priceMax }}
+        seedsFilters={{ title: titleSearch, priceMin, priceMax, organic }}
+        labels={{
+          profiles: t("modeProfiles"),
+          sell: t("modeSell"),
+          buy: t("modeBuy"),
+          all: t("allCategories"),
+          filtri: t("filtri"),
+          back: t("back"),
+          filterBreed: t("filterBreed"),
+          anyBreed: t("anyBreed"),
+          filterAge: t("filterAge"),
+          ageMinPlaceholder: t("ageMinPlaceholder"),
+          ageMaxPlaceholder: t("ageMaxPlaceholder"),
+          filterQuantity: t("filterQuantity"),
+          quantityMinPlaceholder: t("quantityMinPlaceholder"),
+          filterPrice: t("filterPrice"),
+          priceMinPlaceholder: t("priceMinPlaceholder"),
+          priceMaxPlaceholder: t("priceMaxPlaceholder"),
+          apply: t("apply"),
+          clearFilters: t("clearFilters"),
+          ageMonthsShort: tListing("ageMonthsShort"),
+          filterCondition: t("filterCondition"),
+          anyCondition: t("anyCondition"),
+          filterManufacturer: t("filterManufacturer"),
+          manufacturerPlaceholder: t("manufacturerPlaceholder"),
+          filterModel: t("filterModel"),
+          modelPlaceholder: t("modelPlaceholder"),
+          filterTitle: tListing("title"),
+          titlePlaceholder: t("titlePlaceholder"),
+          organicCertified: t("organicCertified"),
+          sortLabel: t("sortLabel"),
+          sortDefault: t("sortDefault"),
+          sortPriceAsc: t("sortPriceAsc"),
+          sortPriceDesc: t("sortPriceDesc"),
+          sortAgeAsc: t("sortAgeAsc"),
+          sortAgeDesc: t("sortAgeDesc"),
+          searchPlaceholderProfiles: t("searchPlaceholderProfiles"),
+          searchPlaceholderListings: t("searchPlaceholderListings"),
+          searchPlaceholderSell: t("searchPlaceholderSell"),
+          searchPlaceholderBuy: t("searchPlaceholderBuy"),
+          empty: t("empty"),
+          resultLabel:
+            mode === "profiles"
+              ? t("resultCountProfiles", { count: points.length })
+              : t("resultCountListings", { count: points.length }),
+          noResultsTitle: t("noResultsTitle"),
+          noResultsBody: t("noResultsBody"),
+          addListingCta: t("addListingCta"),
+          createProfileCta: t("createProfileCta"),
+          verifiedShort: tProfile("verifiedShort"),
+          reservation: tListing("availabilityReservation"),
+          closePin: t("closePin"),
+        }}
+      />
+    </NextIntlClientProvider>
   );
 }

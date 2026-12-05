@@ -18,7 +18,7 @@ import { BackBar } from "@/components/back-bar";
 import { AttributeBadges, type AttributeInfo } from "@/components/attribute-badges";
 import { getAttributesByProfileIds } from "@/lib/attributes";
 import { buildListingProductJsonLd, buildBreadcrumbJsonLd } from "@/lib/structured-data";
-import { buildLanguageAlternates } from "@/lib/alternates";
+import { pageMetadata } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
 
@@ -38,20 +38,21 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; id: string }>;
 }): Promise<Metadata> {
-  const { id } = await params;
+  const { locale, id } = await params;
   const supabase = await createClient();
-  const { data: listing } = await supabase
-    .from("listings")
-    .select("title, description")
-    .eq("id", id)
-    .maybeSingle();
+  const [{ data: listing }, { data: images }] = await Promise.all([
+    supabase.from("listings").select("title, description").eq("id", id).maybeSingle(),
+    supabase.from("listing_images").select("url").eq("listing_id", id).order("sort_order"),
+  ]);
 
   if (!listing) return {};
-  return {
+  return pageMetadata({
+    locale,
+    pathAndQuery: `/listings/${id}`,
     title: listing.title,
     description: listing.description ?? undefined,
-    alternates: { languages: buildLanguageAlternates(`/listings/${id}`) },
-  };
+    images: (images ?? []).map((img) => img.url),
+  });
 }
 
 export default async function ListingDetailPage({

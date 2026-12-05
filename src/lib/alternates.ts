@@ -14,3 +14,17 @@ export function buildLanguageAlternates(pathAndQuery: string): Record<string, st
   languages["x-default"] = `${SITE_URL}/${routing.defaultLocale}${pathAndQuery}`;
   return languages;
 }
+
+// Canonical + hreflang alternates for a page, in the shape Next's Metadata
+// API expects. The canonical is just this locale's own entry from the
+// hreflang map -- every page that sets hreflang alternates should set a
+// matching canonical, or search engines have no single preferred URL to
+// consolidate ranking signals onto.
+export function buildAlternates(locale: string, pathAndQuery: string) {
+  const languages = buildLanguageAlternates(pathAndQuery);
+  return { canonical: languages[locale], languages };
+}
+
+export function canonicalUrl(locale: string, pathAndQuery: string): string {
+  return `${SITE_URL}/${locale}${pathAndQuery}`;
+}
