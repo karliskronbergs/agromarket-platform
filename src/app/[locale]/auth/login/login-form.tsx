@@ -54,7 +54,7 @@ export function LoginForm({ locale, next }: { locale: string; next?: string }) {
         </div>
         <PasswordInput id="password" name="password" className={inputClass} />
       </div>
-      <TurnstileWidget />
+      <TurnstileWidget resetSignal={state} />
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
       <button
         type="submit"

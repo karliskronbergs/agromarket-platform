@@ -119,12 +119,20 @@ export async function requestPasswordReset(
   const headersList = await headers();
   const origin = headersList.get("origin") ?? `https://${headersList.get("host")}`;
 
+  const captchaToken = (formData.get("cf-turnstile-response") as string) || undefined;
+
   const supabase = await createClient();
-  // Always report success regardless of whether the account exists, so this
-  // form can't be used to enumerate registered emails.
-  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+  // Report success whether or not the account exists, so this form can't
+  // be used to enumerate registered emails -- but a captcha rejection says
+  // nothing about the account, and swallowing it would tell the user an
+  // email was sent when nothing was.
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${origin}/${locale}/auth/reset-password`,
+    captchaToken,
   });
+  if (error?.code === "captcha_failed") {
+    return { error: error.message };
+  }
 
   return { error: null, success: true };
 }

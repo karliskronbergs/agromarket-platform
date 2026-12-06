@@ -96,7 +96,7 @@ export function SignUpForm({ locale }: { locale: string }) {
         />
         {confirmError && <span className="text-xs text-red-600">{confirmError}</span>}
       </div>
-      <TurnstileWidget />
+      <TurnstileWidget resetSignal={state} />
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
       <p className="text-center text-xs text-[#5d6670]">
         {t("agreeToTerms")}{" "}

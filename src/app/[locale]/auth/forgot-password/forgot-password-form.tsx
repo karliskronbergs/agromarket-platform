@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Spinner } from "@/components/spinner";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { requestPasswordReset, type AuthState } from "../actions";
 
 const inputClass =
@@ -35,6 +36,7 @@ export function ForgotPasswordForm({ locale }: { locale: string }) {
         </label>
         <input id="email" name="email" type="email" required className={inputClass} />
       </div>
+      <TurnstileWidget resetSignal={state} />
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
       <button
         type="submit"
