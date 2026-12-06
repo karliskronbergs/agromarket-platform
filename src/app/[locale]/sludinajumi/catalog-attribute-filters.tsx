@@ -30,6 +30,7 @@ export function CatalogAttributeFilters({
   kind,
   animalGroup,
   locale,
+  basePath,
   baseQuery,
   livestockFilters,
   equipmentFilters,
@@ -40,6 +41,8 @@ export function CatalogAttributeFilters({
   kind: Kind;
   animalGroup: AnimalGroup | null;
   locale: string;
+  // Current catalog path (/sludinajumi or a clean category path).
+  basePath: string;
   baseQuery: Record<string, string>;
   livestockFilters: LivestockFilters;
   equipmentFilters: EquipmentFilters;
@@ -78,13 +81,13 @@ export function CatalogAttributeFilters({
       if (value) query[key] = value;
       else delete query[key];
     }
-    router.push({ pathname: "/sludinajumi", query });
+    router.push({ pathname: basePath, query });
   }
 
   function clear() {
     const query: Record<string, string> = { ...baseQuery };
     for (const key of ATTRIBUTE_KEYS) delete query[key];
-    router.push({ pathname: "/sludinajumi", query });
+    router.push({ pathname: basePath, query });
   }
 
   if (kind === "livestock" && animalGroup) {

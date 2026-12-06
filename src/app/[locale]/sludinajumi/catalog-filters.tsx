@@ -2,14 +2,12 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { CategoryFilterBar } from "@/components/category-filter-bar";
-import type { LocalizedCategoryRow } from "@/lib/categories";
+import { catalogHref, type LocalizedCategoryRow } from "@/lib/categories";
 import type { MapMode } from "@/components/map-view";
 
 // Same chip-row + subcategory-dropdown component the map page uses (see
-// MAP_PANEL_SPEC.md) -- the only difference here is onSelect does a plain
-// router.push with query params instead of the map's extra "clean URL for
-// root categories" special-casing, since this page has no [categorySlug]
-// route of its own.
+// MAP_PANEL_SPEC.md); a selected category navigates to its clean
+// /sludinajumi/<mode>/<root>[/<sub>] URL via catalogHref.
 export function CatalogFilters({
   categories,
   mode,
@@ -36,7 +34,7 @@ export function CatalogFilters({
     if (categoryId) query.category = categoryId;
     if (subcategoryIds.length > 0) query.subcategories = subcategoryIds.join(",");
     if (region) query.region = region;
-    router.push({ pathname: "/sludinajumi", query });
+    router.push(catalogHref(categories, query));
   }
 
   return (

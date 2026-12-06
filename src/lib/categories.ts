@@ -137,14 +137,19 @@ function ancestorChain<T extends CategoryIdentity>(byId: ReadonlyMap<string, T>,
 // /map/<mode>/<root-slug> for a root category, /map/<mode>/<root-slug>/<slug>
 // for any subcategory at any depth (category slugs are globally unique, so
 // the subcategory's own slug identifies it). Null if a slug is missing.
-export function categoryMapPath<T extends CategoryIdentity>(categories: T[], id: string, mode: string): string | null {
+export function categoryMapPath<T extends CategoryIdentity>(
+  categories: T[],
+  id: string,
+  mode: string,
+  base: "/map" | "/sludinajumi" = "/map",
+): string | null {
   const byId = new Map(categories.map((c) => [c.id, c]));
   const chain = ancestorChain(byId, id);
   if (chain.length === 0) return null;
   const root = chain[0];
   const self = chain[chain.length - 1];
   if (!root.slug || !self.slug) return null;
-  return chain.length === 1 ? `/map/${mode}/${root.slug}` : `/map/${mode}/${root.slug}/${self.slug}`;
+  return chain.length === 1 ? `${base}/${mode}/${root.slug}` : `${base}/${mode}/${root.slug}/${self.slug}`;
 }
 
 // Inverse of categoryMapPath: the root and subcategory a /<root>/<sub> path
@@ -162,4 +167,27 @@ export function resolveSubcategoryPath<T extends CategoryIdentity>(
   const root = chain[0];
   if (!root || root.slug !== rootSlug) return null;
   return { root, sub };
+}
+
+// Link target for a catalog (/sludinajumi) filter state: the clean
+// /sludinajumi/<mode>/<root>[/<sub>] path when a category is selected
+// (one subcategory -> its own path; several -> the root path with
+// ?subcategories=), the rest of the filters (region, q, ...) as query.
+export function catalogHref<T extends CategoryIdentity>(
+  categories: T[],
+  query: Record<string, string | undefined>,
+): { pathname: string; query: Record<string, string> } {
+  const mode = query.mode ?? "sell";
+  const subIds = (query.subcategories ?? "").split(",").filter(Boolean);
+  const focus = subIds.length === 1 ? subIds[0] : query.category;
+  const path = focus ? categoryMapPath(categories, focus, mode, "/sludinajumi") : null;
+
+  const rest: Record<string, string> = {};
+  for (const [key, value] of Object.entries(query)) {
+    if (!value) continue;
+    if (path && (key === "mode" || key === "category")) continue;
+    if (path && key === "subcategories" && subIds.length === 1) continue;
+    rest[key] = value;
+  }
+  return { pathname: path ?? "/sludinajumi", query: rest };
 }

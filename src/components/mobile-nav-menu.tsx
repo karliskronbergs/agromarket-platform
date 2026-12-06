@@ -33,7 +33,7 @@ export function MobileNavMenu({
   const pathname = usePathname();
   const { isMapActive } = useMapNavActive();
   const isSignInActive = pathname === "/auth/login";
-  const isCatalogActive = pathname === "/sludinajumi";
+  const isCatalogActive = pathname === "/sludinajumi" || pathname.startsWith("/sludinajumi/");
 
   useEffect(() => {
     if (!open) return;

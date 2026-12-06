@@ -9,10 +9,13 @@ import { MapSearchBar } from "@/components/map-search-bar";
 export function CatalogSearchBar({
   value,
   placeholder,
+  basePath,
   baseQuery,
 }: {
   value?: string;
   placeholder: string;
+  // Current catalog path (/sludinajumi or a clean category path).
+  basePath: string;
   baseQuery: Record<string, string>;
 }) {
   const router = useRouter();
@@ -25,7 +28,7 @@ export function CatalogSearchBar({
         const query: Record<string, string> = { ...baseQuery };
         if (q) query.q = q;
         else delete query.q;
-        router.push({ pathname: "/sludinajumi", query });
+        router.push({ pathname: basePath, query });
       }}
     />
   );

@@ -21,7 +21,7 @@ export function useMapNavActive() {
 export function SiteNavLinks({ mapLabel, catalogLabel }: { mapLabel: string; catalogLabel: string }) {
   const pathname = usePathname();
   const isMapActive = pathname === "/map" || pathname.startsWith("/map/");
-  const isCatalogActive = pathname === "/sludinajumi";
+  const isCatalogActive = pathname === "/sludinajumi" || pathname.startsWith("/sludinajumi/");
 
   return (
     <>
