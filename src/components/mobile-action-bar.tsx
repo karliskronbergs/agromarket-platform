@@ -1,14 +1,12 @@
 export function MobileActionBar({
   typeLabel,
   price,
-  phone,
-  phoneLabel,
+  contact,
   message,
 }: {
   typeLabel?: string;
   price?: React.ReactNode;
-  phone: string | null;
-  phoneLabel: string;
+  contact?: React.ReactNode;
   message: React.ReactNode;
 }) {
   return (
@@ -19,14 +17,7 @@ export function MobileActionBar({
           <div className="truncate text-[19px] font-semibold leading-tight tracking-[-0.01em] text-[#1d2329]">{price}</div>
         </div>
       )}
-      {phone && (
-        <a
-          href={`tel:${phone}`}
-          className="flex flex-shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-[#d9dee2] px-3.5 py-3.5 text-[15px] font-semibold text-[#1d2329]"
-        >
-          {phoneLabel}
-        </a>
-      )}
+      {contact}
       <div className="flex flex-shrink-0 items-stretch justify-center [&>*]:flex-1 [&>a]:flex [&>a]:items-center [&>a]:justify-center [&>form]:flex [&>form>button]:w-full">
         {message}
       </div>

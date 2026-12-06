@@ -26,11 +26,18 @@ export default async function ProfilePage({
     supabase
       .from("profiles")
       .select(
-        "id, business_name, description, phone, contact_email, website, address, country, avatar_url, cover_url, lat, lng, slug",
+        "id, business_name, description, website, address, country, avatar_url, cover_url, lat, lng, slug",
       )
       .eq("user_id", user!.id)
       .maybeSingle(),
   ]);
+
+  // phone/contact_email live in profile_contacts now, not profiles -- see
+  // 0047_contact_reveal.sql for why (RLS can scope "owner only" there,
+  // which a column-level grant on profiles itself couldn't).
+  const { data: contact } = profile
+    ? await supabase.from("profile_contacts").select("phone, contact_email").eq("profile_id", profile.id).maybeSingle()
+    : { data: null };
 
   let selectedCategoryIds: string[] = [];
   let selectedAttributeIds: string[] = [];
@@ -72,8 +79,8 @@ export default async function ProfilePage({
               ? {
                   businessName: profile.business_name ?? "",
                   description: profile.description ?? "",
-                  phone: profile.phone ?? "",
-                  contactEmail: profile.contact_email ?? "",
+                  phone: contact?.phone ?? "",
+                  contactEmail: contact?.contact_email ?? "",
                   website: profile.website ?? "",
                   address: profile.address ?? "",
                   country: profile.country ?? "LV",

@@ -11,16 +11,20 @@ export default async function AdminProfilesPage({
   const { locale } = await params;
   const supabase = await createClient();
 
-  const [{ data: profiles }, { data: profileCategories }, { data: activeListings }] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select(
-        "id, business_name, slug, address, status, verified, admin_badge, view_count, listing_view_count, contact_email, phone, created_at",
-      )
-      .order("created_at", { ascending: false }),
-    supabase.from("profile_categories").select("profile_id, categories(name_lv, name_en)"),
-    supabase.from("listings").select("profile_id").eq("status", "active"),
-  ]);
+  const [{ data: profiles }, { data: profileCategories }, { data: activeListings }, { data: contacts }] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select(
+          "id, business_name, slug, address, status, verified, admin_badge, view_count, listing_view_count, created_at",
+        )
+        .order("created_at", { ascending: false }),
+      supabase.from("profile_categories").select("profile_id, categories(name_lv, name_en)"),
+      supabase.from("listings").select("profile_id").eq("status", "active"),
+      supabase.from("profile_contacts").select("profile_id, phone, contact_email"),
+    ]);
+
+  const contactByProfile = new Map((contacts ?? []).map((c) => [c.profile_id, c]));
 
   const categoriesByProfile = new Map<string, string[]>();
   for (const pc of profileCategories ?? []) {
@@ -48,8 +52,8 @@ export default async function AdminProfilesPage({
     listingViewCount: p.listing_view_count ?? 0,
     listingsCount: listingsCountByProfile.get(p.id) ?? 0,
     createdAt: p.created_at,
-    contactEmail: p.contact_email,
-    phone: p.phone,
+    contactEmail: contactByProfile.get(p.id)?.contact_email ?? null,
+    phone: contactByProfile.get(p.id)?.phone ?? null,
     categories: categoriesByProfile.get(p.id) ?? [],
   }));
 

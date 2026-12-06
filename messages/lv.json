@@ -245,6 +245,12 @@
     "profileCancel": "Atcelt",
     "addListingFab": "Pievienot sludinājumu"
   },
+  "Contact": {
+    "reveal": "Rādīt kontaktus",
+    "revealing": "Ielādē…",
+    "rateLimited": "Pārāk daudz pieprasījumu, mēģini vēlāk",
+    "error": "Kļūda, mēģini vēlreiz"
+  },
   "Catalog": {
     "title": "Visi sludinājumi un uzņēmumi Latvijā",
     "description": "Pārlūko visus lauksaimniecības uzņēmumus, pārdošanas un pirkšanas sludinājumus Latvijā pēc nozares un reģiona.",

@@ -245,6 +245,12 @@
     "profileCancel": "Cancel",
     "addListingFab": "Add listing"
   },
+  "Contact": {
+    "reveal": "Show contact",
+    "revealing": "Loading…",
+    "rateLimited": "Too many requests, try again later",
+    "error": "Error, try again"
+  },
   "Catalog": {
     "title": "All listings and businesses in Latvia",
     "description": "Browse every agricultural business, sell listing and wanted listing in Latvia by industry and region.",

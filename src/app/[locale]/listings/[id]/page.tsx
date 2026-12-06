@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { MessageSellerButton } from "@/components/message-seller-button";
 import { MobileActionBar } from "@/components/mobile-action-bar";
+import { ContactReveal } from "@/components/contact-reveal";
 import { MiniMap } from "@/components/mini-map";
 import { IconCheck, IconShield, IconLeaf } from "@/components/icons";
 import { formatRelativeDays, priceUnitSuffix } from "@/lib/format";
@@ -66,8 +67,7 @@ export default async function ListingDetailPage({
   const t = await getTranslations("Listing");
   const tNav = await getTranslations("Nav");
   const tReport = await getTranslations("Report");
-  const tProfile = await getTranslations("Profile");
-  const tAuth = await getTranslations("Auth");
+  const tContact = await getTranslations("Contact");
   const supabase = await createClient();
 
   const {
@@ -82,7 +82,7 @@ export default async function ListingDetailPage({
   const listingQuery = supabase
     .from("listings")
     .select(
-      "id, listing_type, title, description, price, price_unit, price_plus_vat, breed, age_months, quantity, condition, manufacturer, model, organic_certified, availability, category_id, status, lat, lng, created_at, expires_at, profiles(id, user_id, business_name, slug, avatar_url, verified, admin_badge, address, phone, status), categories(name_lv, name_en)",
+      "id, listing_type, title, description, price, price_unit, price_plus_vat, breed, age_months, quantity, condition, manufacturer, model, organic_certified, availability, category_id, status, lat, lng, created_at, expires_at, profiles(id, user_id, business_name, slug, avatar_url, verified, admin_badge, address, status), categories(name_lv, name_en)",
     )
     .eq("id", id);
 
@@ -306,25 +306,19 @@ export default async function ListingDetailPage({
                   listingId={listing.id}
                 />
               )}
-              {profile?.phone &&
-                (viewer ? (
-                  <a
-                    href={`tel:${profile.phone}`}
-                    className="flex items-center justify-center rounded-[10px] border border-[#d9dee2] px-4 py-3.5 text-base font-medium text-[#1d2329] transition hover:border-[#3f6e4a]"
-                  >
-                    {t("callSeller")}
-                  </a>
-                ) : (
-                  <div className="flex flex-col items-center gap-2 rounded-[10px] border border-[#d9dee2] px-4 py-3.5 text-center">
-                    <p className="m-0 text-xs font-medium text-[#1d2329]">{tProfile("loginToViewContact")}</p>
-                    <Link
-                      href={{ pathname: "/auth/login", query: { next: `/${locale}/listings/${id}` } }}
-                      className="rounded-[10px] bg-[#3f6e4a] px-4 py-2 text-xs font-semibold text-white"
-                    >
-                      {tAuth("signInCta")}
-                    </Link>
-                  </div>
-                ))}
+              {profile && (
+                <ContactReveal
+                  profileId={profile.id}
+                  labels={{
+                    reveal: t("callSeller"),
+                    revealing: tContact("revealing"),
+                    rateLimited: tContact("rateLimited"),
+                    error: tContact("error"),
+                  }}
+                  buttonClassName="flex items-center justify-center rounded-[10px] border border-[#d9dee2] px-4 py-3.5 text-base font-medium text-[#1d2329] transition hover:border-[#3f6e4a] disabled:opacity-60"
+                  revealedClassName="flex flex-col items-center gap-1 rounded-[10px] border border-[#d9dee2] px-4 py-3.5 text-center text-base font-medium text-[#1d2329]"
+                />
+              )}
             </div>
 
             {listing.lat != null && listing.lng != null && (
@@ -377,8 +371,20 @@ export default async function ListingDetailPage({
         <MobileActionBar
           typeLabel={isSell ? t("sell") : t("buy")}
           price={priceText}
-          phone={viewer ? profile.phone : null}
-          phoneLabel={t("callSeller")}
+          contact={
+            <ContactReveal
+              profileId={profile.id}
+              labels={{
+                reveal: t("callSeller"),
+                revealing: tContact("revealing"),
+                rateLimited: tContact("rateLimited"),
+                error: tContact("error"),
+              }}
+              buttonClassName="flex flex-shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-[#d9dee2] px-3.5 py-3.5 text-[15px] font-semibold text-[#1d2329] disabled:opacity-60"
+              revealedClassName="flex flex-shrink-0 flex-col items-center justify-center rounded-xl border border-[#d9dee2] px-3.5 py-2.5 text-center text-[13px] font-semibold text-[#1d2329]"
+              showEmail={false}
+            />
+          }
           message={
             <MessageSellerButton
               locale={locale}

@@ -13,6 +13,7 @@ import { getAttributesByProfileIds } from "@/lib/attributes";
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { ProfileTabs } from "@/components/profile-tabs";
 import { MobileActionBar } from "@/components/mobile-action-bar";
+import { ContactReveal } from "@/components/contact-reveal";
 import { BackBar } from "@/components/back-bar";
 import { buildProfileLocalBusinessJsonLd, buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/structured-data";
 import { pageMetadata } from "@/lib/metadata";
@@ -59,7 +60,7 @@ export default async function PublicProfilePage({
   const t = await getTranslations("Listing");
   const tProfile = await getTranslations("Profile");
   const tReport = await getTranslations("Report");
-  const tAuth = await getTranslations("Auth");
+  const tContact = await getTranslations("Contact");
   const tNav = await getTranslations("Nav");
   const tMap = await getTranslations("Map");
   const supabase = await createClient();
@@ -67,7 +68,7 @@ export default async function PublicProfilePage({
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "id, user_id, slug, business_name, description, phone, contact_email, website, address, avatar_url, cover_url, verified, admin_badge, lat, lng, created_at",
+      "id, user_id, slug, business_name, description, website, address, avatar_url, cover_url, verified, admin_badge, lat, lng, created_at",
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -185,13 +186,10 @@ export default async function PublicProfilePage({
       <div className="sm:hidden">
         <ContactsCard
           profile={profile}
-          viewer={viewer}
           tProfile={tProfile}
-          tAuth={tAuth}
+          tContact={tContact}
           memberSince={memberSince}
           showSince
-          locale={locale}
-          slug={slug}
         />
       </div>
       {profile.lat != null && profile.lng != null && (
@@ -274,14 +272,18 @@ export default async function PublicProfilePage({
             </div>
 
             <div className="hidden flex-shrink-0 gap-2.5 sm:flex">
-              {profile.phone && (
-                <a
-                  href={`tel:${profile.phone}`}
-                  className="flex items-center rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329] transition hover:border-[#3f6e4a]"
-                >
-                  {tProfile("call")}
-                </a>
-              )}
+              <ContactReveal
+                profileId={profile.id}
+                labels={{
+                  reveal: tProfile("call"),
+                  revealing: tContact("revealing"),
+                  rateLimited: tContact("rateLimited"),
+                  error: tContact("error"),
+                }}
+                buttonClassName="flex items-center rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329] transition hover:border-[#3f6e4a] disabled:opacity-60"
+                revealedClassName="flex items-center rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329]"
+                showEmail={false}
+              />
               <MessageSellerButton locale={locale} viewerUserId={viewer?.id ?? null} sellerUserId={profile.user_id} />
             </div>
           </div>
@@ -298,15 +300,7 @@ export default async function PublicProfilePage({
           </div>
 
           <div className="hidden w-full flex-col gap-4 sm:flex sm:w-full sm:max-w-[400px] sm:flex-1">
-            <ContactsCard
-              profile={profile}
-              viewer={viewer}
-              tProfile={tProfile}
-              tAuth={tAuth}
-              memberSince={memberSince}
-              locale={locale}
-              slug={slug}
-            />
+            <ContactsCard profile={profile} tProfile={tProfile} tContact={tContact} memberSince={memberSince} />
             {profile.lat != null && profile.lng != null && (
               <div className="h-[240px] overflow-hidden rounded-2xl border border-[#e3e6e8] bg-[#e8ece6]">
                 <MiniMap lat={profile.lat} lng={profile.lng} />
@@ -322,8 +316,20 @@ export default async function PublicProfilePage({
       </div>
 
       <MobileActionBar
-        phone={viewer ? profile.phone : null}
-        phoneLabel={tProfile("call")}
+        contact={
+          <ContactReveal
+            profileId={profile.id}
+            labels={{
+              reveal: tProfile("call"),
+              revealing: tContact("revealing"),
+              rateLimited: tContact("rateLimited"),
+              error: tContact("error"),
+            }}
+            buttonClassName="flex flex-shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-[#d9dee2] px-3.5 py-3.5 text-[15px] font-semibold text-[#1d2329] disabled:opacity-60"
+            revealedClassName="flex flex-shrink-0 flex-col items-center justify-center rounded-xl border border-[#d9dee2] px-3.5 py-2.5 text-center text-[13px] font-semibold text-[#1d2329]"
+            showEmail={false}
+          />
+        }
         message={<MessageSellerButton locale={locale} viewerUserId={viewer?.id ?? null} sellerUserId={profile.user_id} />}
       />
     </div>
@@ -333,101 +339,56 @@ export default async function PublicProfilePage({
 type ProfileRow = {
   id: string;
   user_id: string;
-  phone: string | null;
-  contact_email: string | null;
   address: string | null;
 };
 
 function ContactsCard({
   profile,
-  viewer,
   tProfile,
-  tAuth,
+  tContact,
   memberSince,
   showSince,
-  locale,
-  slug,
 }: {
   profile: ProfileRow;
-  viewer: { id: string } | null;
   tProfile: Awaited<ReturnType<typeof getTranslations>>;
-  tAuth: Awaited<ReturnType<typeof getTranslations>>;
+  tContact: Awaited<ReturnType<typeof getTranslations>>;
   memberSince: number;
   showSince?: boolean;
-  locale: string;
-  slug: string;
 }) {
   return (
     <div className="flex flex-col gap-3.5 rounded-2xl border border-[#e3e6e8] bg-white p-5">
       <div className="text-base font-semibold text-[#1d2329]">{tProfile("contactsTitle")}</div>
-      <div className="relative">
-        {viewer ? (
-          <div className="flex flex-col gap-3">
-            {profile.address && (
-              <div className="flex flex-col gap-0.5">
-                <span className="flex items-center gap-1.5 text-xs text-[#5d6670]">
-                  <IconPin className="h-3.5 w-3.5" />
-                  {tProfile("address")}
-                </span>
-                <span className="text-[15px] text-[#1d2329]">{profile.address}</span>
-              </div>
-            )}
-            {profile.phone && (
-              <div className="flex flex-col gap-0.5">
-                <span className="flex items-center gap-1.5 text-xs text-[#5d6670]">
-                  <IconPhone className="h-3.5 w-3.5" />
-                  {tProfile("phone")}
-                </span>
-                <span className="text-[15px] text-[#1d2329]">{profile.phone}</span>
-              </div>
-            )}
-            {profile.contact_email && (
-              <div className="flex flex-col gap-0.5">
-                <span className="flex items-center gap-1.5 text-xs text-[#5d6670]">
-                  <IconMail className="h-3.5 w-3.5" />
-                  {tProfile("emailLabel")}
-                </span>
-                <span className="text-[15px] text-[#1d2329]">{profile.contact_email}</span>
-              </div>
-            )}
-            {showSince && (
-              <div className="flex flex-col gap-0.5">
-                <span className="text-xs text-[#5d6670]">{tProfile("onPlatformLabel")}</span>
-                <span className="text-[15px] text-[#1d2329]">{tProfile("sinceShort", { year: memberSince })}</span>
-              </div>
-            )}
-          </div>
-        ) : (
-          // Logged out: no real address/phone/email ever reaches this render --
-          // these are generic placeholder bars, not the blurred real values, so
-          // there's nothing for a scraper (or view-source) to read regardless
-          // of CSS. The previous version blurred the actual data with CSS,
-          // which still shipped it in the HTML.
-          <div aria-hidden="true" className="flex select-none flex-col gap-3 opacity-60">
-            <div className="flex flex-col gap-1">
-              <div className="h-3 w-16 rounded bg-[#eef0f1]" />
-              <div className="h-4 w-40 rounded bg-[#eef0f1]" />
-            </div>
-            <div className="flex flex-col gap-1">
-              <div className="h-3 w-16 rounded bg-[#eef0f1]" />
-              <div className="h-4 w-32 rounded bg-[#eef0f1]" />
-            </div>
-            <div className="flex flex-col gap-1">
-              <div className="h-3 w-16 rounded bg-[#eef0f1]" />
-              <div className="h-4 w-44 rounded bg-[#eef0f1]" />
-            </div>
+      <div className="flex flex-col gap-3">
+        {profile.address && (
+          <div className="flex flex-col gap-0.5">
+            <span className="flex items-center gap-1.5 text-xs text-[#5d6670]">
+              <IconPin className="h-3.5 w-3.5" />
+              {tProfile("address")}
+            </span>
+            <span className="text-[15px] text-[#1d2329]">{profile.address}</span>
           </div>
         )}
-
-        {!viewer && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-white/85 p-3 text-center">
-            <p className="text-xs font-medium text-[#1d2329]">{tProfile("loginToViewContact")}</p>
-            <Link
-              href={{ pathname: "/auth/login", query: { next: `/${locale}/profiles/${slug}` } }}
-              className="rounded-[10px] bg-[#3f6e4a] px-4 py-2 text-xs font-semibold text-white"
-            >
-              {tAuth("signInCta")}
-            </Link>
+        <div className="flex flex-col gap-1">
+          <span className="flex items-center gap-1.5 text-xs text-[#5d6670]">
+            <IconPhone className="h-3.5 w-3.5" />
+            {tProfile("phone")} / {tProfile("emailLabel")}
+          </span>
+          <ContactReveal
+            profileId={profile.id}
+            labels={{
+              reveal: tContact("reveal"),
+              revealing: tContact("revealing"),
+              rateLimited: tContact("rateLimited"),
+              error: tContact("error"),
+            }}
+            buttonClassName="w-fit rounded-[10px] bg-[#3f6e4a] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#355d3e] disabled:opacity-60"
+            revealedClassName="flex flex-col gap-1 text-[15px] text-[#1d2329]"
+          />
+        </div>
+        {showSince && (
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs text-[#5d6670]">{tProfile("onPlatformLabel")}</span>
+            <span className="text-[15px] text-[#1d2329]">{tProfile("sinceShort", { year: memberSince })}</span>
           </div>
         )}
       </div>

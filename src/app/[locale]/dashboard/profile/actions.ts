@@ -180,8 +180,6 @@ export async function saveProfile(
         business_name: parsed.data.businessName,
         slug,
         description: parsed.data.description ?? null,
-        phone: parsed.data.phone ?? null,
-        contact_email: parsed.data.contactEmail ?? null,
         website: parsed.data.website ?? null,
         address: parsed.data.address,
         country: parsed.data.country,
@@ -203,6 +201,15 @@ export async function saveProfile(
     }
     return { error: error?.message ?? "Could not save profile." };
   }
+
+  await supabase.from("profile_contacts").upsert(
+    {
+      profile_id: profile.id,
+      phone: parsed.data.phone ?? null,
+      contact_email: parsed.data.contactEmail ?? null,
+    },
+    { onConflict: "profile_id" },
+  );
 
   await supabase.from("profile_categories").delete().eq("profile_id", profile.id);
   if (parsed.data.categoryIds.length > 0) {
