@@ -344,7 +344,7 @@
     "ageMonths": "Age (months)",
     "quantity": "Quantity available",
     "ageMonthsShort": "mo",
-    "quantityAvailable": "available",
+    "quantityAvailable": "{count} available",
     "condition": "Condition",
     "manufacturer": "Manufacturer",
     "model": "Model",

@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { buildCategoryTree, categoryMapPath, type CategoryRow } from "@/lib/categories";
-import { getAttributesByProfileIds, filterListingAttributes } from "@/lib/attributes";
+import { getAttributesByProfileIds, makeListingAttributeFilter } from "@/lib/attributes";
 import { CATEGORY_ICONS } from "@/components/icons";
 import { HeroSearch } from "@/components/hero-search";
 import { HomeMapPreview } from "@/components/home-map-preview";
@@ -51,7 +51,7 @@ export default async function Home({
       supabase
         .from("listings")
         .select(
-          "id, title, description, price, price_unit, price_plus_vat, listing_type, availability, organic_certified, breed, created_at, profiles(id, address, business_name, avatar_url), categories(name_lv, name_en), listing_images(url, sort_order)",
+          "id, title, description, price, price_unit, price_plus_vat, listing_type, category_id, availability, organic_certified, breed, created_at, profiles(id, address, business_name, avatar_url), categories(name_lv, name_en), listing_images(url, sort_order)",
         )
         .eq("status", "active")
         .gt("expires_at", new Date().toISOString())
@@ -75,6 +75,7 @@ export default async function Home({
     .filter((p) => p.lat != null && p.lng != null)
     .map((p) => ({ lat: p.lat as number, lng: p.lng as number }));
 
+  const listingAttributeFilter = makeListingAttributeFilter(allCategories ?? []);
   const listingCards = (latestListings ?? []).map((l) => {
     const profile = Array.isArray(l.profiles) ? l.profiles[0] : l.profiles;
     const category = Array.isArray(l.categories) ? l.categories[0] : l.categories;
@@ -82,7 +83,9 @@ export default async function Home({
     const firstImage = [...images].sort((a, b) => a.sort_order - b.sort_order)[0];
     const isSell = l.listing_type === "sell";
     const profileAttributes = profile?.id ? (attributesByProfile.get(profile.id) ?? []) : [];
-    const badge = filterListingAttributes(profileAttributes, {
+    const badge = listingAttributeFilter(profileAttributes, {
+      listingType: l.listing_type,
+      categoryId: l.category_id,
       organicCertified: !!l.organic_certified,
       breed: l.breed,
     })[0];

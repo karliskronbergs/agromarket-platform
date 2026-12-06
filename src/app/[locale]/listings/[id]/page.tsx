@@ -17,7 +17,7 @@ import { Gallery } from "./gallery";
 import { ViewTracker } from "./view-tracker";
 import { BackBar } from "@/components/back-bar";
 import { AttributeBadges, type AttributeInfo } from "@/components/attribute-badges";
-import { getAttributesByProfileIds, filterListingAttributes } from "@/lib/attributes";
+import { getAttributesByProfileIds, makeListingAttributeFilter } from "@/lib/attributes";
 import { buildListingProductJsonLd, buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/structured-data";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -149,8 +149,12 @@ export default async function ListingDetailPage({
         : Promise.resolve({ data: [] }),
     ]);
     activeListingsCount = count ?? 0;
-    sellerAttributes = filterListingAttributes(attributesByProfile.get(profile.id) ?? [], {
-      organicCertified: !!listing.organic_certified,
+    // The leaf (organic) badge is left out here: the header already shows
+    // the listing's own "Bioloģiskais sertifikāts" chip.
+    sellerAttributes = makeListingAttributeFilter(allCategories ?? [])(attributesByProfile.get(profile.id) ?? [], {
+      listingType: listing.listing_type,
+      categoryId: listing.category_id,
+      organicCertified: false,
       breed: listing.breed,
     });
     similar = similarData ?? [];
@@ -296,7 +300,7 @@ export default async function ListingDetailPage({
                   )}
                   {conditionText && <DetailRow label={t("condition")} value={conditionText} />}
                   {listing.quantity != null && (
-                    <DetailRow label={t("quantity")} value={`${listing.quantity} ${t("quantityAvailable")}`} />
+                    <DetailRow label={t("quantity")} value={t("quantityAvailable", { count: listing.quantity })} />
                   )}
                   {profile?.address && <DetailRow label={t("location")} value={profile.address} />}
                   <DetailRow label={t("postedLabel")} value={formatRelativeDays(listing.created_at, locale)} />

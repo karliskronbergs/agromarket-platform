@@ -9,7 +9,7 @@ import {
   getSelfAndDescendantIds,
   type LocalizedCategoryRow,
 } from "@/lib/categories";
-import { getAttributesByProfileIds, filterListingAttributes } from "@/lib/attributes";
+import { getAttributesByProfileIds, makeListingAttributeFilter } from "@/lib/attributes";
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { MapView, type MapMode, type MapPoint } from "@/components/map-view";
 import { pageMetadata } from "@/lib/metadata";
@@ -336,6 +336,7 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
       ),
     );
     const attributesByProfile = await getAttributesByProfileIds(supabase, listingProfileIds);
+    const listingAttributeFilter = makeListingAttributeFilter(categories ?? []);
 
     points = (data ?? [])
       .map((l) => {
@@ -364,7 +365,9 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
           imageUrl: firstImage?.url,
           reservation: mode === "sell" && l.availability === "reservation",
           attributes: profile?.id
-            ? filterListingAttributes(attributesByProfile.get(profile.id) ?? [], {
+            ? listingAttributeFilter(attributesByProfile.get(profile.id) ?? [], {
+                listingType: mode,
+                categoryId: l.category_id as string | null,
                 organicCertified: !!l.organic_certified,
                 breed: l.breed as string | null,
               })

@@ -344,7 +344,7 @@
     "ageMonths": "Vecums (mēnešos)",
     "quantity": "Pieejamais daudzums",
     "ageMonthsShort": "mēn.",
-    "quantityAvailable": "pieejami",
+    "quantityAvailable": "{count, plural, zero {# pieejami} one {# pieejams} other {# pieejami}}",
     "condition": "Stāvoklis",
     "manufacturer": "Ražotājs",
     "model": "Modelis",
