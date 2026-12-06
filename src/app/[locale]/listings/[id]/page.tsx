@@ -105,6 +105,9 @@ export default async function ListingDetailPage({
   ]);
 
   const profile = Array.isArray(listing.profiles) ? listing.profiles[0] : listing.profiles;
+  const { data: maskedPhone } = profile
+    ? await supabase.rpc("masked_profile_phone", { p_profile_id: profile.id })
+    : { data: null };
   const category = Array.isArray(listing.categories) ? listing.categories[0] : listing.categories;
   const categoryLabel = category ? (locale === "lv" ? category.name_lv : category.name_en) : null;
   const animalGroup = getAnimalGroupForCategory(allCategories ?? [], listing.category_id);
@@ -317,6 +320,7 @@ export default async function ListingDetailPage({
                   }}
                   buttonClassName="flex items-center justify-center rounded-[10px] border border-[#d9dee2] px-4 py-3.5 text-base font-medium text-[#1d2329] transition hover:border-[#3f6e4a] disabled:opacity-60"
                   revealedClassName="flex flex-col items-center gap-1 rounded-[10px] border border-[#d9dee2] px-4 py-3.5 text-center text-base font-medium text-[#1d2329]"
+                  maskedPhone={maskedPhone}
                 />
               )}
             </div>
@@ -383,6 +387,7 @@ export default async function ListingDetailPage({
               buttonClassName="flex flex-shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-[#d9dee2] px-3.5 py-3.5 text-[15px] font-semibold text-[#1d2329] disabled:opacity-60"
               revealedClassName="flex flex-shrink-0 flex-col items-center justify-center rounded-xl border border-[#d9dee2] px-3.5 py-2.5 text-center text-[13px] font-semibold text-[#1d2329]"
               showEmail={false}
+              maskedPhone={maskedPhone}
             />
           }
           message={

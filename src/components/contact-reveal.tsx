@@ -20,12 +20,18 @@ export function ContactReveal({
   buttonClassName,
   revealedClassName,
   showEmail = true,
+  maskedPhone,
 }: {
   profileId: string;
   labels: Labels;
   buttonClassName: string;
   revealedClassName: string;
   showEmail?: boolean;
+  // Computed server-side (masked_profile_phone, no rate limit -- it's not
+  // the real number) and passed in by the page, so it's visible before any
+  // click, ss.lv style. Falls back to labels.reveal when there's no phone
+  // to mask (e.g. the seller only listed an email).
+  maskedPhone?: string | null;
 }) {
   const [result, setResult] = useState<{ phone: string | null; email: string | null } | null>(null);
   const [status, setStatus] = useState<"idle" | "rate_limited" | "error">("idle");
@@ -55,7 +61,13 @@ export function ContactReveal({
 
   return (
     <button type="button" onClick={reveal} disabled={isPending} className={buttonClassName}>
-      {isPending ? labels.revealing : status === "rate_limited" ? labels.rateLimited : status === "error" ? labels.error : labels.reveal}
+      {isPending
+        ? labels.revealing
+        : status === "rate_limited"
+          ? labels.rateLimited
+          : status === "error"
+            ? labels.error
+            : (maskedPhone ?? labels.reveal)}
     </button>
   );
 }

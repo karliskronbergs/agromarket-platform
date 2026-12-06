@@ -79,6 +79,8 @@ export default async function PublicProfilePage({
     data: { user: viewer },
   } = await supabase.auth.getUser();
 
+  const { data: maskedPhone } = await supabase.rpc("masked_profile_phone", { p_profile_id: profile.id });
+
   const [{ data: profileCategories }, { data: listings }] = await Promise.all([
     supabase
       .from("profile_categories")
@@ -190,6 +192,7 @@ export default async function PublicProfilePage({
           tContact={tContact}
           memberSince={memberSince}
           showSince
+          maskedPhone={maskedPhone}
         />
       </div>
       {profile.lat != null && profile.lng != null && (
@@ -283,6 +286,7 @@ export default async function PublicProfilePage({
                 buttonClassName="flex items-center rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329] transition hover:border-[#3f6e4a] disabled:opacity-60"
                 revealedClassName="flex items-center rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329]"
                 showEmail={false}
+                maskedPhone={maskedPhone}
               />
               <MessageSellerButton locale={locale} viewerUserId={viewer?.id ?? null} sellerUserId={profile.user_id} />
             </div>
@@ -300,7 +304,13 @@ export default async function PublicProfilePage({
           </div>
 
           <div className="hidden w-full flex-col gap-4 sm:flex sm:w-full sm:max-w-[400px] sm:flex-1">
-            <ContactsCard profile={profile} tProfile={tProfile} tContact={tContact} memberSince={memberSince} />
+            <ContactsCard
+              profile={profile}
+              tProfile={tProfile}
+              tContact={tContact}
+              memberSince={memberSince}
+              maskedPhone={maskedPhone}
+            />
             {profile.lat != null && profile.lng != null && (
               <div className="h-[240px] overflow-hidden rounded-2xl border border-[#e3e6e8] bg-[#e8ece6]">
                 <MiniMap lat={profile.lat} lng={profile.lng} />
@@ -328,6 +338,7 @@ export default async function PublicProfilePage({
             buttonClassName="flex flex-shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-[#d9dee2] px-3.5 py-3.5 text-[15px] font-semibold text-[#1d2329] disabled:opacity-60"
             revealedClassName="flex flex-shrink-0 flex-col items-center justify-center rounded-xl border border-[#d9dee2] px-3.5 py-2.5 text-center text-[13px] font-semibold text-[#1d2329]"
             showEmail={false}
+            maskedPhone={maskedPhone}
           />
         }
         message={<MessageSellerButton locale={locale} viewerUserId={viewer?.id ?? null} sellerUserId={profile.user_id} />}
@@ -348,12 +359,14 @@ function ContactsCard({
   tContact,
   memberSince,
   showSince,
+  maskedPhone,
 }: {
   profile: ProfileRow;
   tProfile: Awaited<ReturnType<typeof getTranslations>>;
   tContact: Awaited<ReturnType<typeof getTranslations>>;
   memberSince: number;
   showSince?: boolean;
+  maskedPhone?: string | null;
 }) {
   return (
     <div className="flex flex-col gap-3.5 rounded-2xl border border-[#e3e6e8] bg-white p-5">
@@ -383,6 +396,7 @@ function ContactsCard({
             }}
             buttonClassName="w-fit rounded-[10px] bg-[#3f6e4a] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#355d3e] disabled:opacity-60"
             revealedClassName="flex flex-col gap-1 text-[15px] text-[#1d2329]"
+            maskedPhone={maskedPhone}
           />
         </div>
         {showSince && (
