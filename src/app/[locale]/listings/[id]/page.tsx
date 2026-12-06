@@ -167,18 +167,29 @@ export default async function ListingDetailPage({
         })
       : null;
 
-  // The listing's own category can be a subcategory, which has no URL of
-  // its own -- the breadcrumb always points at its root category's clean
-  // page (design_handoff_v2/FLUID.md "3b"), falling back to the old
-  // query-param form if a root slug can't be resolved for some reason.
-  const rootCategory = findCategoryPath(buildCategoryTree(allCategories ?? []), listing.category_id)[0];
-  const categoryUrl = rootCategory?.slug
-    ? `${SITE_URL}/${locale}/map/${listing.listing_type}/${rootCategory.slug}`
-    : `${SITE_URL}/${locale}/map?mode=${listing.listing_type}&category=${listing.category_id}`;
+  // Breadcrumb carries the full category path (Lopkopība → Gaļas liellopi →
+  // Vaislas buļļi), each step with a URL that shows exactly that step: the
+  // root category's clean page (design_handoff_v2/FLUID.md "3b"), and for
+  // deeper levels -- which have no URL of their own -- that same page
+  // filtered to the subcategory (?subcategories=<id> includes descendants).
+  const categoryPath = listing.category_id
+    ? findCategoryPath(buildCategoryTree(allCategories ?? []), listing.category_id)
+    : [];
+  const rootPage = categoryPath[0]?.slug
+    ? `${SITE_URL}/${locale}/map/${listing.listing_type}/${categoryPath[0].slug}`
+    : null;
+  const categoryCrumbs = rootPage
+    ? categoryPath.map((c, i) => ({
+        name: locale === "lv" ? c.name_lv : c.name_en,
+        url: i === 0 ? rootPage : `${rootPage}?subcategories=${c.id}`,
+      }))
+    : categoryLabel && listing.category_id
+      ? [{ name: categoryLabel, url: `${SITE_URL}/${locale}/map?mode=${listing.listing_type}&category=${listing.category_id}` }]
+      : [];
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: tNav("tabHome"), url: `${SITE_URL}/${locale}` },
-    ...(categoryLabel && listing.category_id ? [{ name: categoryLabel, url: categoryUrl }] : []),
+    ...categoryCrumbs,
     { name: listing.title, url: `${SITE_URL}/${locale}/listings/${listing.id}` },
   ]);
 
