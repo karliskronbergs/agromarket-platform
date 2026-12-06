@@ -30,7 +30,9 @@ test("profile page: title, contacts card, no contact details in source", async (
   const res = await page.goto(path);
   expect(res?.status()).toBe(200);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.getByText("Kontakti", { exact: true }).first()).toBeVisible();
+  // getByRole skips hidden elements -- the inactive "Par saimniecību" panel
+  // also contains a (mobile) contacts card, rendered but hidden.
+  await expect(page.getByRole("heading", { level: 2, name: "Kontakti", exact: true })).toBeVisible();
 
   const html = await (await request.get(path)).text();
   expect(html).not.toContain("tel:");
