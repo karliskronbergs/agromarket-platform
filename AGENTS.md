@@ -17,12 +17,18 @@ Vercel, localized with next-intl (`lv` default, `en`).
 
 ## Related repo
 
-`izsole-lauks24` (izsole.lauks24.lv, a live cattle-auction app) is a **separate
+`izsole-lauks24` (a live cattle-auction app) is a **separate
 repo with no GitHub remote** — it deploys straight via `vercel --prod --yes`,
 not git push. It shares this project's Supabase project (same Postgres
-instance, same `auth.users`): the login cookie is scoped to `.lauks24.lv` in
-production, so signing in on either site signs you into both. The `auctions`,
-`lots`, `bids`, and `bidder_profiles` tables live in this same database.
+instance, same `auth.users`). The `auctions`, `lots`, `bids`, and
+`bidder_profiles` tables live in this same database.
+
+It currently lives only at `izsole-lauks24.vercel.app` — `izsole.lauks24.lv`
+is *not* attached to the Vercel project yet (it returns
+DEPLOYMENT_NOT_FOUND). Until it is, the `.lauks24.lv` shared login cookie
+doesn't apply and the two sites have separate sessions. Moving it there
+means attaching the domain in Vercel *and* adding the hostname to the
+Turnstile widget (below).
 
 ## Deploy workflow
 
@@ -95,6 +101,15 @@ installed but used ad hoc for manual visual verification (screenshot a local
   `scheduled_end_at`; an edit that changes the schedule without resyncing
   `current_end_at` leaves a "live" auction showing as ended. See
   `auction-edit-form.tsx`.
+- **Supabase captcha protection is on, for both sites.** Every auth call
+  that Supabase captcha-gates (sign-up, password sign-in, password reset,
+  OTP/magic link) must send a Turnstile token or it's rejected — and
+  `resetPasswordForEmail` errors are easy to swallow silently. Use
+  `TurnstileWidget` (explicit render; implicit mode never renders on
+  client-navigated pages, and a bare `turnstile.reset()` with no widget
+  throws and crashes the page). Each domain the forms run on must be in the
+  Turnstile widget's hostname list, or the widget fails with error 110200.
+  E2E logs in via `e2e/session.ts` (admin-minted session), not the form.
 
 ## Tooling notes
 
