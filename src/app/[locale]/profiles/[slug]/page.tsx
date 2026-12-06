@@ -275,19 +275,6 @@ export default async function PublicProfilePage({
             </div>
 
             <div className="hidden flex-shrink-0 gap-2.5 sm:flex">
-              <ContactReveal
-                profileId={profile.id}
-                labels={{
-                  reveal: tContact("revealPhone"),
-                  revealing: tContact("revealing"),
-                  rateLimited: tContact("rateLimited"),
-                  error: tContact("error"),
-                }}
-                buttonClassName="flex flex-shrink-0 items-center whitespace-nowrap rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329] transition hover:border-[#3f6e4a]"
-                revealedClassName="flex flex-shrink-0 items-center whitespace-nowrap rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329]"
-                showEmail={false}
-                maskedPhone={maskedPhone}
-              />
               <MessageSellerButton locale={locale} viewerUserId={viewer?.id ?? null} sellerUserId={profile.user_id} />
             </div>
           </div>
