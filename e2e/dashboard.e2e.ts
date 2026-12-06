@@ -46,7 +46,10 @@ test("logged-in user can open every dashboard page", async ({ page, baseURL }) =
       const res = await page.goto(path);
       expect(res?.status(), `${path} status`).toBeLessThan(400);
       expect(page.url(), `${path} bounced to login`).not.toContain("/auth/login");
-      await expect(page.locator("h1").first()).toBeVisible();
+      // The dashboard frame's sign-out button: proves the logged-in shell
+      // rendered (not every page has an h1 -- the no-profile overview is
+      // just a "create your profile" card).
+      await expect(page.locator("aside").getByRole("button", { name: "Iziet" })).toBeVisible();
       await expect(page.getByText("Kaut kas nogāja greizi")).toHaveCount(0);
     });
   }
