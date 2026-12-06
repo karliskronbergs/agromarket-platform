@@ -371,7 +371,7 @@ function ContactsCard({
 }) {
   return (
     <div className="flex flex-col gap-3.5 rounded-2xl border border-[#e3e6e8] bg-white p-5">
-      <div className="text-base font-semibold text-[#1d2329]">{tProfile("contactsTitle")}</div>
+      <h2 className="m-0 text-base font-semibold text-[#1d2329]">{tProfile("contactsTitle")}</h2>
       <div className="flex flex-col gap-3">
         {profile.address && (
           <div className="flex flex-col gap-0.5">

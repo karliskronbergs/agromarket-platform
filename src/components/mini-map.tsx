@@ -18,6 +18,7 @@ export function MiniMap({
 
   useEffect(() => {
     let cancelled = false;
+    let resizeObserver: ResizeObserver | null = null;
 
     (async () => {
       const L = (await import("leaflet")).default;
@@ -43,10 +44,23 @@ export function MiniMap({
         iconAnchor: [8, 8],
       });
       L.marker([lat, lng], { icon }).addTo(map);
+
+      // The map can mount inside a hidden container (e.g. the profile's
+      // inactive "Par saimniecību" tab panel) with zero size, which leaves
+      // grey untiled areas and an off-centre pin once it's shown. Re-measure
+      // and re-centre whenever the container's size changes.
+      resizeObserver = new ResizeObserver(() => {
+        const el = containerRef.current;
+        if (!mapRef.current || !el || el.clientWidth === 0) return;
+        mapRef.current.invalidateSize();
+        mapRef.current.setView([lat, lng], 13, { animate: false });
+      });
+      resizeObserver.observe(containerRef.current);
     })();
 
     return () => {
       cancelled = true;
+      resizeObserver?.disconnect();
       mapRef.current?.remove();
       mapRef.current = null;
     };
