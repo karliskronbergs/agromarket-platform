@@ -6,7 +6,8 @@ import { Link } from "@/i18n/navigation";
 import { pickMessages } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
 import { buildCategoryTree, getSelfAndDescendantIds, type CategoryRow, type LocalizedCategoryRow } from "@/lib/categories";
-import { IconCheck, IconShield } from "@/components/icons";
+import { ProfileCard } from "@/components/profile-card";
+import { getActiveRegions } from "@/lib/regions";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CatalogFilters } from "./catalog-filters";
 import { CatalogAttributeFilters } from "./catalog-attribute-filters";
@@ -66,6 +67,26 @@ function pathAndQueryFor(filters: Filters): string {
   return `/sludinajumi${qs ? `?${qs}` : ""}`;
 }
 
+// A catalog view that shows exactly what a clean landing page shows points
+// its canonical there, so the two URLs don't compete in search: a bare
+// root-category filter -> /map/<mode>/<slug>, a bare region filter on
+// businesses -> /uznemumi/<region>. Anything narrower stays self-canonical.
+async function canonicalPathFor(filters: Filters): Promise<string> {
+  const mode = resolveMode(filters.mode);
+  const { category, region, subcategories } = filters;
+  if (subcategories || (category && region)) return pathAndQueryFor(filters);
+
+  const supabase = await createClient();
+  if (category) {
+    const { data } = await supabase.from("categories").select("slug, parent_id").eq("id", category).maybeSingle();
+    if (data?.slug && !data.parent_id) return `/map/${mode}/${data.slug}`;
+  } else if (region && mode === "profiles") {
+    const match = (await getActiveRegions(supabase)).find((r) => r.code === region);
+    if (match) return `/uznemumi/${match.slug}`;
+  }
+  return pathAndQueryFor(filters);
+}
+
 export async function generateMetadata({
   searchParams,
   params,
@@ -78,7 +99,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "Catalog" });
   return pageMetadata({
     locale,
-    pathAndQuery: pathAndQueryFor(filters),
+    pathAndQuery: await canonicalPathFor(filters),
     title: t("title"),
     description: t("description"),
   });
@@ -457,31 +478,7 @@ export default async function CatalogPage({
       ) : mode === "profiles" ? (
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
           {items.map((p) => (
-            <Link
-              key={p.id}
-              href={p.href}
-              className="flex items-center gap-3 rounded-2xl border border-[#e3e6e8] bg-white p-3.5 transition hover:border-[#3f6e4a] hover:shadow-[0_10px_24px_rgba(29,35,41,0.08)]"
-            >
-              <div className={`relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-full ${p.imageUrl ? "bg-white" : "bg-[#e4eaf0]"}`}>
-                {p.imageUrl ? (
-                  <Image src={p.imageUrl} alt={p.title} fill sizes="48px" className="object-cover" />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-sm font-semibold text-[#3b5166]">
-                    {p.title.slice(0, 1).toUpperCase()}
-                  </div>
-                )}
-                {p.adminBadge && (
-                  <IconShield className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-white text-red-600" />
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="truncate text-[15px] font-semibold text-[#1d2329]">{p.title}</span>
-                  {p.verified && <IconCheck className="h-[15px] w-[15px] flex-shrink-0 text-[#3f6e4a]" />}
-                </div>
-                {p.subtitle && <div className="truncate text-[13px] text-[#5d6670]">{p.subtitle}</div>}
-              </div>
-            </Link>
+            <ProfileCard key={p.id} p={p} />
           ))}
         </div>
       ) : (

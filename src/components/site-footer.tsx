@@ -2,32 +2,24 @@ import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getActiveRegions } from "@/lib/regions";
 
 export async function SiteFooter({ locale }: { locale: string }) {
   const t = await getTranslations("Footer");
   const tNav = await getTranslations("Nav");
   const supabase = await createClient();
-  const [{ data: logoSetting }, { data: rootCategories }, { data: regionRows }] = await Promise.all([
+  const [{ data: logoSetting }, { data: rootCategories }, regions] = await Promise.all([
     supabase.from("site_settings").select("value").eq("key", "logo_url").maybeSingle(),
     supabase.from("categories").select("id, slug, name_lv, name_en").is("parent_id", null).order("sort_order"),
-    supabase.from("profiles").select("region_code, region_name").eq("status", "active").not("region_code", "is", null),
+    getActiveRegions(supabase),
   ]);
   const logoUrl = logoSetting?.value ?? null;
 
-  // Internal links for crawl discovery into the catalog page's filtered
-  // views (see sitemap.ts for which combinations get indexed directly) --
-  // most-common regions first, capped so the footer doesn't sprawl.
-  const regionCounts = new Map<string, { name: string; count: number }>();
-  for (const r of regionRows ?? []) {
-    if (!r.region_code) continue;
-    const entry = regionCounts.get(r.region_code) ?? { name: r.region_name ?? r.region_code, count: 0 };
-    entry.count += 1;
-    regionCounts.set(r.region_code, entry);
-  }
-  const topRegions = Array.from(regionCounts.entries())
-    .map(([code, v]) => ({ code, ...v }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 8);
+  // Internal links for crawl discovery, pointing straight at the clean
+  // landing pages (/map/profiles/<category>, /uznemumi/<region>) rather
+  // than query URLs -- most-common regions first, capped so the footer
+  // doesn't sprawl (every region page also links to all the others).
+  const topRegions = regions.slice(0, 8);
 
   return (
     <footer className="bg-[#2f4254] text-[#d6dee6]">
@@ -74,7 +66,7 @@ export async function SiteFooter({ locale }: { locale: string }) {
                 {(rootCategories ?? []).map((c) => (
                   <Link
                     key={c.id}
-                    href={{ pathname: "/sludinajumi", query: { category: c.id } }}
+                    href={`/map/profiles/${c.slug}`}
                     className="transition hover:text-white"
                   >
                     {locale === "lv" ? c.name_lv : c.name_en}
@@ -88,7 +80,7 @@ export async function SiteFooter({ locale }: { locale: string }) {
                 {topRegions.map((r) => (
                   <Link
                     key={r.code}
-                    href={{ pathname: "/sludinajumi", query: { mode: "profiles", region: r.code } }}
+                    href={`/uznemumi/${r.slug}`}
                     className="transition hover:text-white"
                   >
                     {r.name}

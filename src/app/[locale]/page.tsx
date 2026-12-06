@@ -167,7 +167,7 @@ export default async function Home({
                 {topCategories.map((c) => (
                   <Link
                     key={c.id}
-                    href={{ pathname: "/map", query: { mode: "profiles", category: c.id } }}
+                    href={`/map/profiles/${c.slug}`}
                     className="rounded-full border border-[#e3e6e8] bg-white px-3 py-1.5 text-sm text-[#1d2329] transition hover:border-[#3f6e4a] hover:text-[#2f5538]"
                   >
                     {locale === "lv" ? c.name_lv : c.name_en}
@@ -215,7 +215,7 @@ export default async function Home({
                 return (
                   <Link
                     key={c.id}
-                    href={{ pathname: "/map", query: { mode: "profiles", category: c.id } }}
+                    href={`/map/profiles/${c.slug}`}
                     className="flex-shrink-0 basis-[132px] overflow-hidden rounded-[14px] border border-[#e3e6e8] bg-white"
                   >
                     <div className="flex h-[84px] items-center justify-center bg-[#f5f6f4]">
@@ -291,7 +291,7 @@ export default async function Home({
                     key={c.id}
                     className="flex flex-col gap-3.5 rounded-2xl border border-[#e3e6e8] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#3f6e4a] hover:shadow-[0_10px_24px_rgba(29,35,41,0.08)]"
                   >
-                    <Link href={{ pathname: "/map", query: { mode: "profiles", category: c.id } }} className="flex flex-col gap-3.5">
+                    <Link href={`/map/profiles/${c.slug}`} className="flex flex-col gap-3.5">
                       <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#eef3ee]">
                         {CategoryIcon && <CategoryIcon className="h-[26px] w-[26px] text-[#3f6e4a]" />}
                       </div>

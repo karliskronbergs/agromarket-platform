@@ -257,7 +257,10 @@
     "description": "Pārlūko visus lauksaimniecības uzņēmumus, pārdošanas un pirkšanas sludinājumus Latvijā pēc nozares un reģiona.",
     "allRegions": "Visi reģioni",
     "regionLabel": "Reģions",
-    "noResults": "Šeit vēl nav rezultātu."
+    "noResults": "Šeit vēl nav rezultātu.",
+    "regionTitle": "Lauksaimniecības uzņēmumi: {region}",
+    "regionDescription": "{count, plural, zero {# lauksaimniecības uzņēmumi} one {# lauksaimniecības uzņēmums} other {# lauksaimniecības uzņēmumi}} reģionā {region} — kontakti, sludinājumi un atrašanās vieta kartē.",
+    "otherRegions": "Citi reģioni"
   },
   "Map": {
     "modeProfiles": "Uzņēmumi",
