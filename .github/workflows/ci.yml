@@ -81,6 +81,10 @@ jobs:
 
       - name: E2E tests
         if: env.NEXT_PUBLIC_SUPABASE_URL != ''
+        # Only this step gets the admin key -- e2e/session.ts uses it to
+        # log the test account in past Supabase's captcha protection.
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: npm run e2e
 
       - name: Upload failure traces
