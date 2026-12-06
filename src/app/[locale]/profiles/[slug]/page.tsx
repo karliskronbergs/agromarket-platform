@@ -278,12 +278,12 @@ export default async function PublicProfilePage({
               <ContactReveal
                 profileId={profile.id}
                 labels={{
-                  reveal: tProfile("call"),
+                  reveal: tContact("revealPhone"),
                   revealing: tContact("revealing"),
                   rateLimited: tContact("rateLimited"),
                   error: tContact("error"),
                 }}
-                buttonClassName="flex items-center rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329] transition hover:border-[#3f6e4a] disabled:opacity-60"
+                buttonClassName="flex flex-shrink-0 items-center whitespace-nowrap rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329] transition hover:border-[#3f6e4a]"
                 revealedClassName="flex items-center rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329]"
                 showEmail={false}
                 maskedPhone={maskedPhone}
@@ -330,15 +330,16 @@ export default async function PublicProfilePage({
           <ContactReveal
             profileId={profile.id}
             labels={{
-              reveal: tProfile("call"),
+              reveal: tContact("revealPhone"),
               revealing: tContact("revealing"),
               rateLimited: tContact("rateLimited"),
               error: tContact("error"),
             }}
-            buttonClassName="flex flex-shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-[#d9dee2] px-3.5 py-3.5 text-[15px] font-semibold text-[#1d2329] disabled:opacity-60"
+            buttonClassName="flex flex-shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-[#d9dee2] px-2 py-3 text-[15px] font-semibold text-[#1d2329]"
             revealedClassName="flex flex-shrink-0 flex-col items-center justify-center rounded-xl border border-[#d9dee2] px-3.5 py-2.5 text-center text-[13px] font-semibold text-[#1d2329]"
             showEmail={false}
             maskedPhone={maskedPhone}
+            compact
           />
         }
         message={<MessageSellerButton locale={locale} viewerUserId={viewer?.id ?? null} sellerUserId={profile.user_id} />}
@@ -394,7 +395,7 @@ function ContactsCard({
               rateLimited: tContact("rateLimited"),
               error: tContact("error"),
             }}
-            buttonClassName="w-fit rounded-[10px] bg-[#3f6e4a] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#355d3e] disabled:opacity-60"
+            buttonClassName="flex w-full items-center justify-center rounded-[10px] border border-[#d9dee2] bg-white px-4 py-3 text-[15px] font-medium transition hover:border-[#3f6e4a]"
             revealedClassName="flex flex-col gap-1 text-[15px] text-[#1d2329]"
             maskedPhone={maskedPhone}
           />

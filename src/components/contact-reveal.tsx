@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { revealProfileContact } from "@/lib/contact-reveal";
+import { IconEye, IconPhone } from "@/components/icons";
 
 type Labels = {
   reveal: string;
@@ -21,17 +22,19 @@ export function ContactReveal({
   revealedClassName,
   showEmail = true,
   maskedPhone,
+  compact = false,
 }: {
   profileId: string;
   labels: Labels;
   buttonClassName: string;
   revealedClassName: string;
   showEmail?: boolean;
-  // Computed server-side (masked_profile_phone, no rate limit -- it's not
-  // the real number) and passed in by the page, so it's visible before any
-  // click, ss.lv style. Falls back to labels.reveal when there's no phone
-  // to mask (e.g. the seller only listed an email).
+  // Computed server-side (masked_profile_phone, e.g. "+371 28•• ••••") and
+  // passed in by the page, so there's a visible hint of the number under
+  // the frosted overlay before any click, ss.lv style.
   maskedPhone?: string | null;
+  // Mobile action bar: no room for the number itself, just the chip.
+  compact?: boolean;
 }) {
   const [result, setResult] = useState<{ phone: string | null; email: string | null } | null>(null);
   const [status, setStatus] = useState<"idle" | "rate_limited" | "error">("idle");
@@ -59,15 +62,45 @@ export function ContactReveal({
     );
   }
 
+  const label = isPending
+    ? labels.revealing
+    : status === "rate_limited"
+      ? labels.rateLimited
+      : status === "error"
+        ? labels.error
+        : labels.reveal;
+
+  // "+371 28•• ••••" -> visible "+371 28", hidden "•• ••••".
+  const maskStart = maskedPhone && !compact ? maskedPhone.indexOf("•") : -1;
+  const visible = maskedPhone && maskStart > 0 ? maskedPhone.slice(0, maskStart).trimEnd() : null;
+  const hidden = maskedPhone && maskStart >= 0 ? maskedPhone.slice(maskStart) : null;
+  const ChipIcon = compact ? IconPhone : IconEye;
+
   return (
-    <button type="button" onClick={reveal} disabled={isPending} className={buttonClassName}>
-      {isPending
-        ? labels.revealing
-        : status === "rate_limited"
-          ? labels.rateLimited
-          : status === "error"
-            ? labels.error
-            : (maskedPhone ?? labels.reveal)}
+    <button
+      type="button"
+      onClick={reveal}
+      disabled={isPending}
+      aria-label={label}
+      className={`group relative overflow-hidden ${buttonClassName}`}
+    >
+      <span className="inline-flex items-center whitespace-nowrap font-semibold tracking-[0.02em] text-[#1d2329]">
+        {visible && <span aria-hidden="true">{visible}</span>}
+        {/* The hidden digits and the frosted chip share one grid cell, so
+            the chip sits exactly over the part that's hidden and the
+            button grows to fit whichever is wider. */}
+        <span className={`inline-grid place-items-center ${visible ? "ml-1" : ""}`}>
+          {hidden && (
+            <span aria-hidden="true" className="select-none text-[#1d2329]/50 blur-[2px] [grid-area:1/1]">
+              {hidden}
+            </span>
+          )}
+          <span className="flex items-center gap-1 rounded-full bg-white/60 px-2.5 py-1 text-[13px] font-semibold tracking-normal text-[#2f5538] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.8),0_1px_3px_rgba(20,26,32,0.14)] backdrop-blur-md backdrop-saturate-150 transition [grid-area:1/1] group-hover:bg-white/75">
+            <ChipIcon className="h-3.5 w-3.5 flex-shrink-0" />
+            {label}
+          </span>
+        </span>
+      </span>
     </button>
   );
 }

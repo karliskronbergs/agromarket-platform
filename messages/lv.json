@@ -247,6 +247,7 @@
   },
   "Contact": {
     "reveal": "Rādīt kontaktus",
+    "revealPhone": "Rādīt",
     "revealing": "Ielādē…",
     "rateLimited": "Pārāk daudz pieprasījumu, mēģini vēlāk",
     "error": "Kļūda, mēģini vēlreiz"

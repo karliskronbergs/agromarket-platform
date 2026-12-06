@@ -247,6 +247,7 @@
   },
   "Contact": {
     "reveal": "Show contact",
+    "revealPhone": "Show",
     "revealing": "Loading…",
     "rateLimited": "Too many requests, try again later",
     "error": "Error, try again"

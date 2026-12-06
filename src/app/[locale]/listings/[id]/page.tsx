@@ -313,7 +313,7 @@ export default async function ListingDetailPage({
                 <ContactReveal
                   profileId={profile.id}
                   labels={{
-                    reveal: t("callSeller"),
+                    reveal: tContact("reveal"),
                     revealing: tContact("revealing"),
                     rateLimited: tContact("rateLimited"),
                     error: tContact("error"),
@@ -379,15 +379,16 @@ export default async function ListingDetailPage({
             <ContactReveal
               profileId={profile.id}
               labels={{
-                reveal: t("callSeller"),
+                reveal: tContact("revealPhone"),
                 revealing: tContact("revealing"),
                 rateLimited: tContact("rateLimited"),
                 error: tContact("error"),
               }}
-              buttonClassName="flex flex-shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-[#d9dee2] px-3.5 py-3.5 text-[15px] font-semibold text-[#1d2329] disabled:opacity-60"
+              buttonClassName="flex flex-shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-[#d9dee2] px-2 py-3 text-[15px] font-semibold text-[#1d2329]"
               revealedClassName="flex flex-shrink-0 flex-col items-center justify-center rounded-xl border border-[#d9dee2] px-3.5 py-2.5 text-center text-[13px] font-semibold text-[#1d2329]"
               showEmail={false}
               maskedPhone={maskedPhone}
+              compact
             />
           }
           message={
