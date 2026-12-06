@@ -68,7 +68,7 @@ export default async function PublicProfilePage({
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "id, user_id, slug, business_name, description, website, address, avatar_url, cover_url, verified, admin_badge, lat, lng, created_at",
+      "id, user_id, slug, business_name, description, website, address, region_name, country, avatar_url, cover_url, verified, admin_badge, lat, lng, created_at",
     )
     .eq("slug", slug)
     .maybeSingle();

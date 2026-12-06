@@ -1,6 +1,47 @@
 import { priceUnitSuffix } from "@/lib/format";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lauks24.lv";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lauks24.lv";
+
+// Stable identifier of a profile's LocalBusiness entity -- the profile page
+// declares it, and every listing's Offer.seller points at the same @id.
+export function profileBusinessId(slug: string, locale: string): string {
+  return `${SITE_URL}/${locale}/profiles/${slug}#business`;
+}
+
+const COUNTRY_NAMES = new Set(["latvija", "latvia", "lietuva", "lithuania", "eesti", "estonia"]);
+const POSTAL_CODE = /^(LV|LT|EE)-?\s?\d{4,5}$/i;
+
+// profiles.address is one geocoded line ("Aizstrauti, Dobeles novads,
+// LV-3721" / "Augļu iela 2, Rīga, LV-1002, Latvija"). Split it into a
+// schema.org PostalAddress: postal code and country name are recognised by
+// shape, the region comes from profiles.region_name (dropped from the line
+// if it appears there), the first remaining part is the street/farm name
+// and whatever sits between is the locality (e.g. a pagasts). With no
+// separate locality the region doubles as it -- for Rīga or a novads
+// that's the right answer, and Google expects addressLocality.
+export function buildPostalAddress(
+  address: string | null,
+  regionName: string | null,
+  country: string | null,
+): Record<string, string> | null {
+  if (!address?.trim()) return null;
+  let parts = address.split(",").map((p) => p.trim()).filter(Boolean);
+  const postalCode = parts.find((p) => POSTAL_CODE.test(p));
+  parts = parts.filter((p) => p !== postalCode && !COUNTRY_NAMES.has(p.toLowerCase()));
+  if (regionName) parts = parts.filter((p) => p.toLowerCase() !== regionName.toLowerCase());
+
+  const [streetAddress, ...middle] = parts;
+  const addressLocality = middle.length > 0 ? middle.join(", ") : (regionName ?? undefined);
+
+  return {
+    "@type": "PostalAddress",
+    ...(streetAddress ? { streetAddress } : {}),
+    ...(addressLocality ? { addressLocality } : {}),
+    ...(regionName ? { addressRegion: regionName } : {}),
+    ...(postalCode ? { postalCode: postalCode.toUpperCase().replace(/\s/g, "") } : {}),
+    addressCountry: (country ?? "LV").toUpperCase(),
+  };
+}
 
 // JSON-LD is embedded via dangerouslySetInnerHTML inside a literal <script>
 // tag, and listing/profile titles & descriptions are seller-authored text --
@@ -26,7 +67,13 @@ type ListingForJsonLd = {
   expires_at: string;
 };
 
-type ProfileForJsonLd = { business_name: string; slug: string; address: string | null } | null;
+type ProfileForJsonLd = {
+  business_name: string;
+  slug: string;
+  address: string | null;
+  region_name?: string | null;
+  country?: string | null;
+} | null;
 
 // Only "sell" listings are real products -- marking up "buy" (wanted) posts
 // as schema.org Product/Offer would be semantically wrong and risks Google
@@ -69,12 +116,22 @@ export function buildListingProductJsonLd({
     ...(itemCondition ? { itemCondition } : {}),
     ...(profile
       ? {
+          // Same @id as the profile page's LocalBusiness, so Google links the
+          // two; name/url stay so the reference is readable on its own.
           seller: {
-            "@type": "Organization",
+            "@type": "LocalBusiness",
+            "@id": profileBusinessId(profile.slug, locale),
             name: profile.business_name,
             url: `${SITE_URL}/${locale}/profiles/${profile.slug}`,
           },
-          ...(profile.address ? { availableAtOrFrom: { "@type": "Place", address: profile.address } } : {}),
+          ...(profile.address
+            ? {
+                availableAtOrFrom: {
+                  "@type": "Place",
+                  address: buildPostalAddress(profile.address, profile.region_name ?? null, profile.country ?? null),
+                },
+              }
+            : {}),
         }
       : {}),
   };
@@ -114,6 +171,8 @@ type ProfileForLocalBusiness = {
   business_name: string;
   description: string | null;
   address: string | null;
+  region_name?: string | null;
+  country?: string | null;
   lat: number | null;
   lng: number | null;
   avatar_url: string | null;
@@ -139,11 +198,14 @@ export function buildProfileLocalBusinessJsonLd({
   return {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
+    "@id": profileBusinessId(profile.slug, locale),
     name: profile.business_name,
     url: `${SITE_URL}/${locale}/profiles/${profile.slug}`,
     ...(profile.description ? { description: profile.description } : {}),
     ...(images.length > 0 ? { image: images } : {}),
-    ...(profile.address ? { address: profile.address } : {}),
+    ...(profile.address
+      ? { address: buildPostalAddress(profile.address, profile.region_name ?? null, profile.country ?? null) }
+      : {}),
     ...(profile.lat != null && profile.lng != null
       ? { geo: { "@type": "GeoCoordinates", latitude: profile.lat, longitude: profile.lng } }
       : {}),

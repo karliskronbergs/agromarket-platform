@@ -82,7 +82,7 @@ export default async function ListingDetailPage({
   const listingQuery = supabase
     .from("listings")
     .select(
-      "id, listing_type, title, description, price, price_unit, price_plus_vat, breed, age_months, quantity, condition, manufacturer, model, organic_certified, availability, category_id, status, lat, lng, created_at, expires_at, profiles(id, user_id, business_name, slug, avatar_url, verified, admin_badge, address, status), categories(name_lv, name_en)",
+      "id, listing_type, title, description, price, price_unit, price_plus_vat, breed, age_months, quantity, condition, manufacturer, model, organic_certified, availability, category_id, status, lat, lng, created_at, expires_at, profiles(id, user_id, business_name, slug, avatar_url, verified, admin_badge, address, region_name, country, status), categories(name_lv, name_en)",
     )
     .eq("id", id);
 
@@ -160,7 +160,15 @@ export default async function ListingDetailPage({
     listing.status === "active" && rawProfile?.status === "active"
       ? buildListingProductJsonLd({
           listing,
-          profile: profile ? { business_name: profile.business_name, slug: profile.slug, address: profile.address } : null,
+          profile: profile
+            ? {
+                business_name: profile.business_name,
+                slug: profile.slug,
+                address: profile.address,
+                region_name: profile.region_name,
+                country: profile.country,
+              }
+            : null,
           images: (images ?? []).map((img) => img.url),
           categoryName: categoryLabel,
           locale,
