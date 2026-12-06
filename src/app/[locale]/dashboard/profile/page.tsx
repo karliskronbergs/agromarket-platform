@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -15,6 +16,9 @@ export default async function ProfilePage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  // The layout redirects too, but Next renders this page in parallel with it,
+  // so without this the user!.id below throws first for logged-out visitors.
+  if (!user) redirect(`/${locale}/auth/login`);
 
   const [{ data: categories }, { data: attributes }, { data: profile }] = await Promise.all([
     supabase

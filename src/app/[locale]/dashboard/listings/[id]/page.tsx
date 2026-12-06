@@ -17,6 +17,9 @@ export default async function EditListingPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  // The layout redirects too, but Next renders this page in parallel with it,
+  // so without this the user!.id below throws first for logged-out visitors.
+  if (!user) redirect(`/${locale}/auth/login`);
 
   const { data: profile } = await supabase
     .from("profiles")

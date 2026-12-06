@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
@@ -18,6 +19,9 @@ export default async function MessagesPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  // The layout redirects too, but Next renders this page in parallel with it,
+  // so without this the user!.id below throws first for logged-out visitors.
+  if (!user) redirect(`/${locale}/auth/login`);
 
   const { data: adminProfile } = await supabase
     .from("profiles")

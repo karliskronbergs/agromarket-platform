@@ -46,3 +46,7 @@ next-env.d.ts
 
 # Supabase CLI local cache/link state
 /supabase/.temp/
+
+# Playwright
+/test-results/
+/playwright-report/
