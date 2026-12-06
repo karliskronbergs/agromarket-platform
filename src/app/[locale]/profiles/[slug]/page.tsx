@@ -275,7 +275,12 @@ export default async function PublicProfilePage({
             </div>
 
             <div className="hidden flex-shrink-0 gap-2.5 sm:flex">
-              <MessageSellerButton locale={locale} viewerUserId={viewer?.id ?? null} sellerUserId={profile.user_id} />
+              <MessageSellerButton
+                locale={locale}
+                viewerUserId={viewer?.id ?? null}
+                sellerUserId={profile.user_id}
+                returnPath={`/profiles/${profile.slug}`}
+              />
             </div>
           </div>
         </div>
@@ -329,7 +334,15 @@ export default async function PublicProfilePage({
             compact
           />
         }
-        message={<MessageSellerButton locale={locale} viewerUserId={viewer?.id ?? null} sellerUserId={profile.user_id} />}
+        message={
+          <MessageSellerButton
+            locale={locale}
+            viewerUserId={viewer?.id ?? null}
+            sellerUserId={profile.user_id}
+            returnPath={`/profiles/${profile.slug}`}
+            compact
+          />
+        }
       />
     </div>
   );

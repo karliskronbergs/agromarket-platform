@@ -307,6 +307,7 @@ export default async function ListingDetailPage({
                   viewerUserId={viewer?.id ?? null}
                   sellerUserId={profile.user_id}
                   listingId={listing.id}
+                  returnPath={`/listings/${listing.id}`}
                 />
               )}
               {profile && (
@@ -374,8 +375,12 @@ export default async function ListingDetailPage({
 
       {profile && (
         <MobileActionBar
-          typeLabel={isSell ? t("sell") : t("buy")}
-          price={priceText}
+          // "+PVN" moves to the small line above so the big line is just the
+          // amount -- otherwise it truncates on 360-375px phones.
+          typeLabel={`${isSell ? t("sell") : t("buy")}${listing.price != null && listing.price_plus_vat ? ` · ${t("plusVat")}` : ""}`}
+          price={
+            listing.price != null ? `€${listing.price}${priceUnitSuffix(listing.price_unit, locale)}` : t("priceOnRequest")
+          }
           contact={
             <ContactReveal
               profileId={profile.id}
@@ -398,6 +403,8 @@ export default async function ListingDetailPage({
               viewerUserId={viewer?.id ?? null}
               sellerUserId={profile.user_id}
               listingId={listing.id}
+              returnPath={`/listings/${listing.id}`}
+              compact
             />
           }
         />
