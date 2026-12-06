@@ -59,6 +59,9 @@ export async function signUp(
     options: {
       emailRedirectTo: `${origin}/${locale}/auth/confirmed`,
       captchaToken,
+      // Read by the Supabase auth email templates (supabase/templates/) to
+      // pick Latvian or English -- users without it get Latvian.
+      data: { locale },
     },
   });
 
