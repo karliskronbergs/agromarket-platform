@@ -961,12 +961,13 @@ export function MapView({
             onPan={handleSheetPan}
             onPanEnd={handleSheetPanEnd}
             onClick={stepSheetUp}
-            className="flex flex-shrink-0 touch-none flex-col items-center gap-2 pb-1.5 pt-2 min-[900px]:hidden"
-            style={{ cursor: "grab" }}
+            className="flex flex-shrink-0 touch-none select-none flex-col gap-2 px-4 pt-2 [cursor:grab] min-[900px]:touch-auto min-[900px]:cursor-auto min-[900px]:select-text min-[900px]:pt-4"
           >
-            <span className="h-[5px] w-[38px] rounded-full bg-black/[0.18]" />
-          </motion.div>
-          <div className="flex flex-shrink-0 flex-col gap-[10px] border-b border-black/[0.06] px-4 pb-3 pt-0.5 min-[900px]:pt-4">
+            {/* The drag handle used to be just this dot -- too small a
+                target on mobile (user report). Dragging/tapping anywhere in
+                this block (handle + heading + count) now cycles the sheet,
+                not just the dot itself. */}
+            <span className="mx-auto h-[5px] w-[38px] flex-shrink-0 rounded-full bg-black/[0.18] min-[900px]:hidden" />
             {/* MAP_PANEL_SPEC.md "2.1": the only <h1> on the page,
                 server-rendered, above search. */}
             <div className="flex flex-col gap-[3px] min-[900px]:px-1 min-[900px]:py-0.5">
@@ -977,6 +978,8 @@ export function MapView({
                 {resultLabel}
               </span>
             </div>
+          </motion.div>
+          <div className="flex flex-shrink-0 flex-col gap-[10px] border-b border-black/[0.06] px-4 pb-3 pt-[10px] min-[900px]:pt-0">
             {filterContent}
           </div>
           <div ref={listRef} className="flex flex-1 flex-col gap-[2px] overflow-y-auto overscroll-contain p-2 pb-4">
