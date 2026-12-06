@@ -33,15 +33,17 @@ export async function SiteHeader({ locale }: { locale: string }) {
 
   let unreadCount = 0;
   let businessName: string | null = null;
+  let avatarUrl: string | null = null;
   if (user) {
     const [{ data: convos }, { data: profile }] = await Promise.all([
       supabase
         .from("conversations")
         .select("id")
         .or(`participant_one.eq.${user.id},participant_two.eq.${user.id}`),
-      supabase.from("profiles").select("business_name").eq("user_id", user.id).maybeSingle(),
+      supabase.from("profiles").select("business_name, avatar_url").eq("user_id", user.id).maybeSingle(),
     ]);
     businessName = profile?.business_name ?? null;
+    avatarUrl = profile?.avatar_url ?? null;
 
     const conversationIds = (convos ?? []).map((c) => c.id);
     if (conversationIds.length > 0) {
@@ -160,8 +162,14 @@ export async function SiteHeader({ locale }: { locale: string }) {
               href="/dashboard"
               className="flex items-center gap-2 rounded-full bg-white/12 py-[5px] pl-[5px] pr-3 transition hover:bg-white/20"
             >
-              <span className="flex h-[30px] w-[30px] flex-shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-[#3b5166]">
-                {businessName ? initialsFor(businessName) : "?"}
+              <span className="relative flex h-[30px] w-[30px] flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-xs font-semibold text-[#3b5166]">
+                {avatarUrl ? (
+                  <Image src={avatarUrl} alt="" fill sizes="30px" className="object-cover" />
+                ) : businessName ? (
+                  initialsFor(businessName)
+                ) : (
+                  "?"
+                )}
               </span>
               <span className="text-sm font-medium text-white">{t("myProfile")}</span>
             </Link>
