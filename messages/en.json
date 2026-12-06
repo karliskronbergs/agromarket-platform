@@ -315,7 +315,12 @@
     "seoFallbackListingsH1": "Agricultural listings in Latvia",
     "seoFallbackListingsDescription": "Machinery, animals, seeds and more — from farms across Latvia.",
     "seoFallbackProfilesH1": "Agricultural businesses in Latvia",
-    "seoFallbackProfilesDescription": "Find agricultural businesses near you."
+    "seoFallbackProfilesDescription": "Find agricultural businesses near you.",
+    "seoCategorySellH1": "{category} for sale",
+    "seoCategoryBuyH1": "{category} wanted",
+    "seoCategoryProfilesH1": "{category} businesses",
+    "seoCategoryListingsDescription": "{category} — listings from farms and businesses across Latvia, on the map and in a list.",
+    "seoCategoryProfilesDescription": "{category} — agricultural businesses across Latvia: contacts and location on the map."
   },
   "Listing": {
     "myListings": "Listings",

@@ -117,3 +117,49 @@ export function getSelfAndDescendantIds(categories: CategoryIdentity[], rootId: 
   }
   return ids;
 }
+
+// Ancestor chain of `id` (root first, `id` last), walking parent_id links.
+// Empty if `id` is unknown or the chain is broken.
+function ancestorChain<T extends CategoryIdentity>(byId: ReadonlyMap<string, T>, id: string): T[] {
+  const chain: T[] = [];
+  const seen = new Set<string>();
+  let current = byId.get(id);
+  while (current && !seen.has(current.id)) {
+    seen.add(current.id);
+    chain.unshift(current);
+    if (!current.parent_id) return chain;
+    current = byId.get(current.parent_id);
+  }
+  return [];
+}
+
+// Clean, crawlable URL path for a category on the map, without the locale:
+// /map/<mode>/<root-slug> for a root category, /map/<mode>/<root-slug>/<slug>
+// for any subcategory at any depth (category slugs are globally unique, so
+// the subcategory's own slug identifies it). Null if a slug is missing.
+export function categoryMapPath<T extends CategoryIdentity>(categories: T[], id: string, mode: string): string | null {
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  const chain = ancestorChain(byId, id);
+  if (chain.length === 0) return null;
+  const root = chain[0];
+  const self = chain[chain.length - 1];
+  if (!root.slug || !self.slug) return null;
+  return chain.length === 1 ? `/map/${mode}/${root.slug}` : `/map/${mode}/${root.slug}/${self.slug}`;
+}
+
+// Inverse of categoryMapPath: the root and subcategory a /<root>/<sub> path
+// names, or null when either slug is unknown or the subcategory doesn't
+// actually sit under that root.
+export function resolveSubcategoryPath<T extends CategoryIdentity>(
+  categories: T[],
+  rootSlug: string,
+  subSlug: string,
+): { root: T; sub: T } | null {
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  const sub = categories.find((c) => c.slug === subSlug && c.parent_id);
+  if (!sub) return null;
+  const chain = ancestorChain(byId, sub.id);
+  const root = chain[0];
+  if (!root || root.slug !== rootSlug) return null;
+  return { root, sub };
+}

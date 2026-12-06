@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, getMessages } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
-import { getSelfAndDescendantIds, type LocalizedCategoryRow } from "@/lib/categories";
+import {
+  buildCategoryTree,
+  categoryMapPath,
+  findCategoryPath,
+  getSelfAndDescendantIds,
+  type LocalizedCategoryRow,
+} from "@/lib/categories";
 import { getAttributesByProfileIds, filterListingAttributes } from "@/lib/attributes";
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { MapView, type MapMode, type MapPoint } from "@/components/map-view";
@@ -10,7 +16,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { pickMessages } from "@/lib/messages";
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/structured-data";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lauks24.lv";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lauks24.lv";
 
 export type MapFilters = {
   mode?: string;
@@ -56,7 +62,7 @@ export async function resolveMapSeo(mode: MapMode, category: string | undefined,
     const [{ data }, { data: enData }] = await Promise.all([
       supabase
         .from("categories")
-        .select("seo_h1, seo_h1_companies, seo_description, meta_title")
+        .select("name_lv, name_en, seo_h1, seo_h1_companies, seo_description, meta_title")
         .eq("id", category)
         .maybeSingle(),
       supabase
@@ -67,6 +73,18 @@ export async function resolveMapSeo(mode: MapMode, category: string | undefined,
     ]);
     if (data) {
       const isEn = locale === "en";
+      // Categories without hand-written SEO copy (most subcategories) get
+      // copy generated from their own name, so every category page has a
+      // distinct title/h1/description instead of the generic fallback.
+      const name = isEn ? (data.name_en ?? data.name_lv) : data.name_lv;
+      if (name) {
+        h1 = t(mode === "sell" ? "seoCategorySellH1" : mode === "buy" ? "seoCategoryBuyH1" : "seoCategoryProfilesH1", {
+          category: name,
+        });
+        description = t(isProfiles ? "seoCategoryProfilesDescription" : "seoCategoryListingsDescription", {
+          category: name,
+        });
+      }
       h1 =
         (isProfiles
           ? isEn
@@ -140,7 +158,10 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
   const tNav = await getTranslations("Nav");
   const t = await getTranslations("Map");
   const supabase = await createClient();
-  const seo = await resolveMapSeo(mode, category, locale);
+  // The page is about the single selected subcategory when there is one
+  // (/map/<mode>/<root>/<sub>), otherwise the root category.
+  const focusCategory = selectedSubcategoryIds.length === 1 ? selectedSubcategoryIds[0] : category;
+  const seo = await resolveMapSeo(mode, focusCategory, locale);
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -365,18 +386,16 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
     name: locale === "lv" ? c.name_lv : c.name_en,
   }));
 
-  const selectedCategoryRow = category ? (categories ?? []).find((c) => c.id === category) : undefined;
-  const selectedCategoryName = selectedCategoryRow
-    ? locale === "lv"
-      ? selectedCategoryRow.name_lv
-      : selectedCategoryRow.name_en
-    : null;
-
+  // Full path down to the page's category, each step at its own clean URL.
+  const focusPath = focusCategory ? findCategoryPath(buildCategoryTree(categories ?? []), focusCategory) : [];
   const breadcrumbJsonLd =
-    category && selectedCategoryName
+    focusPath.length > 0
       ? buildBreadcrumbJsonLd([
           { name: tNav("tabHome"), url: `${SITE_URL}/${locale}` },
-          { name: selectedCategoryName, url: `${SITE_URL}/${locale}/map?mode=${mode}&category=${category}` },
+          ...focusPath.map((c) => ({
+            name: locale === "lv" ? c.name_lv : c.name_en,
+            url: `${SITE_URL}/${locale}${categoryMapPath(categories ?? [], c.id, mode) ?? `/map?mode=${mode}&category=${c.id}`}`,
+          })),
         ])
       : null;
   const itemListJsonLd = points.length > 0 ? buildItemListJsonLd(points.map((p) => `${SITE_URL}${p.href}`)) : null;

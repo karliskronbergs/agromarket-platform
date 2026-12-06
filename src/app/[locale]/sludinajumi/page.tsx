@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { buildCategoryTree, getSelfAndDescendantIds, type CategoryRow, type LocalizedCategoryRow } from "@/lib/categories";
 import { ProfileCard } from "@/components/profile-card";
 import { getActiveRegions } from "@/lib/regions";
+import { categoryMapPath } from "@/lib/categories";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CatalogFilters } from "./catalog-filters";
 import { CatalogAttributeFilters } from "./catalog-attribute-filters";
@@ -69,17 +70,21 @@ function pathAndQueryFor(filters: Filters): string {
 
 // A catalog view that shows exactly what a clean landing page shows points
 // its canonical there, so the two URLs don't compete in search: a bare
-// root-category filter -> /map/<mode>/<slug>, a bare region filter on
-// businesses -> /uznemumi/<region>. Anything narrower stays self-canonical.
+// category filter (or one subcategory) -> its /map/<mode>/<root>[/<sub>]
+// page, a bare region filter on businesses -> /uznemumi/<region>. Anything
+// narrower stays self-canonical.
 async function canonicalPathFor(filters: Filters): Promise<string> {
   const mode = resolveMode(filters.mode);
-  const { category, region, subcategories } = filters;
-  if (subcategories || (category && region)) return pathAndQueryFor(filters);
+  const { category, region } = filters;
+  const subIds = filters.subcategories ? filters.subcategories.split(",").filter(Boolean) : [];
+  if (subIds.length > 1 || (category && region)) return pathAndQueryFor(filters);
 
   const supabase = await createClient();
-  if (category) {
-    const { data } = await supabase.from("categories").select("slug, parent_id").eq("id", category).maybeSingle();
-    if (data?.slug && !data.parent_id) return `/map/${mode}/${data.slug}`;
+  const focus = subIds[0] ?? category;
+  if (focus) {
+    const { data: all } = await supabase.from("categories").select("id, slug, parent_id");
+    const path = categoryMapPath(all ?? [], focus, mode);
+    if (path) return path;
   } else if (region && mode === "profiles") {
     const match = (await getActiveRegions(supabase)).find((r) => r.code === region);
     if (match) return `/uznemumi/${match.slug}`;

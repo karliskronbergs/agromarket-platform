@@ -11,7 +11,7 @@ import { MiniMap } from "@/components/mini-map";
 import { IconCheck, IconShield, IconLeaf } from "@/components/icons";
 import { formatRelativeDays, priceUnitSuffix } from "@/lib/format";
 import { getAnimalGroupForCategory, breedLabel } from "@/lib/livestock";
-import { buildCategoryTree, findCategoryPath } from "@/lib/categories";
+import { buildCategoryTree, categoryMapPath, findCategoryPath } from "@/lib/categories";
 import { conditionLabel } from "@/lib/equipment";
 import { Gallery } from "./gallery";
 import { ViewTracker } from "./view-tracker";
@@ -168,24 +168,17 @@ export default async function ListingDetailPage({
       : null;
 
   // Breadcrumb carries the full category path (Lopkopība → Gaļas liellopi →
-  // Vaislas buļļi), each step with a URL that shows exactly that step: the
-  // root category's clean page (design_handoff_v2/FLUID.md "3b"), and for
-  // deeper levels -- which have no URL of their own -- that same page
-  // filtered to the subcategory (?subcategories=<id> includes descendants).
+  // Vaislas buļļi), each step at its own clean category page.
   const categoryPath = listing.category_id
     ? findCategoryPath(buildCategoryTree(allCategories ?? []), listing.category_id)
     : [];
-  const rootPage = categoryPath[0]?.slug
-    ? `${SITE_URL}/${locale}/map/${listing.listing_type}/${categoryPath[0].slug}`
-    : null;
-  const categoryCrumbs = rootPage
-    ? categoryPath.map((c, i) => ({
-        name: locale === "lv" ? c.name_lv : c.name_en,
-        url: i === 0 ? rootPage : `${rootPage}?subcategories=${c.id}`,
-      }))
-    : categoryLabel && listing.category_id
-      ? [{ name: categoryLabel, url: `${SITE_URL}/${locale}/map?mode=${listing.listing_type}&category=${listing.category_id}` }]
-      : [];
+  const categoryCrumbs = categoryPath.map((c) => ({
+    name: locale === "lv" ? c.name_lv : c.name_en,
+    url: `${SITE_URL}/${locale}${
+      categoryMapPath(allCategories ?? [], c.id, listing.listing_type) ??
+      `/map?mode=${listing.listing_type}&category=${c.id}`
+    }`,
+  }));
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: tNav("tabHome"), url: `${SITE_URL}/${locale}` },

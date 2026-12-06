@@ -361,8 +361,9 @@ export function MapView({
   // design_handoff_v2/FLUID.md "3b": root categories get a clean URL
   // (/map/[mode]/[categorySlug]) instead of the query-param form -- the
   // server would redirect there anyway, but routing straight to it avoids
-  // the extra hop. Subcategories (parent_id set) have no URL of their own,
-  // so those stay on the query-param page, same as "All categories".
+  // the extra hop. A single selected subcategory gets its own clean URL too
+  // (/map/[mode]/[categorySlug]/[subcategorySlug]); "All categories" stays
+  // on the query-param page.
   function navigate(query: Record<string, string>) {
     startTransition(() => {
       const targetMode = query.mode ?? mode;
@@ -371,11 +372,18 @@ export function MapView({
         : undefined;
 
       if (rootCategory?.slug) {
+        // Exactly one subcategory selected -> its own page
+        // (/map/<mode>/<root>/<sub>); several -> the root page + query.
+        const subIds = (query.subcategories ?? "").split(",").filter(Boolean);
+        const subSlug = subIds.length === 1 ? categories.find((c) => c.id === subIds[0])?.slug : undefined;
         const rest: Record<string, string> = {};
         for (const [key, value] of Object.entries(query)) {
-          if (key !== "mode" && key !== "category") rest[key] = value;
+          if (key !== "mode" && key !== "category" && !(subSlug && key === "subcategories")) rest[key] = value;
         }
-        router.push({ pathname: `/map/${targetMode}/${rootCategory.slug}`, query: rest });
+        const pathname = subSlug
+          ? `/map/${targetMode}/${rootCategory.slug}/${subSlug}`
+          : `/map/${targetMode}/${rootCategory.slug}`;
+        router.push({ pathname, query: rest });
       } else {
         router.push({ pathname: "/map", query });
       }

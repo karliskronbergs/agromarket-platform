@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { categoryMapPath } from "@/lib/categories";
 import type { MapMode } from "@/components/map-view";
 import { MapPageBody, buildMapMetadata, type MapFilters } from "../../shared";
 
@@ -64,5 +65,21 @@ export default async function MapCategoryPage({
   if (!category) notFound();
 
   const sp = await searchParams;
+
+  // A single selected subcategory has its own page
+  // (/map/<mode>/<root>/<sub>) -- send the query form there permanently.
+  const subIds = sp.subcategories ? sp.subcategories.split(",").filter(Boolean) : [];
+  if (subIds.length === 1) {
+    const supabase = await createClient();
+    const { data: all } = await supabase.from("categories").select("id, slug, parent_id");
+    const path = categoryMapPath(all ?? [], subIds[0], rawMode);
+    if (path && path.startsWith(`/map/${rawMode}/${categorySlug}/`)) {
+      const { subcategories: _drop, ...rest } = sp;
+      void _drop;
+      const queryString = buildQueryString(rest);
+      permanentRedirect(`/${locale}${path}${queryString ? `?${queryString}` : ""}`);
+    }
+  }
+
   return <MapPageBody locale={locale} filters={{ ...sp, mode: rawMode, category: category.id }} />;
 }

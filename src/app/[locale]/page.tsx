@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { buildCategoryTree, type CategoryRow } from "@/lib/categories";
+import { buildCategoryTree, categoryMapPath, type CategoryRow } from "@/lib/categories";
 import { getAttributesByProfileIds, filterListingAttributes } from "@/lib/attributes";
 import { CATEGORY_ICONS } from "@/components/icons";
 import { HeroSearch } from "@/components/hero-search";
@@ -307,7 +307,7 @@ export default async function Home({
                         {c.children.slice(0, 3).map((sub) => (
                           <Link
                             key={sub.id}
-                            href={{ pathname: "/map", query: { mode: "profiles", category: sub.id } }}
+                            href={categoryMapPath(allCategories ?? [], sub.id, "profiles") ?? { pathname: "/map", query: { mode: "profiles", category: sub.id } }}
                             className="truncate text-sm text-[#5d6670] hover:text-[#2f5538]"
                           >
                             {locale === "lv" ? sub.name_lv : sub.name_en}

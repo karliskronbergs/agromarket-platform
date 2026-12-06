@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { categoryMapPath } from "@/lib/categories";
 import { MapPageBody, buildMapMetadata, resolveMode, type MapFilters } from "./shared";
 
 export const dynamic = "force-dynamic";
@@ -42,21 +43,18 @@ export default async function MapPage({
   // query-param form there for them, preserving every other filter as a
   // query param on the new path. Subcategories (parent_id set) don't get
   // their own URL -- they stay on this query-param page, same as today.
+  // Subcategories now have one too (/map/[mode]/[root]/[sub]).
   if (category) {
     const supabase = await createClient();
-    const { data } = await supabase
-      .from("categories")
-      .select("slug, parent_id")
-      .eq("id", category)
-      .maybeSingle();
-
-    if (data && !data.parent_id) {
+    const { data: all } = await supabase.from("categories").select("id, slug, parent_id");
+    const path = categoryMapPath(all ?? [], category, mode);
+    if (path) {
       const qs = new URLSearchParams();
       for (const [key, value] of Object.entries(filters)) {
         if (key !== "mode" && key !== "category" && value) qs.set(key, value);
       }
       const queryString = qs.toString();
-      permanentRedirect(`/${locale}/map/${mode}/${data.slug}${queryString ? `?${queryString}` : ""}`);
+      permanentRedirect(`/${locale}${path}${queryString ? `?${queryString}` : ""}`);
     }
   }
 

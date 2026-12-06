@@ -315,7 +315,12 @@
     "seoFallbackListingsH1": "Lauksaimniecības sludinājumi Latvijā",
     "seoFallbackListingsDescription": "Tehnika, dzīvnieki, sēklas un daudz kas cits — no saimniecībām visā Latvijā.",
     "seoFallbackProfilesH1": "Lauksaimniecības uzņēmumi Latvijā",
-    "seoFallbackProfilesDescription": "Atrodi lauksaimniecības uzņēmumus sev tuvumā."
+    "seoFallbackProfilesDescription": "Atrodi lauksaimniecības uzņēmumus sev tuvumā.",
+    "seoCategorySellH1": "{category}: pārdošanas sludinājumi",
+    "seoCategoryBuyH1": "{category}: pirkšanas sludinājumi",
+    "seoCategoryProfilesH1": "{category}: uzņēmumi",
+    "seoCategoryListingsDescription": "{category} — sludinājumi no saimniecībām un uzņēmumiem visā Latvijā, kartē un sarakstā.",
+    "seoCategoryProfilesDescription": "{category} — lauksaimniecības uzņēmumi visā Latvijā: kontakti un atrašanās vieta kartē."
   },
   "Listing": {
     "myListings": "Sludinājumi",
