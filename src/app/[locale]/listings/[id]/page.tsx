@@ -66,6 +66,8 @@ export default async function ListingDetailPage({
   const t = await getTranslations("Listing");
   const tNav = await getTranslations("Nav");
   const tReport = await getTranslations("Report");
+  const tProfile = await getTranslations("Profile");
+  const tAuth = await getTranslations("Auth");
   const supabase = await createClient();
 
   const {
@@ -304,14 +306,25 @@ export default async function ListingDetailPage({
                   listingId={listing.id}
                 />
               )}
-              {profile?.phone && (
-                <a
-                  href={`tel:${profile.phone}`}
-                  className="flex items-center justify-center rounded-[10px] border border-[#d9dee2] px-4 py-3.5 text-base font-medium text-[#1d2329] transition hover:border-[#3f6e4a]"
-                >
-                  {t("callSeller")}
-                </a>
-              )}
+              {profile?.phone &&
+                (viewer ? (
+                  <a
+                    href={`tel:${profile.phone}`}
+                    className="flex items-center justify-center rounded-[10px] border border-[#d9dee2] px-4 py-3.5 text-base font-medium text-[#1d2329] transition hover:border-[#3f6e4a]"
+                  >
+                    {t("callSeller")}
+                  </a>
+                ) : (
+                  <div className="flex flex-col items-center gap-2 rounded-[10px] border border-[#d9dee2] px-4 py-3.5 text-center">
+                    <p className="m-0 text-xs font-medium text-[#1d2329]">{tProfile("loginToViewContact")}</p>
+                    <Link
+                      href={{ pathname: "/auth/login", query: { next: `/${locale}/listings/${id}` } }}
+                      className="rounded-[10px] bg-[#3f6e4a] px-4 py-2 text-xs font-semibold text-white"
+                    >
+                      {tAuth("signInCta")}
+                    </Link>
+                  </div>
+                ))}
             </div>
 
             {listing.lat != null && listing.lng != null && (
@@ -364,7 +377,7 @@ export default async function ListingDetailPage({
         <MobileActionBar
           typeLabel={isSell ? t("sell") : t("buy")}
           price={priceText}
-          phone={profile.phone}
+          phone={viewer ? profile.phone : null}
           phoneLabel={t("callSeller")}
           message={
             <MessageSellerButton

@@ -190,6 +190,8 @@ export default async function PublicProfilePage({
           tAuth={tAuth}
           memberSince={memberSince}
           showSince
+          locale={locale}
+          slug={slug}
         />
       </div>
       {profile.lat != null && profile.lng != null && (
@@ -296,7 +298,15 @@ export default async function PublicProfilePage({
           </div>
 
           <div className="hidden w-full flex-col gap-4 sm:flex sm:w-full sm:max-w-[400px] sm:flex-1">
-            <ContactsCard profile={profile} viewer={viewer} tProfile={tProfile} tAuth={tAuth} memberSince={memberSince} />
+            <ContactsCard
+              profile={profile}
+              viewer={viewer}
+              tProfile={tProfile}
+              tAuth={tAuth}
+              memberSince={memberSince}
+              locale={locale}
+              slug={slug}
+            />
             {profile.lat != null && profile.lng != null && (
               <div className="h-[240px] overflow-hidden rounded-2xl border border-[#e3e6e8] bg-[#e8ece6]">
                 <MiniMap lat={profile.lat} lng={profile.lng} />
@@ -312,7 +322,7 @@ export default async function PublicProfilePage({
       </div>
 
       <MobileActionBar
-        phone={profile.phone}
+        phone={viewer ? profile.phone : null}
         phoneLabel={tProfile("call")}
         message={<MessageSellerButton locale={locale} viewerUserId={viewer?.id ?? null} sellerUserId={profile.user_id} />}
       />
@@ -335,6 +345,8 @@ function ContactsCard({
   tAuth,
   memberSince,
   showSince,
+  locale,
+  slug,
 }: {
   profile: ProfileRow;
   viewer: { id: string } | null;
@@ -342,51 +354,78 @@ function ContactsCard({
   tAuth: Awaited<ReturnType<typeof getTranslations>>;
   memberSince: number;
   showSince?: boolean;
+  locale: string;
+  slug: string;
 }) {
   return (
     <div className="flex flex-col gap-3.5 rounded-2xl border border-[#e3e6e8] bg-white p-5">
       <div className="text-base font-semibold text-[#1d2329]">{tProfile("contactsTitle")}</div>
       <div className="relative">
-        <div className={`flex flex-col gap-3 ${viewer ? "" : "pointer-events-none select-none blur-sm"}`}>
-          {profile.address && (
-            <div className="flex flex-col gap-0.5">
-              <span className="flex items-center gap-1.5 text-xs text-[#5d6670]">
-                <IconPin className="h-3.5 w-3.5" />
-                {tProfile("address")}
-              </span>
-              <span className="text-[15px] text-[#1d2329]">{profile.address}</span>
+        {viewer ? (
+          <div className="flex flex-col gap-3">
+            {profile.address && (
+              <div className="flex flex-col gap-0.5">
+                <span className="flex items-center gap-1.5 text-xs text-[#5d6670]">
+                  <IconPin className="h-3.5 w-3.5" />
+                  {tProfile("address")}
+                </span>
+                <span className="text-[15px] text-[#1d2329]">{profile.address}</span>
+              </div>
+            )}
+            {profile.phone && (
+              <div className="flex flex-col gap-0.5">
+                <span className="flex items-center gap-1.5 text-xs text-[#5d6670]">
+                  <IconPhone className="h-3.5 w-3.5" />
+                  {tProfile("phone")}
+                </span>
+                <span className="text-[15px] text-[#1d2329]">{profile.phone}</span>
+              </div>
+            )}
+            {profile.contact_email && (
+              <div className="flex flex-col gap-0.5">
+                <span className="flex items-center gap-1.5 text-xs text-[#5d6670]">
+                  <IconMail className="h-3.5 w-3.5" />
+                  {tProfile("emailLabel")}
+                </span>
+                <span className="text-[15px] text-[#1d2329]">{profile.contact_email}</span>
+              </div>
+            )}
+            {showSince && (
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs text-[#5d6670]">{tProfile("onPlatformLabel")}</span>
+                <span className="text-[15px] text-[#1d2329]">{tProfile("sinceShort", { year: memberSince })}</span>
+              </div>
+            )}
+          </div>
+        ) : (
+          // Logged out: no real address/phone/email ever reaches this render --
+          // these are generic placeholder bars, not the blurred real values, so
+          // there's nothing for a scraper (or view-source) to read regardless
+          // of CSS. The previous version blurred the actual data with CSS,
+          // which still shipped it in the HTML.
+          <div aria-hidden="true" className="flex select-none flex-col gap-3 opacity-60">
+            <div className="flex flex-col gap-1">
+              <div className="h-3 w-16 rounded bg-[#eef0f1]" />
+              <div className="h-4 w-40 rounded bg-[#eef0f1]" />
             </div>
-          )}
-          {profile.phone && (
-            <div className="flex flex-col gap-0.5">
-              <span className="flex items-center gap-1.5 text-xs text-[#5d6670]">
-                <IconPhone className="h-3.5 w-3.5" />
-                {tProfile("phone")}
-              </span>
-              <span className="text-[15px] text-[#1d2329]">{profile.phone}</span>
+            <div className="flex flex-col gap-1">
+              <div className="h-3 w-16 rounded bg-[#eef0f1]" />
+              <div className="h-4 w-32 rounded bg-[#eef0f1]" />
             </div>
-          )}
-          {profile.contact_email && (
-            <div className="flex flex-col gap-0.5">
-              <span className="flex items-center gap-1.5 text-xs text-[#5d6670]">
-                <IconMail className="h-3.5 w-3.5" />
-                {tProfile("emailLabel")}
-              </span>
-              <span className="text-[15px] text-[#1d2329]">{profile.contact_email}</span>
+            <div className="flex flex-col gap-1">
+              <div className="h-3 w-16 rounded bg-[#eef0f1]" />
+              <div className="h-4 w-44 rounded bg-[#eef0f1]" />
             </div>
-          )}
-          {showSince && (
-            <div className="flex flex-col gap-0.5">
-              <span className="text-xs text-[#5d6670]">{tProfile("onPlatformLabel")}</span>
-              <span className="text-[15px] text-[#1d2329]">{tProfile("sinceShort", { year: memberSince })}</span>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {!viewer && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-white/85 p-3 text-center">
             <p className="text-xs font-medium text-[#1d2329]">{tProfile("loginToViewContact")}</p>
-            <Link href="/auth/login" className="rounded-[10px] bg-[#3f6e4a] px-4 py-2 text-xs font-semibold text-white">
+            <Link
+              href={{ pathname: "/auth/login", query: { next: `/${locale}/profiles/${slug}` } }}
+              className="rounded-[10px] bg-[#3f6e4a] px-4 py-2 text-xs font-semibold text-white"
+            >
               {tAuth("signInCta")}
             </Link>
           </div>
