@@ -284,7 +284,7 @@ export default async function PublicProfilePage({
                   error: tContact("error"),
                 }}
                 buttonClassName="flex flex-shrink-0 items-center whitespace-nowrap rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329] transition hover:border-[#3f6e4a]"
-                revealedClassName="flex items-center rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329]"
+                revealedClassName="flex flex-shrink-0 items-center whitespace-nowrap rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329]"
                 showEmail={false}
                 maskedPhone={maskedPhone}
               />
@@ -391,6 +391,7 @@ function ContactsCard({
             profileId={profile.id}
             labels={{
               reveal: tContact("reveal"),
+              revealShort: tContact("revealPhone"),
               revealing: tContact("revealing"),
               rateLimited: tContact("rateLimited"),
               error: tContact("error"),

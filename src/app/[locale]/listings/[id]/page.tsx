@@ -314,6 +314,7 @@ export default async function ListingDetailPage({
                   profileId={profile.id}
                   labels={{
                     reveal: tContact("reveal"),
+                    revealShort: tContact("revealPhone"),
                     revealing: tContact("revealing"),
                     rateLimited: tContact("rateLimited"),
                     error: tContact("error"),

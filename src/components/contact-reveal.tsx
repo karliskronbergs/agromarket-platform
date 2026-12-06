@@ -2,10 +2,13 @@
 
 import { useState, useTransition } from "react";
 import { revealProfileContact } from "@/lib/contact-reveal";
-import { IconEye, IconPhone } from "@/components/icons";
+import { IconPhone } from "@/components/icons";
 
 type Labels = {
   reveal: string;
+  // Shown next to the masked number (short, since the number already says
+  // what's being revealed); `reveal` is used when there's no number to show.
+  revealShort?: string;
   revealing: string;
   rateLimited: string;
   error: string;
@@ -53,7 +56,7 @@ export function ContactReveal({
     return (
       <div className={revealedClassName}>
         {result.phone && (
-          <a href={`tel:${result.phone.replace(/\s/g, "")}`} className="font-semibold">
+          <a href={`tel:${result.phone.replace(/\s/g, "")}`} className="whitespace-nowrap font-semibold">
             {result.phone}
           </a>
         )}
@@ -68,39 +71,27 @@ export function ContactReveal({
       ? labels.rateLimited
       : status === "error"
         ? labels.error
-        : labels.reveal;
-
-  // "+371 28•• ••••" -> visible "+371 28", hidden "•• ••••".
-  const maskStart = maskedPhone && !compact ? maskedPhone.indexOf("•") : -1;
-  const visible = maskedPhone && maskStart > 0 ? maskedPhone.slice(0, maskStart).trimEnd() : null;
-  const hidden = maskedPhone && maskStart >= 0 ? maskedPhone.slice(maskStart) : null;
-  const ChipIcon = compact ? IconPhone : IconEye;
+        : maskedPhone && !compact
+          ? (labels.revealShort ?? labels.reveal)
+          : labels.reveal;
 
   return (
-    <button
-      type="button"
-      onClick={reveal}
-      disabled={isPending}
-      aria-label={label}
-      className={`group relative overflow-hidden ${buttonClassName}`}
-    >
-      <span className="inline-flex items-center whitespace-nowrap font-semibold tracking-[0.02em] text-[#1d2329]">
-        {visible && <span aria-hidden="true">{visible}</span>}
-        {/* The hidden digits and the frosted chip share one grid cell, so
-            the chip sits exactly over the part that's hidden and the
-            button grows to fit whichever is wider. */}
-        <span className={`inline-grid place-items-center ${visible ? "ml-1" : ""}`}>
-          {hidden && (
-            <span aria-hidden="true" className="select-none text-[#1d2329]/50 blur-[2px] [grid-area:1/1]">
-              {hidden}
-            </span>
-          )}
-          <span className="flex items-center gap-1 rounded-full bg-white/60 px-2.5 py-1 text-[13px] font-semibold tracking-normal text-[#2f5538] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.8),0_1px_3px_rgba(20,26,32,0.14)] backdrop-blur-md backdrop-saturate-150 transition [grid-area:1/1] group-hover:bg-white/75">
-            <ChipIcon className="h-3.5 w-3.5 flex-shrink-0" />
-            {label}
+    <button type="button" onClick={reveal} disabled={isPending} aria-label={label} className={`group ${buttonClassName}`}>
+      {maskedPhone && !compact ? (
+        // "+371 28•• ••••  Rādīt" -- the masked number itself, then a light
+        // hint that it's clickable.
+        <span className="inline-flex items-baseline gap-2.5 whitespace-nowrap">
+          <span aria-hidden="true" className="font-semibold tracking-[0.02em] text-[#1d2329]">
+            {maskedPhone}
           </span>
+          <span className="text-[14px] font-normal text-[#8a929a] transition group-hover:text-[#3f6e4a]">{label}</span>
         </span>
-      </span>
+      ) : (
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-[#2f5538]">
+          <IconPhone className="h-4 w-4 flex-shrink-0" />
+          {label}
+        </span>
+      )}
     </button>
   );
 }
