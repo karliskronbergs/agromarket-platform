@@ -385,7 +385,12 @@
     "statusRemoved": "Removed",
     "statusPending": "Awaiting approval",
     "adminPreviewNote": "Admin preview — this listing is not publicly visible",
-    "buyInShop": "Buy in the online shop →"
+    "buyInShop": "Buy in the online shop →",
+    "proAll": "All",
+    "proSeeAll": "All {count} →",
+    "proSearch": "Search products…",
+    "proBackToAll": "← All categories",
+    "proNoResults": "Nothing found."
   },
   "Messages": {
     "inbox": "Messages",

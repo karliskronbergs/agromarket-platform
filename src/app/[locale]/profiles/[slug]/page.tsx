@@ -19,6 +19,9 @@ import { ContactReveal } from "@/components/contact-reveal";
 import { BackBar } from "@/components/back-bar";
 import { buildProfileLocalBusinessJsonLd, buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/structured-data";
 import { pageMetadata } from "@/lib/metadata";
+import { ProfileListingCard, type ProfileListingCardData } from "@/components/profile-listing-card";
+import { ProListingShelves, type ShelfSection } from "@/components/pro-listing-shelves";
+import { groupListingsIntoSections } from "@/lib/listing-sections";
 
 export const dynamic = "force-dynamic";
 
@@ -91,7 +94,7 @@ export default async function PublicProfilePage({
     supabase
       .from("listings")
       .select(
-        "id, title, listing_type, price, price_unit, price_plus_vat, availability, created_at, listing_images(url, sort_order)",
+        "id, title, listing_type, price, price_unit, price_plus_vat, availability, category_id, created_at, listing_images(url, sort_order)",
       )
       .eq("profile_id", profile.id)
       .eq("status", "active")
@@ -121,54 +124,78 @@ export default async function PublicProfilePage({
     { name: profile.business_name, url: `${SITE_URL}/${locale}/profiles/${profile.slug}` },
   ]);
 
+  // Pro profiles (profiles.is_pro, migration 0050) get category shelves.
+  // Own query so a missing column can't break the page.
+  const { data: proRow } = await supabase.from("profiles").select("is_pro").eq("id", profile.id).maybeSingle();
+  const isPro = !!proRow?.is_pro;
+
+  const cardLabels = {
+    sell: t("sell"),
+    buy: t("buy"),
+    reservation: t("availabilityReservation"),
+    priceOnRequest: t("priceOnRequest"),
+  };
+  const formatPrice = (p: number) => `€${Number.isInteger(p) ? p : p.toFixed(2)}`;
+  const cards: (ProfileListingCardData & { categoryId: string | null })[] = (listings ?? []).map((l) => {
+    const images = (l.listing_images ?? []) as { url: string; sort_order: number }[];
+    const firstImage = [...images].sort((a, b) => a.sort_order - b.sort_order)[0];
+    return {
+      id: l.id,
+      title: l.title,
+      imageUrl: firstImage?.url ?? null,
+      isSell: l.listing_type === "sell",
+      reservation: l.availability === "reservation",
+      price: l.price != null ? formatPrice(Number(l.price)) : null,
+      priceSuffix: `${priceUnitSuffix(l.price_unit, locale)}${l.price_plus_vat ? ` ${t("plusVat")}` : ""}`.trim(),
+      date: formatRelativeDays(l.created_at, locale),
+      categoryId: l.category_id,
+    };
+  });
+
+  let shelves: ShelfSection[] | null = null;
+  if (isPro && cards.length > 0) {
+    const { data: allCategories } = await supabase
+      .from("categories")
+      .select("id, parent_id, name_lv, name_en")
+      .order("sort_order")
+      .order("name_lv");
+    const catById = new Map((allCategories ?? []).map((c) => [c.id, c]));
+    const cardById = new Map(cards.map((c) => [c.id, c]));
+    shelves = groupListingsIntoSections(
+      cards.map((c) => ({ id: c.id, category_id: c.categoryId })),
+      allCategories ?? [],
+    ).map((sec) => {
+      const cat = catById.get(sec.categoryId)!;
+      return {
+        id: sec.categoryId,
+        title: locale === "lv" ? cat.name_lv : cat.name_en,
+        listings: sec.listingIds.map((id) => cardById.get(id)!),
+      };
+    });
+  }
+
   const listingsTabContent =
-    listings && listings.length > 0 ? (
-      <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
-        {listings.map((l) => {
-          const images = (l.listing_images ?? []) as { url: string; sort_order: number }[];
-          const firstImage = [...images].sort((a, b) => a.sort_order - b.sort_order)[0];
-          const isSell = l.listing_type === "sell";
-          return (
-            <Link
-              key={l.id}
-              href={`/listings/${l.id}`}
-              className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:shadow-[0_8px_20px_rgba(29,35,41,0.08)]"
-            >
-              <div style={STRIPE_BG} className="relative h-[140px]">
-                {firstImage && <Image src={firstImage.url} alt={l.title} fill sizes="240px" className="object-cover" />}
-                <span
-                  className="absolute left-2.5 top-2.5 rounded-full px-2.5 py-[3px] text-xs font-semibold"
-                  style={isSell ? { background: "var(--color-action-soft-strong)", color: "var(--color-action-ink)" } : { background: "var(--color-accent-soft)", color: "var(--color-accent)" }}
-                >
-                  {isSell ? t("sell") : t("buy")}
-                </span>
-                {isSell && l.availability === "reservation" && (
-                  <span className="absolute bottom-2.5 right-2.5 rounded-full bg-accent px-2.5 py-[3px] text-xs font-semibold text-white">
-                    {t("availabilityReservation")}
-                  </span>
-                )}
-              </div>
-              <div className="flex flex-col gap-1 p-3.5">
-                <div className="line-clamp-2 text-[15px] font-medium text-ink">{l.title}</div>
-                {l.price != null ? (
-                  <div className="text-base font-semibold text-ink">
-                    €{l.price}
-                    <span className="ml-1 text-xs font-normal text-muted">
-                      {priceUnitSuffix(l.price_unit, locale)}
-                      {l.price_plus_vat ? ` ${t("plusVat")}` : ""}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="text-base font-semibold text-ink">{t("priceOnRequest")}</div>
-                )}
-                <div className="text-xs text-muted">{formatRelativeDays(l.created_at, locale)}</div>
-              </div>
-            </Link>
-          );
-        })}
-      </div>
-    ) : (
+    cards.length === 0 ? (
       <p className="text-sm text-muted">{t("noListingsForProfile")}</p>
+    ) : shelves && shelves.length > 0 ? (
+      <ProListingShelves
+        sections={shelves}
+        labels={{
+          ...cardLabels,
+          all: t("proAll"),
+          // placeholder kept literally; the shelves fill in each count
+          seeAll: t("proSeeAll", { count: "{count}" }),
+          search: t("proSearch"),
+          backToAll: t("proBackToAll"),
+          noResults: t("proNoResults"),
+        }}
+      />
+    ) : (
+      <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
+        {cards.map((c) => (
+          <ProfileListingCard key={c.id} l={c} labels={cardLabels} />
+        ))}
+      </div>
     );
 
   const aboutTabContent = (

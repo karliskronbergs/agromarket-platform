@@ -385,7 +385,12 @@
     "statusRemoved": "Noņemts",
     "statusPending": "Gaida apstiprinājumu",
     "adminPreviewNote": "Administratora priekšskatījums — šis sludinājums nav publiski redzams",
-    "buyInShop": "Pirkt e-veikalā →"
+    "buyInShop": "Pirkt e-veikalā →",
+    "proAll": "Visi",
+    "proSeeAll": "Visi {count} →",
+    "proSearch": "Meklēt produktos…",
+    "proBackToAll": "← Visas kategorijas",
+    "proNoResults": "Nekas netika atrasts."
   },
   "Messages": {
     "inbox": "Ziņas",
