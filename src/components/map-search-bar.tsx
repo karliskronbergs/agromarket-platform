@@ -8,11 +8,17 @@ export function MapSearchBar({
   placeholder,
   onSearch,
   onFocus,
+  live = false,
+  id,
 }: {
   value?: string;
   placeholder: string;
   onSearch: (query: string) => void;
   onFocus?: () => void;
+  // live: report every keystroke (filtering a list already on the page)
+  // instead of only on Enter (a new server search, as on the map).
+  live?: boolean;
+  id?: string;
 }) {
   const [draft, setDraft] = useState(value ?? "");
 
@@ -28,7 +34,12 @@ export function MapSearchBar({
       <input
         type="text"
         value={draft}
-        onChange={(e) => setDraft(e.target.value)}
+        id={id}
+        aria-label={placeholder}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          if (live) onSearch(e.target.value);
+        }}
         onFocus={onFocus}
         placeholder={placeholder}
         className="min-w-0 flex-1 border-0 bg-transparent px-1 py-3 text-base leading-[20px] text-ink outline-none"

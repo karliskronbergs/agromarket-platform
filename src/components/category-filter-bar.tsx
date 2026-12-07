@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
@@ -11,14 +11,15 @@ import {
   type CategoryNode,
   type LocalizedCategoryRow,
 } from "@/lib/categories";
-import { CATEGORY_ICONS, IconChevronDown, IconChevronLeft, IconCheckmark } from "@/components/icons";
+import { CATEGORY_ICONS, IconChevronDown, IconCheckmark } from "@/components/icons";
+import { ChipScroller } from "@/components/chip-scroller";
 import { usePrefersReducedMotion, fadeTransition } from "@/lib/motion";
 import type { MapMode } from "@/components/map-view";
 
 // design_handoff_v2/MAP_PANEL_SPEC.md "2.4": the selected chip is solid
 // green with a white label (icons use currentColor so they follow suit
 // automatically), everything else stays neutral -- no border, no white fill.
-const chipClass = (active: boolean, hasIcon: boolean) =>
+export const chipClass = (active: boolean, hasIcon: boolean) =>
   `flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full text-[13px] font-medium transition active:scale-95 ${
     hasIcon ? "py-[7px] pl-[10px] pr-3" : "px-3 py-[7px]"
   } ${active ? "bg-action text-white" : "bg-black/[0.06] text-ink"}`;
@@ -278,134 +279,24 @@ export function CategoryFilterBar({
   onSelect: (category: string | null, subcategoryIds: string[]) => void;
 }) {
   const tree = buildCategoryTree(categories);
-  const rowRef = useRef<HTMLDivElement | null>(null);
-  const [canScrollL, setCanScrollL] = useState(false);
-  const [canScrollR, setCanScrollR] = useState(false);
-  const firstRevealRef = useRef(true);
-
-  const updateEdges = useCallback(() => {
-    const el = rowRef.current;
-    if (!el) return;
-    setCanScrollL(el.scrollLeft > 4);
-    setCanScrollR(el.scrollLeft < el.scrollWidth - el.clientWidth - 4);
-  }, []);
-
-  useEffect(() => {
-    const el = rowRef.current;
-    if (!el) return;
-    updateEdges();
-    el.addEventListener("scroll", updateEdges, { passive: true });
-    const ro = new ResizeObserver(updateEdges);
-    ro.observe(el);
-    Array.from(el.children).forEach((child) => ro.observe(child));
-    window.addEventListener("resize", updateEdges);
-    return () => {
-      el.removeEventListener("scroll", updateEdges);
-      ro.disconnect();
-      window.removeEventListener("resize", updateEdges);
-    };
-  }, [updateEdges, tree.length]);
-
-  // Keep the selected chip in view -- on first mount (e.g. a category is
-  // already selected from the URL) this is instant; after that, a user
-  // picking a different chip scrolls smoothly.
-  useLayoutEffect(() => {
-    const el = rowRef.current;
-    if (!el) return;
-    const id = selectedCategory ?? "all";
-    const chip = el.querySelector<HTMLElement>(`[data-chip="${id}"]`);
-    if (!chip) return;
-    chip.scrollIntoView({
-      behavior: firstRevealRef.current ? "auto" : "smooth",
-      inline: "nearest",
-      block: "nearest",
-    });
-    firstRevealRef.current = false;
-  }, [selectedCategory]);
-
-  // MAP_PANEL_SPEC.md "2.4": clicking an arrow lands the first partly-hidden
-  // chip 40px from that edge, not a fixed-pixel scroll.
-  function step(dir: 1 | -1) {
-    const el = rowRef.current;
-    if (!el) return;
-    const chips = Array.from(el.querySelectorAll<HTMLElement>("[data-chip]"));
-    const vw = el.clientWidth;
-    const sl = el.scrollLeft;
-    let target: number;
-    if (dir > 0) {
-      const next = chips.find((c) => c.offsetLeft + c.offsetWidth > sl + vw - 40);
-      target = next ? next.offsetLeft - 40 : el.scrollWidth;
-    } else {
-      const prev = [...chips].reverse().find((c) => c.offsetLeft < sl + 40);
-      target = prev ? prev.offsetLeft + prev.offsetWidth + 40 - vw : 0;
-    }
-    el.scrollTo({ left: target, behavior: "smooth" });
-  }
-
-  // Edges fade out only on the side where more chips are hidden, so people
-  // can tell the row continues -- MAP_PANEL_SPEC.md "2.4".
-  const mask = `linear-gradient(to right,${canScrollL ? "transparent 0,transparent 8px,#000 56px" : "#000 0"},${
-    canScrollR ? "#000 calc(100% - 56px),transparent calc(100% - 8px),transparent 100%" : "#000 100%"
-  })`;
-
   return (
-    <div className="relative mx-[-16px]">
-      <div
-        ref={rowRef}
-        onWheel={(e) => {
-          // The subcategory dropdown is portaled to document.body, but
-          // React bubbles its events up the *component* tree regardless --
-          // so a scroll over the open dropdown still reaches this handler.
-          // Without this guard it hijacks that scroll into the chip row's
-          // own horizontal scroll (via preventDefault below) instead of
-          // letting the dropdown's own overflow-y-auto panel scroll.
-          if ((e.target as HTMLElement).closest("[data-popover-panel]")) return;
-          const el = rowRef.current;
-          if (!el || el.scrollWidth <= el.clientWidth) return;
-          if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-          e.preventDefault();
-          el.scrollLeft += e.deltaY;
-        }}
-        style={{ WebkitMaskImage: mask, maskImage: mask }}
-        className="flex gap-1.5 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        <button data-chip="all" type="button" onClick={() => onSelect(null, [])} className={chipClass(!selectedCategory, false)}>
-          {allLabel}
-        </button>
-        {tree.map((root) => (
-          <div key={root.id} className="flex flex-shrink-0">
-            <RootChip
-              root={root}
-              mode={mode}
-              selectedCategory={selectedCategory}
-              selectedSubcategories={selectedCategory === root.id ? selectedSubcategories : []}
-              counts={selectedCategory === root.id ? counts : {}}
-              locale={locale}
-              onSelect={onSelect}
-            />
-          </div>
-        ))}
-      </div>
-      {canScrollL && (
-        <button
-          type="button"
-          onClick={() => step(-1)}
-          aria-label="Iepriekšējās kategorijas"
-          className="absolute left-2 top-1/2 hidden h-[30px] w-[30px] -translate-y-1/2 items-center justify-center rounded-full bg-white/[0.92] text-ink shadow-[0_1px_2px_rgba(20,26,32,0.1),0_4px_12px_rgba(20,26,32,0.12)] backdrop-blur-[12px] transition active:scale-90 min-[900px]:flex"
-        >
-          <IconChevronLeft className="h-3 w-3" />
-        </button>
-      )}
-      {canScrollR && (
-        <button
-          type="button"
-          onClick={() => step(1)}
-          aria-label="Vairāk kategoriju"
-          className="absolute right-2 top-1/2 hidden h-[30px] w-[30px] -translate-y-1/2 items-center justify-center rounded-full bg-white/[0.92] text-ink shadow-[0_1px_2px_rgba(20,26,32,0.1),0_4px_12px_rgba(20,26,32,0.12)] backdrop-blur-[12px] transition active:scale-90 min-[900px]:flex"
-        >
-          <IconChevronLeft className="h-3 w-3 rotate-180" />
-        </button>
-      )}
-    </div>
+    <ChipScroller activeKey={selectedCategory ?? "all"}>
+      <button data-chip="all" type="button" onClick={() => onSelect(null, [])} className={chipClass(!selectedCategory, false)}>
+        {allLabel}
+      </button>
+      {tree.map((root) => (
+        <div key={root.id} className="flex flex-shrink-0">
+          <RootChip
+            root={root}
+            mode={mode}
+            selectedCategory={selectedCategory}
+            selectedSubcategories={selectedCategory === root.id ? selectedSubcategories : []}
+            counts={selectedCategory === root.id ? counts : {}}
+            locale={locale}
+            onSelect={onSelect}
+          />
+        </div>
+      ))}
+    </ChipScroller>
   );
 }

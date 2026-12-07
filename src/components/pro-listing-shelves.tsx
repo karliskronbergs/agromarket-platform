@@ -1,6 +1,9 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { ChipScroller } from "@/components/chip-scroller";
+import { MapSearchBar } from "@/components/map-search-bar";
+import { chipClass } from "@/components/category-filter-bar";
 import {
   ProfileListingCard,
   type ProfileListingCardData,
@@ -33,6 +36,8 @@ const fold = (s: string) =>
 export function ProListingShelves({ sections, labels }: { sections: ShelfSection[]; labels: ProShelvesLabels }) {
   const [active, setActive] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  // Remounts the search box (it keeps its own text) when a chip clears the search.
+  const [searchKey, setSearchKey] = useState(0);
   const topRef = useRef<HTMLDivElement>(null);
   const total = sections.reduce((n, s) => n + s.listings.length, 0);
 
@@ -44,40 +49,39 @@ export function ProListingShelves({ sections, labels }: { sections: ShelfSection
 
   function choose(id: string | null) {
     setActive(id);
-    setQuery("");
+    if (query) {
+      setQuery("");
+      setSearchKey((k) => k + 1);
+    }
     const top = topRef.current;
     if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  const chip = (on: boolean) =>
-    `flex-shrink-0 whitespace-nowrap rounded-full px-3 py-[7px] text-[13px] font-medium transition ${
-      on ? "bg-action text-white" : "bg-black/[0.06] text-ink hover:bg-black/[0.1]"
-    }`;
   const grid = "grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]";
   const activeSection = sections.find((s) => s.id === active);
 
   return (
     <div ref={topRef} className="flex scroll-mt-[120px] flex-col gap-5">
-      <div className="sticky top-[105px] z-[800] -mx-4 flex flex-col gap-2.5 bg-canvas/95 px-4 py-2.5 sm:-mx-1 sm:px-1 backdrop-blur sm:top-[115px] sm:flex-row sm:items-center">
-        <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <button type="button" onClick={() => choose(null)} className={chip(!active && !results)}>
+      {/* Same search box and chip row as the map panel (MAP_PANEL_SPEC.md),
+          stuck under the back bar while the shelves scroll. */}
+      <div className="sticky top-[105px] z-[800] -mx-4 flex flex-col gap-2.5 bg-canvas/95 px-4 py-2.5 backdrop-blur sm:top-[115px]">
+        <MapSearchBar key={searchKey} id="pro-shelves-search" value={query} placeholder={labels.search} onSearch={setQuery} live />
+        <ChipScroller activeKey={results ? "" : (active ?? "all")}>
+          <button data-chip="all" type="button" onClick={() => choose(null)} className={chipClass(!active && !results, false)}>
             {labels.all} ({total})
           </button>
           {sections.map((s) => (
-            <button key={s.id} type="button" onClick={() => choose(s.id)} className={chip(active === s.id && !results)}>
+            <button
+              key={s.id}
+              data-chip={s.id}
+              type="button"
+              onClick={() => choose(s.id)}
+              className={chipClass(active === s.id && !results, false)}
+            >
               {s.title} ({s.listings.length})
             </button>
           ))}
-        </div>
-        <input
-          id="pro-shelves-search"
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={labels.search}
-          aria-label={labels.search}
-          className="w-full rounded-full border border-line-strong bg-white px-4 py-2 text-sm text-ink placeholder:text-faint focus:border-action focus:outline-none sm:w-[240px]"
-        />
+        </ChipScroller>
       </div>
 
       {results ? (
