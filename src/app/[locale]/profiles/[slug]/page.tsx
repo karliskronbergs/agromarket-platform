@@ -4,7 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { MessageSellerButton } from "@/components/message-seller-button";
-import { IconPin, IconPhone, IconMail, IconCheck, IconShield } from "@/components/icons";
+import { IconPin, IconPhone, IconMail, IconCheck, IconShield, IconGlobe } from "@/components/icons";
+import { websiteLink } from "@/lib/website";
 import { MiniMap } from "@/components/mini-map";
 import { DirectionsLinks } from "@/components/directions-links";
 import { ViewTracker } from "./view-tracker";
@@ -361,6 +362,8 @@ type ProfileRow = {
   id: string;
   user_id: string;
   address: string | null;
+  website: string | null;
+  verified: boolean | null;
 };
 
 function ContactsCard({
@@ -378,6 +381,7 @@ function ContactsCard({
   showSince?: boolean;
   maskedPhone?: string | null;
 }) {
+  const website = websiteLink(profile.website);
   return (
     <div className="flex flex-col gap-3.5 rounded-2xl border border-line bg-white p-5">
       <h2 className="m-0 text-base font-semibold text-ink">{tProfile("contactsTitle")}</h2>
@@ -389,6 +393,24 @@ function ContactsCard({
               {tProfile("address")}
             </span>
             <span className="text-[15px] text-ink">{profile.address}</span>
+          </div>
+        )}
+        {website && (
+          <div className="flex flex-col gap-0.5">
+            <span className="flex items-center gap-1.5 text-xs text-muted">
+              <IconGlobe className="h-3.5 w-3.5" />
+              {tProfile("website")}
+            </span>
+            {/* Seller-entered link: nofollow until the business is verified,
+                so profiles can't be created just to place links. */}
+            <a
+              href={website.href}
+              target="_blank"
+              rel={profile.verified ? "noopener" : "noopener nofollow ugc"}
+              className="w-fit break-all text-[15px] font-medium text-action hover:underline"
+            >
+              {website.label}
+            </a>
           </div>
         )}
         <div className="flex flex-col gap-1">

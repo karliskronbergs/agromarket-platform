@@ -1,4 +1,5 @@
 import { priceUnitSuffix } from "@/lib/format";
+import { websiteLink } from "@/lib/website";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lauks24.lv";
 
@@ -173,6 +174,7 @@ type ProfileForLocalBusiness = {
   address: string | null;
   region_name?: string | null;
   country?: string | null;
+  website?: string | null;
   lat: number | null;
   lng: number | null;
   avatar_url: string | null;
@@ -194,6 +196,7 @@ export function buildProfileLocalBusinessJsonLd({
   locale: string;
 }): Record<string, unknown> {
   const images = [profile.avatar_url, profile.cover_url].filter((u): u is string => !!u);
+  const website = websiteLink(profile.website);
 
   return {
     "@context": "https://schema.org",
@@ -210,6 +213,7 @@ export function buildProfileLocalBusinessJsonLd({
       ? { geo: { "@type": "GeoCoordinates", latitude: profile.lat, longitude: profile.lng } }
       : {}),
     ...(categoryName ? { knowsAbout: categoryName } : {}),
+    ...(website ? { sameAs: [website.href] } : {}),
   };
 }
 
