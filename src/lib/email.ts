@@ -19,7 +19,20 @@ export async function sendEmail({
   subject: string;
   html: string;
 }): Promise<void> {
-  const recipients = Array.isArray(to) ? to : [to];
+  // EMAIL_SUPPRESS (comma-separated addresses): accounts being set up on a
+  // business's behalf before handover get no emails from the app. Remove
+  // the address from the env var at handover.
+  const suppressed = new Set(
+    (process.env.EMAIL_SUPPRESS ?? "")
+      .split(",")
+      .map((a) => a.trim().toLowerCase())
+      .filter(Boolean),
+  );
+  const all = Array.isArray(to) ? to : [to];
+  const recipients = all.filter((a) => !suppressed.has(a.trim().toLowerCase()));
+  if (recipients.length < all.length) {
+    console.info(`[email] suppressed "${subject}" to ${all.filter((a) => !recipients.includes(a)).join(", ")}`);
+  }
   if (recipients.length === 0) return;
 
   const resend = getClient();
