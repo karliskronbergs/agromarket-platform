@@ -9,7 +9,7 @@ import { Spinner } from "@/components/spinner";
 import { signUp, type AuthState } from "../actions";
 
 const inputClass =
-  "rounded-xl border border-transparent bg-[#f5f6f4] px-3.5 py-3 text-base sm:text-[15px] text-[#1d2329] outline-none transition focus:border-[#3f6e4a] focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]";
+  "rounded-xl border border-transparent bg-canvas px-3.5 py-3 text-base sm:text-[15px] text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]";
 const inputErrorClass = "border-red-400 focus:border-red-400";
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
@@ -34,7 +34,7 @@ export function SignUpForm({ locale }: { locale: string }) {
     confirmTouched && confirmPassword && confirmPassword !== password ? t("passwordsDontMatch") : null;
 
   if (state.success) {
-    return <p className="text-center text-sm text-[#3f6e4a]">{t("checkEmail")}</p>;
+    return <p className="text-center text-sm text-action">{t("checkEmail")}</p>;
   }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -49,7 +49,7 @@ export function SignUpForm({ locale }: { locale: string }) {
   return (
     <form action={formAction} onSubmit={handleSubmit} className="flex w-full flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="email" className="text-sm font-medium text-[#1d2329]">
+        <label htmlFor="email" className="text-sm font-medium text-ink">
           {t("email")}
         </label>
         <input
@@ -65,7 +65,7 @@ export function SignUpForm({ locale }: { locale: string }) {
         {emailError && <span className="text-xs text-red-600">{emailError}</span>}
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="password" className="text-sm font-medium text-[#1d2329]">
+        <label htmlFor="password" className="text-sm font-medium text-ink">
           {t("password")}
         </label>
         <PasswordInput
@@ -77,12 +77,12 @@ export function SignUpForm({ locale }: { locale: string }) {
           onBlur={() => setPasswordTouched(true)}
           className={`${inputClass} ${passwordError ? inputErrorClass : ""}`}
         />
-        <span className={`text-xs ${passwordError ? "text-red-600" : "text-[#5d6670]"}`}>
+        <span className={`text-xs ${passwordError ? "text-red-600" : "text-muted"}`}>
           {passwordError ?? t("passwordHint")}
         </span>
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="confirmPassword" className="text-sm font-medium text-[#1d2329]">
+        <label htmlFor="confirmPassword" className="text-sm font-medium text-ink">
           {t("confirmPassword")}
         </label>
         <PasswordInput
@@ -98,13 +98,13 @@ export function SignUpForm({ locale }: { locale: string }) {
       </div>
       <TurnstileWidget resetSignal={state} />
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-      <p className="text-center text-xs text-[#5d6670]">
+      <p className="text-center text-xs text-muted">
         {t("agreeToTerms")}{" "}
-        <Link href="/terms" className="underline hover:text-[#3f6e4a]">
+        <Link href="/terms" className="underline hover:text-action">
           {t("termsLink")}
         </Link>{" "}
         {t("and")}{" "}
-        <Link href="/privacy" className="underline hover:text-[#3f6e4a]">
+        <Link href="/privacy" className="underline hover:text-action">
           {t("privacyLink")}
         </Link>
         .
@@ -112,7 +112,7 @@ export function SignUpForm({ locale }: { locale: string }) {
       <button
         type="submit"
         disabled={isPending}
-        className="mt-1 flex items-center justify-center gap-2 rounded-[10px] bg-[#3f6e4a] px-6 py-3.5 text-base font-semibold text-white transition hover:bg-[#355d3e] disabled:opacity-60"
+        className="mt-1 flex items-center justify-center gap-2 rounded-[10px] bg-action px-6 py-3.5 text-base font-semibold text-white transition hover:bg-action-hover disabled:opacity-60"
       >
         {isPending && <Spinner className="h-4 w-4" />}
         {t("signUpSubmit")}

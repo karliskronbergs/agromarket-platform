@@ -59,42 +59,42 @@ export function ResetPasswordForm() {
   }
 
   if (done) {
-    return <p className="text-center text-sm text-[#3f6e4a]">{t("passwordUpdated")}</p>;
+    return <p className="text-center text-sm text-action">{t("passwordUpdated")}</p>;
   }
 
   if (!ready) {
-    return <p className="text-center text-sm text-[#5d6670]">{t("resetLinkInvalid")}</p>;
+    return <p className="text-center text-sm text-muted">{t("resetLinkInvalid")}</p>;
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="password" className="text-sm font-medium text-[#1d2329]">
+        <label htmlFor="password" className="text-sm font-medium text-ink">
           {t("newPassword")}
         </label>
         <PasswordInput
           id="password"
           name="password"
           minLength={8}
-          className="rounded-xl border border-transparent bg-[#f5f6f4] px-3.5 py-3 text-base sm:text-[15px] text-[#1d2329] outline-none transition focus:border-[#3f6e4a] focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]"
+          className="rounded-xl border border-transparent bg-canvas px-3.5 py-3 text-base sm:text-[15px] text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]"
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="confirmPassword" className="text-sm font-medium text-[#1d2329]">
+        <label htmlFor="confirmPassword" className="text-sm font-medium text-ink">
           {t("confirmPassword")}
         </label>
         <PasswordInput
           id="confirmPassword"
           name="confirmPassword"
           minLength={8}
-          className="rounded-xl border border-transparent bg-[#f5f6f4] px-3.5 py-3 text-base sm:text-[15px] text-[#1d2329] outline-none transition focus:border-[#3f6e4a] focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]"
+          className="rounded-xl border border-transparent bg-canvas px-3.5 py-3 text-base sm:text-[15px] text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]"
         />
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button
         type="submit"
         disabled={isPending}
-        className="flex items-center justify-center gap-2 rounded-[10px] bg-[#3f6e4a] px-6 py-3.5 text-base font-semibold text-white transition hover:bg-[#355d3e] disabled:opacity-60"
+        className="flex items-center justify-center gap-2 rounded-[10px] bg-action px-6 py-3.5 text-base font-semibold text-white transition hover:bg-action-hover disabled:opacity-60"
       >
         {isPending && <Spinner className="h-4 w-4" />}
         {t("updatePassword")}

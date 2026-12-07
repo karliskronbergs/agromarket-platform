@@ -6,7 +6,7 @@ export function SignOutButton({ locale, label }: { locale: string; label: string
     <form action={boundSignOut} className="sm:hidden">
       <button
         type="submit"
-        className="w-full rounded-xl border border-[#d9dee2] bg-white py-[13px] text-center text-[15px] font-medium text-[#5d6670]"
+        className="w-full rounded-xl border border-line-strong bg-white py-[13px] text-center text-[15px] font-medium text-muted"
       >
         {label}
       </button>

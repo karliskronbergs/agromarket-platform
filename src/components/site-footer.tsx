@@ -22,7 +22,7 @@ export async function SiteFooter({ locale }: { locale: string }) {
   const topRegions = regions.slice(0, 8);
 
   return (
-    <footer className="bg-[#2f4254] text-[#d6dee6]">
+    <footer className="bg-brand-dark text-on-brand-muted">
       {/* Mobile: simplified -- links + copyright only */}
       <div className="flex flex-col gap-2.5 px-4 pb-7 pt-6 text-[13px] sm:hidden">
         <div className="flex flex-wrap gap-4">

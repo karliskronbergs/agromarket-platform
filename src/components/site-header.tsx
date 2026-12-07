@@ -88,7 +88,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
       key={l}
       href="/"
       locale={l}
-      className={`px-2 py-[5px] ${l === locale ? "bg-white text-[#3b5166]" : "text-white"}`}
+      className={`px-2 py-[5px] ${l === locale ? "bg-white text-brand" : "text-white"}`}
     >
       {l.toUpperCase()}
     </Link>
@@ -162,7 +162,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
               href="/dashboard"
               className="flex items-center gap-2 rounded-full bg-white/12 py-[5px] pl-[5px] pr-3 transition hover:bg-white/20"
             >
-              <span className="relative flex h-[30px] w-[30px] flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-xs font-semibold text-[#3b5166]">
+              <span className="relative flex h-[30px] w-[30px] flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-xs font-semibold text-brand">
                 {avatarUrl ? (
                   <Image src={avatarUrl} alt="" fill sizes="30px" className="object-cover" />
                 ) : businessName ? (
@@ -186,7 +186,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
             </Link>
             <Link
               href="/auth/sign-up"
-              className="rounded-full bg-white px-4 py-2.5 text-[15px] font-semibold text-[#3b5166] transition hover:bg-[#e9eef3]"
+              className="rounded-full bg-white px-4 py-2.5 text-[15px] font-semibold text-action transition hover:bg-action-soft"
             >
               {t("createProfile")}
             </Link>

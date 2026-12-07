@@ -653,7 +653,7 @@ export function MapView({
     <div className="sticky -bottom-4 z-[3] mt-[6px] -mx-2 -mb-4 flex justify-center bg-gradient-to-b from-transparent to-white/[0.96] px-3 pb-[14px] pt-3">
       <Link
         href={mode === "profiles" ? `/${locale}/auth/sign-up` : addListingHref}
-        className="inline-flex h-[38px] items-center gap-[7px] rounded-full border border-[#2f5538] bg-[linear-gradient(180deg,#5a8c64_0%,#3f6e4a_52%,#335c3c_100%)] pl-[13px] pr-4 text-[14px] font-medium tracking-[-0.005em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_0_rgba(0,0,0,0.12),0_1px_2px_rgba(20,26,32,0.18),0_6px_16px_rgba(63,110,74,0.32)] transition [text-shadow:0_1px_1px_rgba(20,40,25,0.35)] hover:brightness-[1.07] active:scale-[0.96] active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.18),0_1px_2px_rgba(20,26,32,0.15)]"
+        className="inline-flex h-[38px] items-center gap-[7px] rounded-full border border-action-ink bg-[linear-gradient(180deg,#5a8c64_0%,#3f6e4a_52%,#335c3c_100%)] pl-[13px] pr-4 text-[14px] font-medium tracking-[-0.005em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_0_rgba(0,0,0,0.12),0_1px_2px_rgba(20,26,32,0.18),0_6px_16px_rgba(63,110,74,0.32)] transition [text-shadow:0_1px_1px_rgba(20,40,25,0.35)] hover:brightness-[1.07] active:scale-[0.96] active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.18),0_1px_2px_rgba(20,26,32,0.15)]"
       >
         <IconPlus className="h-[14px] w-[14px] flex-shrink-0" />
         {mode === "profiles" ? labels.createProfileCta : labels.addListingCta}
@@ -761,7 +761,7 @@ export function MapView({
           onChange={(m) => navigate({ mode: m, ...categoryQuery() })}
         />
         <Spinner
-          className={`absolute right-1 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3f6e4a] transition-opacity ${isPending ? "opacity-100" : "opacity-0"}`}
+          className={`absolute right-1 top-1/2 h-4 w-4 -translate-y-1/2 text-action transition-opacity ${isPending ? "opacity-100" : "opacity-0"}`}
         />
       </div>
 
@@ -858,7 +858,7 @@ export function MapView({
   return (
     <div className="relative h-[calc(100dvh-56px)] overflow-hidden sm:h-[calc(100dvh-44px)]">
       {/* Map pane -- always full-bleed, under the floating panel/sheet */}
-      <div className="absolute inset-0 bg-[#e8ece6]">
+      <div className="absolute inset-0 bg-map-bg">
         <div ref={mapContainerRef} className="absolute inset-0" />
 
           {/* Selected-marker card, shown on click at any screen size */}
@@ -882,7 +882,7 @@ export function MapView({
                   type="button"
                   onClick={() => setSelected(null)}
                   aria-label={labels.closePin}
-                  className="absolute -right-2 -top-2 z-10 flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#eef0ee] text-[#5d6670] transition active:scale-90"
+                  className="absolute -right-2 -top-2 z-10 flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#eef0ee] text-muted transition active:scale-90"
                 >
                   <IconClose className="h-3 w-3" />
                 </button>
@@ -898,36 +898,36 @@ export function MapView({
                       mode === "profiles"
                         ? selectedPoint.imageUrl
                           ? "rounded-full bg-white"
-                          : "rounded-full bg-[#e4eaf0]"
+                          : "rounded-full bg-avatar"
                         : "rounded-[10px]"
                     }`}
                   >
                     {selectedPoint.imageUrl ? (
                       <Image src={selectedPoint.imageUrl} alt={selectedPoint.title} fill sizes="44px" className="object-cover" />
                     ) : mode === "profiles" ? (
-                      <div className="flex h-full w-full items-center justify-center text-sm font-semibold text-[#3b5166]">
+                      <div className="flex h-full w-full items-center justify-center text-sm font-semibold text-brand">
                         {initialsFor(selectedPoint.title)}
                       </div>
                     ) : null}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="truncate text-[13px] font-semibold leading-[1.25] text-[#1d2329]">
+                      <span className="truncate text-[13px] font-semibold leading-[1.25] text-ink">
                         {selectedPoint.title}
                       </span>
                       {selectedPoint.reservation && (
-                        <span className="flex-shrink-0 rounded-full bg-[#3b5166] px-[7px] py-[1px] text-[10px] font-semibold text-white">
+                        <span className="flex-shrink-0 rounded-full bg-accent px-[7px] py-[1px] text-[10px] font-semibold text-white">
                           {labels.reservation}
                         </span>
                       )}
                     </div>
                     {mode !== "profiles" && selectedPoint.price ? (
-                      <div className="truncate text-[13px] font-semibold text-[#1d2329]">{selectedPoint.price}</div>
+                      <div className="truncate text-[13px] font-semibold text-ink">{selectedPoint.price}</div>
                     ) : (
-                      <div className="truncate text-[11px] text-[#5d6670]">{selectedPoint.subtitle}</div>
+                      <div className="truncate text-[11px] text-muted">{selectedPoint.subtitle}</div>
                     )}
                   </div>
-                  <span className="flex-shrink-0 text-base text-[#3f6e4a]">→</span>
+                  <span className="flex-shrink-0 text-base text-action">→</span>
                 </Link>
                 {/* Caret -- the card has no text tooltip, just this pointer
                     back to the pin it belongs to (FLUID.md "Pin card"). */}
@@ -979,10 +979,10 @@ export function MapView({
             {/* MAP_PANEL_SPEC.md "2.1": the only <h1> on the page,
                 server-rendered, above search. */}
             <div className="flex flex-col gap-[3px] min-[900px]:px-1 min-[900px]:py-0.5">
-              <h1 className="m-0 text-[18px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#1d2329] [text-wrap:balance] min-[900px]:text-[22px] min-[900px]:leading-[1.18] min-[900px]:tracking-[-0.025em]">
+              <h1 className="m-0 text-[18px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink [text-wrap:balance] min-[900px]:text-[22px] min-[900px]:leading-[1.18] min-[900px]:tracking-[-0.025em]">
                 {seoH1}
               </h1>
-              <span className="text-[13px] font-semibold text-[#2f5538] [font-variant-numeric:tabular-nums] min-[900px]:text-sm">
+              <span className="text-[13px] font-semibold text-action-ink [font-variant-numeric:tabular-nums] min-[900px]:text-sm">
                 {resultLabel}
               </span>
             </div>
@@ -1010,13 +1010,13 @@ function EmptyState({
   onClear: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center gap-[10px] px-4 py-9 text-center text-[#5d6670]">
-      <div className="text-base font-semibold text-[#1d2329]">{title}</div>
+    <div className="flex flex-col items-center gap-[10px] px-4 py-9 text-center text-muted">
+      <div className="text-base font-semibold text-ink">{title}</div>
       <div className="text-sm">{body}</div>
       <button
         type="button"
         onClick={onClear}
-        className="rounded-full bg-white px-4 py-2.5 text-sm text-[#1d2329] shadow-[inset_0_0_0_1px_#d9dee2]"
+        className="rounded-full bg-white px-4 py-2.5 text-sm text-ink shadow-[inset_0_0_0_1px_#d9dee2]"
       >
         {clearLabel}
       </button>
@@ -1059,11 +1059,11 @@ function ResultCard({
     >
       {mode === "profiles" ? (
         <div className="relative h-[46px] w-[46px] flex-shrink-0">
-          <div className={`relative h-full w-full overflow-hidden rounded-full ${p.imageUrl ? "bg-white" : "bg-[#e4eaf0]"}`}>
+          <div className={`relative h-full w-full overflow-hidden rounded-full ${p.imageUrl ? "bg-white" : "bg-avatar"}`}>
             {p.imageUrl ? (
               <Image src={p.imageUrl} alt={p.title} fill sizes="46px" className="object-cover" />
             ) : (
-              <div className="flex h-full w-full items-center justify-center text-sm font-semibold text-[#3b5166]">
+              <div className="flex h-full w-full items-center justify-center text-sm font-semibold text-brand">
                 {initialsFor(p.title)}
               </div>
             )}
@@ -1074,7 +1074,7 @@ function ResultCard({
             </span>
           ) : (
             p.verified && (
-              <IconCheck className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full text-[#3f6e4a] ring-2 ring-white" />
+              <IconCheck className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full text-action ring-2 ring-white" />
             )
           )}
         </div>
@@ -1094,31 +1094,31 @@ function ResultCard({
         {mode === "profiles" ? (
           <>
             <div className="flex items-center gap-1.5">
-              <span className="truncate text-[15px] font-semibold tracking-[-0.005em] text-[#1d2329]">{p.title}</span>
+              <span className="truncate text-[15px] font-semibold tracking-[-0.005em] text-ink">{p.title}</span>
               {p.verified && (
                 <span title={verifiedLabel} className="flex-shrink-0">
-                  <IconCheck className="h-[15px] w-[15px] text-[#3f6e4a]" />
+                  <IconCheck className="h-[15px] w-[15px] text-action" />
                 </span>
               )}
             </div>
-            {p.badge && <span className="truncate text-[13px] font-medium text-[#2f5538]">{p.badge}</span>}
-            {p.subtitle && <div className="truncate text-[13px] text-[#5d6670]">{p.subtitle}</div>}
+            {p.badge && <span className="truncate text-[13px] font-medium text-action-ink">{p.badge}</span>}
+            {p.subtitle && <div className="truncate text-[13px] text-muted">{p.subtitle}</div>}
           </>
         ) : (
           <>
-            <div className="flex items-center gap-1.5 text-xs text-[#5d6670]">
+            <div className="flex items-center gap-1.5 text-xs text-muted">
               <span className="truncate">{p.badge ?? ""}</span>
               {p.reservation && (
-                <span className="flex-shrink-0 rounded-full bg-[#3b5166] px-2 py-[2px] text-[11px] font-semibold text-white">
+                <span className="flex-shrink-0 rounded-full bg-accent px-2 py-[2px] text-[11px] font-semibold text-white">
                   {reservationLabel}
                 </span>
               )}
             </div>
-            <div className="line-clamp-2 text-[15px] font-medium leading-[1.3] text-[#1d2329]">{p.title}</div>
+            <div className="line-clamp-2 text-[15px] font-medium leading-[1.3] text-ink">{p.title}</div>
             {p.price && (
-              <div className="text-base font-semibold tracking-[-0.01em] text-[#1d2329]">{p.price}</div>
+              <div className="text-base font-semibold tracking-[-0.01em] text-ink">{p.price}</div>
             )}
-            <div className="mt-auto truncate text-xs text-[#5d6670]">{p.subtitle}</div>
+            <div className="mt-auto truncate text-xs text-muted">{p.subtitle}</div>
           </>
         )}
         {p.attributes && p.attributes.length > 0 && (

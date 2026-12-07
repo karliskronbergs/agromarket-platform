@@ -39,7 +39,7 @@ export function ProfileTabs({
 
   return (
     <div className="flex flex-col gap-4 sm:gap-4">
-      <div role="tablist" onKeyDown={onKeyDown} className="grid grid-cols-2 border-b border-[#e3e6e8] sm:flex sm:gap-1">
+      <div role="tablist" onKeyDown={onKeyDown} className="grid grid-cols-2 border-b border-line sm:flex sm:gap-1">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -52,8 +52,8 @@ export function ProfileTabs({
             onClick={() => setTab(t.key)}
             className="-mb-px border-b-2 py-3 text-center text-[15px] font-medium sm:px-4 sm:py-3 sm:text-left"
             style={{
-              borderColor: tab === t.key ? "#3f6e4a" : "transparent",
-              color: tab === t.key ? "#1d2329" : "#5d6670",
+              borderColor: tab === t.key ? "var(--color-action)" : "transparent",
+              color: tab === t.key ? "var(--color-ink)" : "var(--color-muted)",
             }}
           >
             {t.label}

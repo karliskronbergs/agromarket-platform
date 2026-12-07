@@ -145,13 +145,13 @@ export default async function Home({
           "mapPreviewCta" was a separately-clickable link inside a
           non-clickable card) -- a bigger click target, not a scope change
           anywhere else. */}
-      <section className="border-b border-[#e3e6e8] bg-white px-4 pb-7 pt-6 sm:px-6 sm:py-14 md:py-16">
+      <section className="border-b border-line bg-white px-4 pb-7 pt-6 sm:px-6 sm:py-14 md:py-16">
         <div className="sm:mx-auto sm:grid sm:max-w-[1328px] sm:items-center sm:gap-12 sm:[grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))]">
           <div className="flex flex-col gap-4 sm:gap-[22px]">
-            <h1 className="m-0 text-balance text-[30px] font-semibold leading-[1.12] tracking-[-0.02em] text-[#1d2329] sm:text-[clamp(34px,4.4vw,52px)] sm:leading-[1.08]">
+            <h1 className="m-0 text-balance text-[30px] font-semibold leading-[1.12] tracking-[-0.02em] text-ink sm:text-[clamp(34px,4.4vw,52px)] sm:leading-[1.08]">
               {t("title")}
             </h1>
-            <p className="m-0 text-pretty text-base leading-[1.5] text-[#5d6670] sm:max-w-[540px] sm:text-lg sm:leading-[1.55]">
+            <p className="m-0 text-pretty text-base leading-[1.5] text-muted sm:max-w-[540px] sm:text-lg sm:leading-[1.55]">
               {t("subtitle")}
             </p>
             <HeroSearch
@@ -166,12 +166,12 @@ export default async function Home({
             />
             {topCategories.length > 0 && (
               <div className="hidden flex-wrap items-center gap-2 sm:flex">
-                <span className="mr-1 text-sm text-[#5d6670]">{t("popularLabel")}</span>
+                <span className="mr-1 text-sm text-muted">{t("popularLabel")}</span>
                 {topCategories.map((c) => (
                   <Link
                     key={c.id}
                     href={`/map/profiles/${c.slug}`}
-                    className="rounded-full border border-[#e3e6e8] bg-white px-3 py-1.5 text-sm text-[#1d2329] transition hover:border-[#3f6e4a] hover:text-[#2f5538]"
+                    className="rounded-full border border-line bg-white px-3 py-1.5 text-sm text-ink transition hover:border-action hover:text-action-ink"
                   >
                     {locale === "lv" ? c.name_lv : c.name_en}
                   </Link>
@@ -182,24 +182,24 @@ export default async function Home({
 
           <Link
             href="/map"
-            className="relative mt-6 block h-[200px] overflow-hidden rounded-2xl border border-[#e3e6e8] bg-[#e8ece6] sm:mt-0 sm:h-[460px] sm:rounded-[20px]"
+            className="relative mt-6 block h-[200px] overflow-hidden rounded-2xl border border-line bg-map-bg sm:mt-0 sm:h-[460px] sm:rounded-[20px]"
           >
             <HomeMapPreview points={mapPoints} />
             <div className="absolute inset-x-2.5 bottom-2.5 z-[500] flex items-center gap-3 rounded-xl bg-white p-3 shadow-[0_4px_14px_rgba(29,35,41,0.12)] sm:hidden">
               <div className="min-w-0 flex-1">
-                <div className="text-[15px] font-semibold text-[#1d2329]">{t("mapPreviewTitleMobile")}</div>
-                <div className="mt-0.5 text-xs text-[#5d6670]">{t("mapPreviewSubtitleMobile")}</div>
+                <div className="text-[15px] font-semibold text-ink">{t("mapPreviewTitleMobile")}</div>
+                <div className="mt-0.5 text-xs text-muted">{t("mapPreviewSubtitleMobile")}</div>
               </div>
-              <span className="flex-shrink-0 rounded-[9px] bg-[#3b5166] px-3 py-2 text-[13px] font-semibold text-white">
+              <span className="flex-shrink-0 rounded-[9px] bg-action px-3 py-2 text-[13px] font-semibold text-white">
                 {t("mapPreviewCtaShort")}
               </span>
             </div>
             <div className="absolute inset-x-4 bottom-4 z-[500] hidden flex-wrap items-center gap-4 rounded-2xl bg-white p-4 shadow-[0_6px_20px_rgba(29,35,41,0.12)] sm:flex">
               <div className="min-w-[180px] flex-1">
-                <div className="text-[15px] font-semibold text-[#1d2329]">{t("mapPreviewTitle")}</div>
-                <div className="mt-0.5 text-[13px] text-[#5d6670]">{t("mapPreviewSubtitle")}</div>
+                <div className="text-[15px] font-semibold text-ink">{t("mapPreviewTitle")}</div>
+                <div className="mt-0.5 text-[13px] text-muted">{t("mapPreviewSubtitle")}</div>
               </div>
-              <span className="rounded-[10px] bg-[#3b5166] px-4 py-2.5 text-sm font-semibold text-white">
+              <span className="rounded-[10px] bg-action px-4 py-2.5 text-sm font-semibold text-white">
                 {t("mapPreviewCta")}
               </span>
             </div>
@@ -211,7 +211,7 @@ export default async function Home({
       <div className="sm:hidden">
         {topCategories.length > 0 && (
           <section className="flex flex-col gap-3 pt-7">
-            <h2 className="m-0 px-4 text-lg font-semibold text-[#1d2329]">{t("industriesLabel")}</h2>
+            <h2 className="m-0 px-4 text-lg font-semibold text-ink">{t("industriesLabel")}</h2>
             <div className="flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {topCategories.map((c) => {
                 const CategoryIcon = CATEGORY_ICONS[c.slug ?? ""];
@@ -219,14 +219,14 @@ export default async function Home({
                   <Link
                     key={c.id}
                     href={`/map/profiles/${c.slug}`}
-                    className="flex-shrink-0 basis-[132px] overflow-hidden rounded-[14px] border border-[#e3e6e8] bg-white"
+                    className="flex-shrink-0 basis-[132px] overflow-hidden rounded-[14px] border border-line bg-white"
                   >
-                    <div className="flex h-[84px] items-center justify-center bg-[#f5f6f4]">
-                      <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#eef3ee]">
-                        {CategoryIcon && <CategoryIcon className="h-9 w-9 text-[#3f6e4a]" />}
+                    <div className="flex h-[84px] items-center justify-center bg-canvas">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-action-soft">
+                        {CategoryIcon && <CategoryIcon className="h-9 w-9 text-action" />}
                       </div>
                     </div>
-                    <div className="px-3 py-2.5 text-sm font-medium leading-tight text-[#1d2329]">
+                    <div className="px-3 py-2.5 text-sm font-medium leading-tight text-ink">
                       {locale === "lv" ? c.name_lv : c.name_en}
                     </div>
                   </Link>
@@ -239,8 +239,8 @@ export default async function Home({
         {listingCards.length > 0 && (
           <section className="flex flex-col gap-3 pt-7">
             <div className="flex items-baseline justify-between px-4">
-              <span className="text-lg font-semibold text-[#1d2329]">{t("latestListings")}</span>
-              <Link href={{ pathname: "/map", query: { mode: "sell" } }} className="text-sm font-medium text-[#3f6e4a]">
+              <span className="text-lg font-semibold text-ink">{t("latestListings")}</span>
+              <Link href={{ pathname: "/map", query: { mode: "sell" } }} className="text-sm font-medium text-action">
                 {t("allListingsShort")}
               </Link>
             </div>
@@ -249,9 +249,9 @@ export default async function Home({
         )}
 
         <section className="flex flex-col gap-3 px-4 pt-8">
-          <div className="text-[13px] font-medium text-[#3f6e4a]">{t("howEyebrow")}</div>
-          <div className="-mt-1.5 text-[22px] font-semibold tracking-[-0.01em] text-[#1d2329]">{t("howTitle")}</div>
-          <div className="flex flex-col overflow-hidden rounded-2xl border border-[#e3e6e8] bg-white">
+          <div className="text-[13px] font-medium text-action">{t("howEyebrow")}</div>
+          <div className="-mt-1.5 text-[22px] font-semibold tracking-[-0.01em] text-ink">{t("howTitle")}</div>
+          <div className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white">
             <MobileHowRow number={1} title={t("how1Title")} body={t("how1BodyShort")} href="/auth/sign-up" border />
             <MobileHowRow
               number={2}
@@ -265,12 +265,12 @@ export default async function Home({
         </section>
 
         <section className="px-4 pb-7 pt-7">
-          <div className="flex flex-col gap-3.5 rounded-[20px] bg-[#3b5166] p-6">
+          <div className="flex flex-col gap-3.5 rounded-[20px] bg-brand p-6">
             <div className="text-balance text-[21px] font-semibold leading-[1.25] text-white">{t("ctaTitle")}</div>
-            <div className="text-sm leading-[1.5] text-[#d6dee6]">{t("ctaBodyShort")}</div>
+            <div className="text-sm leading-[1.5] text-on-brand-muted">{t("ctaBodyShort")}</div>
             <Link
               href="/auth/sign-up"
-              className="rounded-[10px] bg-white py-3.5 text-center font-semibold text-[#3b5166]"
+              className="rounded-[10px] bg-white py-3.5 text-center font-semibold text-action"
             >
               {t("ctaPrimary")}
             </Link>
@@ -283,7 +283,7 @@ export default async function Home({
         {/* Browse by industry */}
         {topCategories.length > 0 && (
           <section className="mx-auto max-w-[1328px] px-6 pb-6 pt-14">
-            <h2 className="mb-6 text-[28px] font-semibold tracking-[-0.01em] text-[#1d2329]">
+            <h2 className="mb-6 text-[28px] font-semibold tracking-[-0.01em] text-ink">
               {t("browseByIndustry")}
             </h2>
             <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
@@ -292,17 +292,17 @@ export default async function Home({
                 return (
                   <div
                     key={c.id}
-                    className="flex flex-col gap-3.5 rounded-2xl border border-[#e3e6e8] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#3f6e4a] hover:shadow-[0_10px_24px_rgba(29,35,41,0.08)]"
+                    className="flex flex-col gap-3.5 rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-action hover:shadow-[0_10px_24px_rgba(29,35,41,0.08)]"
                   >
                     <Link href={`/map/profiles/${c.slug}`} className="flex flex-col gap-3.5">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#eef3ee]">
-                        {CategoryIcon && <CategoryIcon className="h-[26px] w-[26px] text-[#3f6e4a]" />}
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-action-soft">
+                        {CategoryIcon && <CategoryIcon className="h-[26px] w-[26px] text-action" />}
                       </div>
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-[17px] font-semibold leading-[1.3] text-[#1d2329]">
+                        <span className="text-[17px] font-semibold leading-[1.3] text-ink">
                           {locale === "lv" ? c.name_lv : c.name_en}
                         </span>
-                        <span className="text-lg leading-tight text-[#3f6e4a]">→</span>
+                        <span className="text-lg leading-tight text-action">→</span>
                       </div>
                     </Link>
                     {c.children.length > 0 && (
@@ -311,7 +311,7 @@ export default async function Home({
                           <Link
                             key={sub.id}
                             href={categoryMapPath(allCategories ?? [], sub.id, "profiles") ?? { pathname: "/map", query: { mode: "profiles", category: sub.id } }}
-                            className="truncate text-sm text-[#5d6670] hover:text-[#2f5538]"
+                            className="truncate text-sm text-muted hover:text-action-ink"
                           >
                             {locale === "lv" ? sub.name_lv : sub.name_en}
                           </Link>
@@ -329,12 +329,12 @@ export default async function Home({
         {listingCards.length > 0 && (
           <section className="mx-auto max-w-[1328px] px-6 pb-6 pt-14">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-              <h2 className="m-0 text-[28px] font-semibold tracking-[-0.01em] text-[#1d2329]">
+              <h2 className="m-0 text-[28px] font-semibold tracking-[-0.01em] text-ink">
                 {t("latestListings")}
               </h2>
               <Link
                 href={{ pathname: "/map", query: { mode: "sell" } }}
-                className="text-[15px] font-medium text-[#3f6e4a] hover:text-[#2f5538]"
+                className="text-[15px] font-medium text-action hover:text-action-ink"
               >
                 {t("allListings")}
               </Link>
@@ -347,8 +347,8 @@ export default async function Home({
         <section id="how" className="mx-auto max-w-[1328px] px-6 pb-6 pt-14">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="mb-2 text-sm font-medium text-[#3f6e4a]">{t("howEyebrow")}</div>
-              <h2 className="m-0 text-[32px] font-semibold tracking-[-0.01em] text-[#1d2329]">{t("howTitle")}</h2>
+              <div className="mb-2 text-sm font-medium text-action">{t("howEyebrow")}</div>
+              <h2 className="m-0 text-[32px] font-semibold tracking-[-0.01em] text-ink">{t("howTitle")}</h2>
             </div>
           </div>
           <div className="grid grid-cols-1 gap-4 min-[900px]:grid-cols-3">
@@ -366,17 +366,17 @@ export default async function Home({
 
         {/* CTA band */}
         <section className="mx-auto max-w-[1328px] px-6 pb-20 pt-14">
-          <div className="flex flex-wrap items-center justify-between gap-8 rounded-[24px] bg-[#3b5166] p-12">
+          <div className="flex flex-wrap items-center justify-between gap-8 rounded-[24px] bg-brand p-12">
             <div className="max-w-[620px]">
               <h2 className="m-0 mb-2.5 text-balance text-[30px] font-semibold tracking-[-0.01em] text-white">
                 {t("ctaTitle")}
               </h2>
-              <p className="m-0 text-base leading-[1.55] text-[#d6dee6]">{t("ctaBody")}</p>
+              <p className="m-0 text-base leading-[1.55] text-on-brand-muted">{t("ctaBody")}</p>
             </div>
             <div className="flex flex-wrap gap-2.5">
               <Link
                 href="/auth/sign-up"
-                className="rounded-[10px] bg-white px-5 py-3.5 font-semibold text-[#3b5166] transition hover:bg-[#e9eef3]"
+                className="rounded-[10px] bg-white px-5 py-3.5 font-semibold text-action transition hover:bg-action-soft"
               >
                 {t("ctaPrimary")}
               </Link>
@@ -408,13 +408,13 @@ function HowCard({
   href: Parameters<typeof Link>[0]["href"];
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-[#e3e6e8] bg-white p-7">
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eef3ee] font-semibold text-[#2f5538]">
+    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-7">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-action-soft font-semibold text-action-ink">
         {number}
       </div>
-      <h3 className="m-0 text-xl font-semibold text-[#1d2329]">{title}</h3>
-      <p className="m-0 text-[15px] leading-[1.55] text-[#5d6670]">{body}</p>
-      <Link href={href} className="mt-auto pt-2 text-[15px] font-medium text-[#3f6e4a] hover:text-[#2f5538]">
+      <h3 className="m-0 text-xl font-semibold text-ink">{title}</h3>
+      <p className="m-0 text-[15px] leading-[1.55] text-muted">{body}</p>
+      <Link href={href} className="mt-auto pt-2 text-[15px] font-medium text-action hover:text-action-ink">
         {cta}
       </Link>
     </div>
@@ -437,14 +437,14 @@ function MobileHowRow({
   return (
     <Link
       href={href}
-      className={`flex gap-3.5 p-4 ${border ? "border-b border-[#eef0f1]" : ""}`}
+      className={`flex gap-3.5 p-4 ${border ? "border-b border-line-soft" : ""}`}
     >
-      <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[10px] bg-[#eef3ee] font-semibold text-[#2f5538]">
+      <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[10px] bg-action-soft font-semibold text-action-ink">
         {number}
       </div>
       <div className="flex-1">
-        <div className="mb-[3px] text-base font-semibold text-[#1d2329]">{title}</div>
-        <div className="text-sm leading-[1.45] text-[#5d6670]">{body}</div>
+        <div className="mb-[3px] text-base font-semibold text-ink">{title}</div>
+        <div className="text-sm leading-[1.45] text-muted">{body}</div>
       </div>
     </Link>
   );

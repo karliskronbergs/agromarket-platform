@@ -19,7 +19,7 @@ export function Switch({
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-[31px] w-[51px] flex-shrink-0 items-center rounded-full transition-colors duration-200 ${
-        checked ? "bg-[#3f6e4a]" : "bg-[#e9e9eb]"
+        checked ? "bg-action" : "bg-[#e9e9eb]"
       }`}
     >
       <span

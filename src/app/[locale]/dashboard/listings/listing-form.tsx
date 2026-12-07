@@ -22,7 +22,7 @@ type ExistingImage = { id: string; url: string };
 const WEIGHT_UNIT_CATEGORY_SLUG = "seklas-un-graudi";
 
 const inputClass =
-  "rounded-xl border border-transparent bg-[#f5f6f4] px-3.5 py-3 text-base sm:text-[15px] text-[#1d2329] outline-none transition focus:border-[#3f6e4a] focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]";
+  "rounded-xl border border-transparent bg-canvas px-3.5 py-3 text-base sm:text-[15px] text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]";
 
 export function ListingForm({
   locale,
@@ -102,9 +102,9 @@ export function ListingForm({
 
   return (
     <form action={formAction} encType="multipart/form-data" className="flex flex-col gap-5">
-      <div className="flex flex-col gap-[22px] rounded-2xl border border-[#e3e6e8] bg-white p-4 sm:p-6">
+      <div className="flex flex-col gap-[22px] rounded-2xl border border-line bg-white p-4 sm:p-6">
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-[#1d2329]">{td("formWhatToDo")}</span>
+          <span className="text-sm font-medium text-ink">{td("formWhatToDo")}</span>
           <SegmentedControl
             fill={false}
             name="listingType"
@@ -115,7 +115,7 @@ export function ListingForm({
               { value: "buy", label: td("formTypeBuyTitle") },
             ]}
           />
-          <span className="text-[13px] leading-[1.45] text-[#5d6670]">
+          <span className="text-[13px] leading-[1.45] text-muted">
             {listingType === "sell" ? td("formTypeSellSub") : td("formTypeBuySub")}
           </span>
         </div>
@@ -190,11 +190,11 @@ export function ListingForm({
 
         {showCondition && (
           <Field label={t("condition")}>
-            <div className="flex w-fit gap-1 rounded-xl bg-[#f0f2f0] p-1">
+            <div className="flex w-fit gap-1 rounded-xl bg-subtle p-1">
               {CONDITION_OPTIONS.map((opt) => (
                 <label
                   key={opt.value}
-                  className="cursor-pointer rounded-[9px] px-3.5 py-2 text-sm font-medium text-[#5d6670] transition has-checked:bg-white has-checked:text-[#1d2329]"
+                  className="cursor-pointer rounded-[9px] px-3.5 py-2 text-sm font-medium text-muted transition has-checked:bg-white has-checked:text-ink"
                 >
                   <input
                     type="radio"
@@ -220,7 +220,7 @@ export function ListingForm({
               value={price}
               disabled={negotiable}
               onChange={(e) => setPrice(e.target.value)}
-              className={`${inputClass} disabled:bg-[#eceeeb] disabled:text-[#8a929a]`}
+              className={`${inputClass} disabled:bg-[#eceeeb] disabled:text-faint`}
             />
           </Field>
           {priceUnitGroup && (
@@ -249,13 +249,13 @@ export function ListingForm({
                 { value: "reservation", label: t("availabilityReservation") },
               ]}
             />
-            <span className="text-[13px] leading-[1.45] text-[#5d6670]">
+            <span className="text-[13px] leading-[1.45] text-muted">
               {availability === "immediate" ? t("availabilityImmediateHint") : t("availabilityReservationHint")}
             </span>
           </Field>
         )}
 
-        <div className="-mt-2 flex w-fit items-center gap-3 text-sm text-[#1d2329]">
+        <div className="-mt-2 flex w-fit items-center gap-3 text-sm text-ink">
           <Switch
             label={td("formNegotiable")}
             checked={negotiable}
@@ -267,23 +267,23 @@ export function ListingForm({
           <span>{td("formNegotiable")}</span>
         </div>
 
-        <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-[#1d2329]">
-          <input type="checkbox" name="plusVat" defaultChecked={initial?.plusVat} className="h-[18px] w-[18px] accent-[#3f6e4a]" />
+        <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-ink">
+          <input type="checkbox" name="plusVat" defaultChecked={initial?.plusVat} className="h-[18px] w-[18px] accent-action" />
           {t("plusVat")}
         </label>
 
         {showOrganicCertified && (
-          <label className="flex w-fit cursor-pointer items-center gap-2.5 rounded-full border border-[#d9dee2] bg-white px-3.5 py-2 transition has-checked:border-[#3f6e4a] has-checked:bg-[#eef3ee]">
+          <label className="flex w-fit cursor-pointer items-center gap-2.5 rounded-full border border-line-strong bg-white px-3.5 py-2 transition has-checked:border-action has-checked:bg-action-soft">
             <input
               type="checkbox"
               name="organicCertified"
               defaultChecked={initial?.organicCertified}
               className="peer sr-only"
             />
-            <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 border-[#d9dee2] bg-white transition-all peer-checked:border-[#3f6e4a] peer-checked:bg-[#3f6e4a]">
+            <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 border-line-strong bg-white transition-all peer-checked:border-action peer-checked:bg-action">
               <IconCheckmark className="h-3.5 w-3.5 text-white" />
             </span>
-            <span className="text-sm font-medium text-[#1d2329]">{t("organicCertified")}</span>
+            <span className="text-sm font-medium text-ink">{t("organicCertified")}</span>
           </label>
         )}
 
@@ -292,11 +292,11 @@ export function ListingForm({
         </Field>
 
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-[#1d2329]">{t("images")}</span>
+          <span className="text-sm font-medium text-ink">{t("images")}</span>
           <ImageUploader existingImages={existingImages} />
         </div>
 
-        <div className="rounded-xl bg-[#f0f2f0] px-3.5 py-3 text-[13px] leading-[1.5] text-[#4a535b]">
+        <div className="rounded-xl bg-subtle px-3.5 py-3 text-[13px] leading-[1.5] text-[#4a535b]">
           {td("formLocationNote", { address })}
         </div>
       </div>
@@ -306,14 +306,14 @@ export function ListingForm({
       <div className="sticky bottom-0 -mx-4 flex flex-wrap justify-end gap-2.5 bg-white/[0.86] px-4 py-3 shadow-[0_-1px_0_rgba(20,26,32,0.08)] backdrop-blur-[24px] backdrop-saturate-[1.8] sm:-mx-6 sm:px-6">
         <Link
           href="/dashboard/listings"
-          className="rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329] transition hover:border-[#3f6e4a]"
+          className="rounded-[10px] border border-line-strong bg-white px-[18px] py-3 text-[15px] font-medium text-ink transition hover:border-action"
         >
           {td("formCancel")}
         </Link>
         <button
           type="submit"
           disabled={isPending}
-          className="flex items-center justify-center gap-2 rounded-[10px] bg-[#3f6e4a] px-[22px] py-3 text-[15px] font-semibold text-white transition hover:bg-[#355d3e] disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-[10px] bg-action px-[22px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover disabled:opacity-60"
         >
           {isPending && <Spinner className="h-4 w-4" />}
           {listingId ? td("formSaveChanges") : td("formPublish")}
@@ -326,7 +326,7 @@ export function ListingForm({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-sm font-medium text-[#1d2329]">{label}</span>
+      <span className="text-sm font-medium text-ink">{label}</span>
       {children}
     </label>
   );

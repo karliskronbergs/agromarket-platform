@@ -102,7 +102,7 @@ export function ListingRows({
 
   return (
     <>
-      <div className="overflow-hidden rounded-2xl border border-[#e3e6e8] bg-white">
+      <div className="overflow-hidden rounded-2xl border border-line bg-white">
         {items.map((l) => (
           <ListingRow
             key={l.id}
@@ -201,26 +201,26 @@ function ListingRow({
       <div className="flex flex-wrap items-center gap-1.5">
         <span
           className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-          style={l.isSell ? { background: "#e6efe6", color: "#2f5538" } : { background: "#f5ecd9", color: "#7a5516" }}
+          style={l.isSell ? { background: "var(--color-action-soft-strong)", color: "var(--color-action-ink)" } : { background: "var(--color-accent-soft)", color: "var(--color-accent)" }}
         >
           {l.isSell ? labels.sell : labels.buy}
         </span>
         {l.reservation && (
-          <span className="rounded-full bg-[#3b5166] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+          <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-white">
             {labels.reservation}
           </span>
         )}
         <span
           className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-          style={l.active ? { background: "#eef3ee", color: "#2f5538" } : { background: "#eceeeb", color: "#5d6670" }}
+          style={l.active ? { background: "var(--color-action-soft)", color: "var(--color-action-ink)" } : { background: "#eceeeb", color: "var(--color-muted)" }}
         >
           {l.statusLabel}
         </span>
       </div>
-      <div className="text-base font-medium leading-[1.3] text-[#1d2329]">{l.title}</div>
-      <div className="text-sm text-[#5d6670]">
+      <div className="text-base font-medium leading-[1.3] text-ink">{l.title}</div>
+      <div className="text-sm text-muted">
         {l.price != null && (
-          <span className="font-semibold text-[#1d2329]">
+          <span className="font-semibold text-ink">
             €{l.price}
             {priceUnitSuffix(l.priceUnit, locale)}
             {l.plusVat ? " +PVN" : ""}
@@ -233,18 +233,18 @@ function ListingRow({
   );
 
   return (
-    <div className="relative overflow-hidden border-b border-[#eef0f1] last:border-b-0">
+    <div className="relative overflow-hidden border-b border-line-soft last:border-b-0">
       {!isWide && (
         <div className="absolute inset-y-0 right-0 flex" style={{ width: ACTIONS_WIDTH }}>
           {l.active && (
-            <div className="flex flex-1 [&>form]:h-full [&>form>button]:h-full [&>form>button]:w-full [&>form>button]:rounded-none [&>form>button]:border-0 [&>form>button]:bg-[#8a929a] [&>form>button]:text-white">
+            <div className="flex flex-1 [&>form]:h-full [&>form>button]:h-full [&>form>button]:w-full [&>form>button]:rounded-none [&>form>button]:border-0 [&>form>button]:bg-faint [&>form>button]:text-white">
               <HideButton locale={locale} listingId={l.id} />
             </div>
           )}
           <button
             type="button"
             onClick={onDelete}
-            className="flex flex-1 items-center justify-center bg-[#b3261e] text-sm font-semibold text-white"
+            className="flex flex-1 items-center justify-center bg-danger text-sm font-semibold text-white"
           >
             {labels.deleteCta}
           </button>
@@ -266,7 +266,7 @@ function ListingRow({
               <div className="flex flex-wrap gap-1.5">
                 <Link
                   href={`/dashboard/listings/${l.id}`}
-                  className="rounded-[9px] border border-[#d9dee2] bg-white px-3.5 py-2 text-sm font-medium text-[#1d2329] transition hover:border-[#3f6e4a]"
+                  className="rounded-[9px] border border-line-strong bg-white px-3.5 py-2 text-sm font-medium text-ink transition hover:border-action"
                 >
                   {labels.editListing}
                 </Link>
@@ -276,7 +276,7 @@ function ListingRow({
                 <button
                   type="button"
                   onClick={onDelete}
-                  className="rounded-[9px] border border-[#f0d4d1] bg-white px-3.5 py-2 text-sm font-medium text-[#b3261e] transition hover:bg-[#fdf3f2]"
+                  className="rounded-[9px] border border-danger-line bg-white px-3.5 py-2 text-sm font-medium text-danger transition hover:bg-danger-soft"
                 >
                   {labels.deleteCta}
                 </button>

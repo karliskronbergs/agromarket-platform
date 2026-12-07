@@ -73,10 +73,10 @@ export default async function RegionPage({ params }: { params: Promise<{ locale:
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListJsonLd) }} />
       <main className="mx-auto flex w-full max-w-[1328px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
         <div className="flex flex-col gap-2">
-          <h1 className="m-0 text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#1d2329] sm:text-[32px]">
+          <h1 className="m-0 text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[32px]">
             {t("regionTitle", { region: region.name })}
           </h1>
-          <p className="m-0 max-w-[65ch] text-[15px] text-[#5d6670]">
+          <p className="m-0 max-w-[65ch] text-[15px] text-muted">
             {t("regionDescription", { region: region.name, count: region.count })}
           </p>
         </div>
@@ -99,8 +99,8 @@ export default async function RegionPage({ params }: { params: Promise<{ locale:
         </div>
 
         {otherRegions.length > 0 && (
-          <nav aria-labelledby="other-regions" className="flex flex-col gap-3 border-t border-[#e3e6e8] pt-6">
-            <h2 id="other-regions" className="m-0 text-base font-semibold text-[#1d2329]">
+          <nav aria-labelledby="other-regions" className="flex flex-col gap-3 border-t border-line pt-6">
+            <h2 id="other-regions" className="m-0 text-base font-semibold text-ink">
               {t("otherRegions")}
             </h2>
             <div className="flex flex-wrap gap-2">
@@ -108,9 +108,9 @@ export default async function RegionPage({ params }: { params: Promise<{ locale:
                 <Link
                   key={r.code}
                   href={`/uznemumi/${r.slug}`}
-                  className="rounded-full border border-[#e3e6e8] bg-white px-3 py-1.5 text-sm text-[#1d2329] transition hover:border-[#3f6e4a]"
+                  className="rounded-full border border-line bg-white px-3 py-1.5 text-sm text-ink transition hover:border-action"
                 >
-                  {r.name} <span className="text-[#8a929a]">({r.count})</span>
+                  {r.name} <span className="text-faint">({r.count})</span>
                 </Link>
               ))}
             </div>

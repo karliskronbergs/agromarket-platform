@@ -25,12 +25,12 @@ export function AutoRenewCheckbox({
   }
 
   return (
-    <label className="flex items-center gap-1.5 rounded-[9px] border border-[#d9dee2] bg-white px-3.5 py-2 text-sm font-medium text-[#1d2329]">
+    <label className="flex items-center gap-1.5 rounded-[9px] border border-line-strong bg-white px-3.5 py-2 text-sm font-medium text-ink">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => toggle(e.target.checked)}
-        className="h-4 w-4 accent-[#3f6e4a]"
+        className="h-4 w-4 accent-action"
       />
       {t("autoRenew")}
     </label>

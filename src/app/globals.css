@@ -1,33 +1,44 @@
 @import "tailwindcss";
 
+/* Colour tokens. One role per colour family -- use these classes
+   (bg-brand, text-action, border-line, ...) instead of hex values:
+     brand   = identity & structure: header, footer, dark banners, map panel
+     action  = "press here": primary buttons, links, active filters, focus
+     accent  = warm wheat/amber: "Pērk" (wanted) and "Rezervācijai" badges
+   Neutrals (ink/muted/faint, line, canvas) carry everything else. */
 :root {
   --background: #f5f6f4;
   --foreground: #1d2329;
 
-  /* Design tokens — design_handoff_v2/README.md "Design tokens" */
-  --color-brand-blue: #3b5166;
-  --color-brand-blue-dark: #2f4254;
-  --color-brand-green: #3f6e4a;
-  --color-brand-green-hover: #355d3e;
-  --color-brand-green-text: #2f5538;
-  --color-tint-green: #eef3ee;
-  --color-tint-green-strong: #e6efe6;
-  --color-tint-buy: #f5ecd9;
-  --color-tint-buy-text: #7a5516;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #f0f2f0;
+  --color-brand: #3b5166;
+  --color-brand-dark: #2f4254;
+  --color-on-brand-muted: #d6dee6;
+
+  --color-action: #3f6e4a;
+  --color-action-hover: #355d3e;
+  --color-action-ink: #2f5538; /* green text on a light green tint */
+  --color-action-soft: #eef3ee;
+  --color-action-soft-strong: #e6efe6;
+
+  --color-accent: #7a5516;
+  --color-accent-soft: #f5ecd9;
+
   --color-ink: #1d2329;
   --color-muted: #5d6670;
-  --color-placeholder: #8a929a;
-  --color-border-card: #e3e6e8;
-  --color-border-input: #d9dee2;
-  --color-border-row: #eef0f1;
-  --color-avatar-bg: #e4eaf0;
-  --color-avatar-text: #3b5166;
-  --color-on-blue: #ffffff;
-  --color-on-blue-muted: #d6dee6;
-  --color-marker: #3f6e4a;
-  --color-marker-selected: #3b5166;
+  --color-faint: #8a929a;
+
+  --color-line: #e3e6e8;
+  --color-line-strong: #d9dee2; /* inputs, outlined buttons */
+  --color-line-soft: #eef0f1; /* table rows */
+
+  --color-canvas: #f5f6f4;
+  --color-subtle: #f0f2f0;
+  --color-avatar: #e4eaf0;
+  --color-map-bg: #e8ece6;
+
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdf3f2;
+  --color-danger-line: #f0d4d1;
 
   --shadow-card-hover: 0 10px 24px rgba(29, 35, 41, 0.08);
   --shadow-floating-card: 0 6px 20px rgba(29, 35, 41, 0.12);
@@ -37,29 +48,29 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-brand-blue: var(--color-brand-blue);
-  --color-brand-blue-dark: var(--color-brand-blue-dark);
-  --color-brand-green: var(--color-brand-green);
-  --color-brand-green-hover: var(--color-brand-green-hover);
-  --color-brand-green-text: var(--color-brand-green-text);
-  --color-tint-green: var(--color-tint-green);
-  --color-tint-green-strong: var(--color-tint-green-strong);
-  --color-tint-buy: var(--color-tint-buy);
-  --color-tint-buy-text: var(--color-tint-buy-text);
-  --color-surface: var(--color-surface);
-  --color-surface-subtle: var(--color-surface-subtle);
+  --color-brand: var(--color-brand);
+  --color-brand-dark: var(--color-brand-dark);
+  --color-on-brand-muted: var(--color-on-brand-muted);
+  --color-action: var(--color-action);
+  --color-action-hover: var(--color-action-hover);
+  --color-action-ink: var(--color-action-ink);
+  --color-action-soft: var(--color-action-soft);
+  --color-action-soft-strong: var(--color-action-soft-strong);
+  --color-accent: var(--color-accent);
+  --color-accent-soft: var(--color-accent-soft);
   --color-ink: var(--color-ink);
   --color-muted: var(--color-muted);
-  --color-placeholder: var(--color-placeholder);
-  --color-border-card: var(--color-border-card);
-  --color-border-input: var(--color-border-input);
-  --color-border-row: var(--color-border-row);
-  --color-avatar-bg: var(--color-avatar-bg);
-  --color-avatar-text: var(--color-avatar-text);
-  --color-on-blue: var(--color-on-blue);
-  --color-on-blue-muted: var(--color-on-blue-muted);
-  --color-marker: var(--color-marker);
-  --color-marker-selected: var(--color-marker-selected);
+  --color-faint: var(--color-faint);
+  --color-line: var(--color-line);
+  --color-line-strong: var(--color-line-strong);
+  --color-line-soft: var(--color-line-soft);
+  --color-canvas: var(--color-canvas);
+  --color-subtle: var(--color-subtle);
+  --color-avatar: var(--color-avatar);
+  --color-map-bg: var(--color-map-bg);
+  --color-danger: var(--color-danger);
+  --color-danger-soft: var(--color-danger-soft);
+  --color-danger-line: var(--color-danger-line);
   --shadow-card-hover: var(--shadow-card-hover);
   --shadow-floating-card: var(--shadow-floating-card);
   --shadow-floating-button: var(--shadow-floating-button);
@@ -69,6 +80,17 @@
 
 html {
   overscroll-behavior-y: none;
+}
+
+/* Keyboard focus: one green outline everywhere (green = action). Inputs
+   keep their own focus:border-action instead. */
+:where(a, button, summary, [role="button"], [role="tab"], [tabindex]):focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 2px;
+}
+/* Green barely shows on the blue header/footer/banners -- white there. */
+:where(header, footer, .bg-brand, .bg-brand-dark) :where(a, button, summary, [role="button"], [role="tab"], [tabindex]):focus-visible {
+  outline-color: #ffffff;
 }
 
 body {

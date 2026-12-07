@@ -83,7 +83,7 @@ export function MachineryFilterPanel({
                 onApply({ ...filters, manufacturer: manufacturer.trim() || undefined });
                 close();
               }}
-              className="rounded-[10px] bg-[#3f6e4a] py-2.5 text-sm font-semibold text-white transition hover:bg-[#355d3e]"
+              className="rounded-[10px] bg-action py-2.5 text-sm font-semibold text-white transition hover:bg-action-hover"
             >
               {labels.apply}
             </button>
@@ -107,7 +107,7 @@ export function MachineryFilterPanel({
                 onApply({ ...filters, model: model.trim() || undefined });
                 close();
               }}
-              className="rounded-[10px] bg-[#3f6e4a] py-2.5 text-sm font-semibold text-white transition hover:bg-[#355d3e]"
+              className="rounded-[10px] bg-action py-2.5 text-sm font-semibold text-white transition hover:bg-action-hover"
             >
               {labels.apply}
             </button>
@@ -174,7 +174,7 @@ export function MachineryFilterPanel({
                 onApply({ ...filters, priceMin: priceMin || undefined, priceMax: priceMax || undefined });
                 close();
               }}
-              className="rounded-[10px] bg-[#3f6e4a] py-2.5 text-sm font-semibold text-white transition hover:bg-[#355d3e]"
+              className="rounded-[10px] bg-action py-2.5 text-sm font-semibold text-white transition hover:bg-action-hover"
             >
               {labels.apply}
             </button>
@@ -186,7 +186,7 @@ export function MachineryFilterPanel({
         <button
           type="button"
           onClick={onClear}
-          className="flex flex-shrink-0 snap-start items-center gap-1 rounded-full px-3 py-2 text-sm font-medium text-[#8a929a] transition hover:text-[#1d2329]"
+          className="flex flex-shrink-0 snap-start items-center gap-1 rounded-full px-3 py-2 text-sm font-medium text-faint transition hover:text-ink"
         >
           <IconClose className="h-3.5 w-3.5" />
           {labels.clearFilters}

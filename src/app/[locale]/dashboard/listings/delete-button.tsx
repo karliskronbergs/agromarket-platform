@@ -15,7 +15,7 @@ export function DeleteButton({ locale, listingId, title }: { locale: string; lis
       text={t("deleteListingText", { title })}
       cta={t("deleteListingCta")}
       cancelLabel={t("modalCancel")}
-      triggerClassName="rounded-[9px] border border-[#f0d4d1] bg-white px-3.5 py-2 text-sm font-medium text-[#b3261e] transition hover:bg-[#fdf3f2]"
+      triggerClassName="rounded-[9px] border border-danger-line bg-white px-3.5 py-2 text-sm font-medium text-danger transition hover:bg-danger-soft"
       triggerLabel={t("deleteListingCta")}
     />
   );

@@ -81,13 +81,13 @@ export function ContactReveal({
         // "+371 28•• ••••  Rādīt" -- the masked number itself, then a light
         // hint that it's clickable.
         <span className="inline-flex items-baseline gap-2.5 whitespace-nowrap">
-          <span aria-hidden="true" className="font-semibold tracking-[0.02em] text-[#1d2329]">
+          <span aria-hidden="true" className="font-semibold tracking-[0.02em] text-ink">
             {maskedPhone}
           </span>
-          <span className="text-[14px] font-normal text-[#8a929a] transition group-hover:text-[#3f6e4a]">{label}</span>
+          <span className="text-[14px] font-normal text-faint transition group-hover:text-action">{label}</span>
         </span>
       ) : (
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-[#2f5538]">
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-action-ink">
           <IconPhone className="h-4 w-4 flex-shrink-0" />
           {label}
         </span>

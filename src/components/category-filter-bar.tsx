@@ -21,7 +21,7 @@ import type { MapMode } from "@/components/map-view";
 const chipClass = (active: boolean, hasIcon: boolean) =>
   `flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full text-[13px] font-medium transition active:scale-95 ${
     hasIcon ? "py-[7px] pl-[10px] pr-3" : "px-3 py-[7px]"
-  } ${active ? "bg-[#3f6e4a] text-white" : "bg-black/[0.06] text-[#1d2329]"}`;
+  } ${active ? "bg-action text-white" : "bg-black/[0.06] text-ink"}`;
 
 // MAP_PANEL_SPEC.md "2.5": a round checkbox for "Visas apakškategorijas",
 // a rounded-square one for every real subcategory row underneath it.
@@ -30,7 +30,7 @@ function Checkbox({ checked, square }: { checked: boolean; square?: boolean }) {
     <span
       className={`flex h-5 w-5 flex-shrink-0 items-center justify-center transition-all ${
         square ? "rounded-[6px]" : "rounded-full"
-      } ${checked ? "bg-[#3f6e4a]" : "bg-transparent shadow-[inset_0_0_0_1.5px_#c3c9ce]"}`}
+      } ${checked ? "bg-action" : "bg-transparent shadow-[inset_0_0_0_1.5px_#c3c9ce]"}`}
     >
       <IconCheckmark className={`h-3.5 w-3.5 text-white ${checked ? "opacity-100" : "opacity-0"}`} />
     </span>
@@ -188,10 +188,10 @@ function RootChip({
               className="flex flex-col overflow-hidden rounded-[18px] bg-white/[0.94] shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_0_0_1px_rgba(20,26,32,0.06),0_18px_48px_rgba(20,26,32,0.22)] backdrop-blur-[24px] backdrop-saturate-[1.8]"
             >
               <div className="flex flex-shrink-0 items-center gap-2 px-3 pb-2 pt-3">
-                {CategoryIcon && <CategoryIcon className="h-[22px] w-[22px] flex-shrink-0 text-[#1d2329]" />}
-                <span className="flex-1 truncate text-[15px] font-semibold text-[#1d2329]">{label(root)}</span>
+                {CategoryIcon && <CategoryIcon className="h-[22px] w-[22px] flex-shrink-0 text-ink" />}
+                <span className="flex-1 truncate text-[15px] font-semibold text-ink">{label(root)}</span>
                 {draft.size > 0 && (
-                  <button type="button" onClick={() => setDraft(new Set())} className="text-[13px] font-medium text-[#3f6e4a]">
+                  <button type="button" onClick={() => setDraft(new Set())} className="text-[13px] font-medium text-action">
                     {t("clearFilters")}
                   </button>
                 )}
@@ -201,13 +201,13 @@ function RootChip({
                   type="button"
                   onClick={() => setDraft(new Set())}
                   className={`flex w-full items-center justify-between gap-2 rounded-xl px-[10px] py-[11px] text-left text-[15px] transition ${
-                    draft.size === 0 ? "bg-[#eef3ee] font-medium text-[#1d2329]" : "text-[#1d2329] hover:bg-black/[0.03]"
+                    draft.size === 0 ? "bg-action-soft font-medium text-ink" : "text-ink hover:bg-black/[0.03]"
                   }`}
                 >
                   <span>{t("allSubcategories")}</span>
                   <Checkbox checked={draft.size === 0} />
                 </button>
-                <div className="my-1 h-px bg-[#eef0f1]" />
+                <div className="my-1 h-px bg-line-soft" />
                 {flatDescendants.map(({ node: child, depth }) => {
                   const checked = draft.has(child.id);
                   const count = counts[child.id] ?? 0;
@@ -225,12 +225,12 @@ function RootChip({
                         })
                       }
                       className={`flex w-full items-center justify-between gap-2 rounded-xl py-[11px] pr-[10px] text-left text-[15px] transition ${
-                        checked ? "bg-[#eef3ee] font-medium text-[#1d2329]" : "text-[#1d2329] hover:bg-black/[0.03]"
+                        checked ? "bg-action-soft font-medium text-ink" : "text-ink hover:bg-black/[0.03]"
                       }`}
                     >
                       <span className="truncate">{label(child)}</span>
                       <span className="flex flex-shrink-0 items-center gap-2">
-                        <span className="text-[13px] [font-variant-numeric:tabular-nums] text-[#8a929a]">{count}</span>
+                        <span className="text-[13px] [font-variant-numeric:tabular-nums] text-faint">{count}</span>
                         <Checkbox checked={checked} square />
                       </span>
                     </button>
@@ -244,7 +244,7 @@ function RootChip({
                     onSelect(root.id, Array.from(draft));
                     close();
                   }}
-                  className="w-full rounded-xl bg-[#3f6e4a] px-4 py-3 text-[15px] font-semibold text-white transition hover:bg-[#355d3e]"
+                  className="w-full rounded-xl bg-action px-4 py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover"
                 >
                   {showResultsText}
                 </button>
@@ -391,7 +391,7 @@ export function CategoryFilterBar({
           type="button"
           onClick={() => step(-1)}
           aria-label="Iepriekšējās kategorijas"
-          className="absolute left-2 top-1/2 hidden h-[30px] w-[30px] -translate-y-1/2 items-center justify-center rounded-full bg-white/[0.92] text-[#1d2329] shadow-[0_1px_2px_rgba(20,26,32,0.1),0_4px_12px_rgba(20,26,32,0.12)] backdrop-blur-[12px] transition active:scale-90 min-[900px]:flex"
+          className="absolute left-2 top-1/2 hidden h-[30px] w-[30px] -translate-y-1/2 items-center justify-center rounded-full bg-white/[0.92] text-ink shadow-[0_1px_2px_rgba(20,26,32,0.1),0_4px_12px_rgba(20,26,32,0.12)] backdrop-blur-[12px] transition active:scale-90 min-[900px]:flex"
         >
           <IconChevronLeft className="h-3 w-3" />
         </button>
@@ -401,7 +401,7 @@ export function CategoryFilterBar({
           type="button"
           onClick={() => step(1)}
           aria-label="Vairāk kategoriju"
-          className="absolute right-2 top-1/2 hidden h-[30px] w-[30px] -translate-y-1/2 items-center justify-center rounded-full bg-white/[0.92] text-[#1d2329] shadow-[0_1px_2px_rgba(20,26,32,0.1),0_4px_12px_rgba(20,26,32,0.12)] backdrop-blur-[12px] transition active:scale-90 min-[900px]:flex"
+          className="absolute right-2 top-1/2 hidden h-[30px] w-[30px] -translate-y-1/2 items-center justify-center rounded-full bg-white/[0.92] text-ink shadow-[0_1px_2px_rgba(20,26,32,0.1),0_4px_12px_rgba(20,26,32,0.12)] backdrop-blur-[12px] transition active:scale-90 min-[900px]:flex"
         >
           <IconChevronLeft className="h-3 w-3 rotate-180" />
         </button>

@@ -24,14 +24,14 @@ export function MapSearchBar({
       }}
       className="flex w-full flex-1 items-center gap-2 rounded-[14px] bg-black/[0.06] py-0 pl-[14px] pr-1.5"
     >
-      <IconSearch className="h-[18px] w-[18px] flex-shrink-0 text-[#5d6670]" />
+      <IconSearch className="h-[18px] w-[18px] flex-shrink-0 text-muted" />
       <input
         type="text"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         onFocus={onFocus}
         placeholder={placeholder}
-        className="min-w-0 flex-1 border-0 bg-transparent px-1 py-3 text-base leading-[20px] text-[#1d2329] outline-none"
+        className="min-w-0 flex-1 border-0 bg-transparent px-1 py-3 text-base leading-[20px] text-ink outline-none"
       />
       {draft && (
         <button
@@ -40,7 +40,7 @@ export function MapSearchBar({
             setDraft("");
             onSearch("");
           }}
-          className="flex-shrink-0 px-1.5 text-[#8a929a] transition hover:text-[#1d2329]"
+          className="flex-shrink-0 px-1.5 text-faint transition hover:text-ink"
           aria-label="Clear"
         >
           <IconClose className="h-4 w-4" />

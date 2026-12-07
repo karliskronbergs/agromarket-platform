@@ -44,10 +44,10 @@ export function MobileNavMenu({
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const itemClass = "rounded-xl px-3.5 py-3 text-base font-medium text-[#1d2329]";
+  const itemClass = "rounded-xl px-3.5 py-3 text-base font-medium text-ink";
   // design_handoff_v2/Lauks24 Fluid.dc.html "menuItems": the current page
   // is bold + green here, not a background tint like the desktop nav.
-  const activeItemClass = "rounded-xl px-3.5 py-3 text-base font-semibold text-[#2f5538]";
+  const activeItemClass = "rounded-xl px-3.5 py-3 text-base font-semibold text-action-ink";
 
   return (
     <>
@@ -98,7 +98,7 @@ export function MobileNavMenu({
 
             {loggedIn ? (
               <>
-                <div className="my-1 h-px bg-[#e3e6e8]" />
+                <div className="my-1 h-px bg-line" />
                 <Link href="/dashboard" onClick={() => setOpen(false)} className={itemClass}>
                   {labels.myProfile}
                 </Link>
@@ -115,7 +115,7 @@ export function MobileNavMenu({
                   )}
                 </Link>
                 <form action={signOutAction}>
-                  <button type="submit" className={`w-full text-left text-[#5d6670] ${itemClass}`}>
+                  <button type="submit" className={`w-full text-left text-muted ${itemClass}`}>
                     {labels.signOut}
                   </button>
                 </form>
@@ -132,7 +132,7 @@ export function MobileNavMenu({
                 <Link
                   href="/auth/sign-up"
                   onClick={() => setOpen(false)}
-                  className="mt-1.5 rounded-xl bg-[#3f6e4a] py-3.5 text-center text-base font-semibold text-white"
+                  className="mt-1.5 rounded-xl bg-action py-3.5 text-center text-base font-semibold text-white"
                 >
                   {labels.createProfile}
                 </Link>

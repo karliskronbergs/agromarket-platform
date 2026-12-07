@@ -75,7 +75,7 @@ export function ProfileMediaEditor({
           onClick={() => avatarInputRef.current?.click()}
           className="group relative -mt-10 h-20 w-20 flex-shrink-0 overflow-hidden rounded-full border-4 border-white sm:-mt-12 sm:h-24 sm:w-24"
         >
-          <div className={`h-full w-full ${avatarPreview ? "bg-white" : "bg-[#3b5166]"}`}>
+          <div className={`h-full w-full ${avatarPreview ? "bg-white" : "bg-brand"}`}>
             {avatarPreview ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={avatarPreview} alt="" className="h-full w-full object-cover" />
@@ -100,7 +100,7 @@ export function ProfileMediaEditor({
           onChange={(e) => onPick(e, setAvatarPreview)}
         />
         <div className="pb-1">
-          <div className="text-xl font-semibold tracking-[-0.01em] text-[#1d2329] sm:text-2xl">
+          <div className="text-xl font-semibold tracking-[-0.01em] text-ink sm:text-2xl">
             {businessName || namePlaceholder}
           </div>
         </div>

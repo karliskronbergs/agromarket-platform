@@ -55,7 +55,7 @@ export function BackBar({
       <div className="mx-auto max-w-[1328px] px-2.5 py-2 sm:px-6">
         <Link
           href={href}
-          className="inline-flex items-center gap-1 rounded-full py-1.5 pl-2 pr-3.5 text-sm font-medium text-[#3f6e4a] hover:bg-[#eef3ee]"
+          className="inline-flex items-center gap-1 rounded-full py-1.5 pl-2 pr-3.5 text-sm font-medium text-action hover:bg-action-soft"
         >
           <IconChevronLeft className="h-4 w-4" />
           {label}

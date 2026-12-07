@@ -50,8 +50,8 @@ export function ConfirmButton({
                 transition={reducedMotion ? fadeTransition : springDefault}
                 className="pointer-events-auto flex w-full flex-col gap-3 rounded-t-[22px] bg-white p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] shadow-[0_-8px_30px_rgba(20,26,32,0.18)] sm:w-[380px] sm:rounded-[18px] sm:p-6 sm:pb-6 sm:shadow-[0_20px_50px_rgba(29,35,41,0.25)]"
               >
-                <div className="text-base font-semibold text-[#1d2329]">{title}</div>
-                <p className="m-0 text-sm leading-[1.5] text-[#5d6670]">{text}</p>
+                <div className="text-base font-semibold text-ink">{title}</div>
+                <p className="m-0 text-sm leading-[1.5] text-muted">{text}</p>
                 <form
                   action={async () => {
                     setOpen(false);
@@ -60,7 +60,7 @@ export function ConfirmButton({
                 >
                   <button
                     type="submit"
-                    className="w-full rounded-[12px] bg-[#b3261e] py-3.5 text-[15px] font-semibold text-white hover:bg-[#962019]"
+                    className="w-full rounded-[12px] bg-danger py-3.5 text-[15px] font-semibold text-white hover:bg-[#962019]"
                   >
                     {cta}
                   </button>
@@ -68,7 +68,7 @@ export function ConfirmButton({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="w-full rounded-[12px] py-3.5 text-[15px] font-medium text-[#5d6670]"
+                  className="w-full rounded-[12px] py-3.5 text-[15px] font-medium text-muted"
                 >
                   {cancelLabel}
                 </button>

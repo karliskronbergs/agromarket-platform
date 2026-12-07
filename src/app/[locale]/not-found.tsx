@@ -26,12 +26,12 @@ export default function NotFound() {
 
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center gap-4 px-6 py-20 text-center">
-      <p className="text-sm font-semibold uppercase tracking-wide text-[#8a929a]">404</p>
-      <h1 className="text-2xl font-semibold text-[#1d2329]">{t("title")}</h1>
-      <p className="text-[15px] text-[#5d6670]">{t("body")}</p>
+      <p className="text-sm font-semibold uppercase tracking-wide text-faint">404</p>
+      <h1 className="text-2xl font-semibold text-ink">{t("title")}</h1>
+      <p className="text-[15px] text-muted">{t("body")}</p>
       <Link
         href="/"
-        className="mt-2 rounded-[10px] bg-[#3f6e4a] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#345a3d]"
+        className="mt-2 rounded-[10px] bg-action px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#345a3d]"
       >
         {t("cta")}
       </Link>

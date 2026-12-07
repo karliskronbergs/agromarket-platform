@@ -6,7 +6,7 @@ import { IconChevronDown, IconCheckmark } from "@/components/icons";
 
 export function optionClass(active: boolean) {
   return `rounded-lg px-3 py-2 text-left text-sm transition ${
-    active ? "bg-[#eef3ee] font-medium text-[#1d2329]" : "text-[#5d6670] hover:bg-[#f5f6f4]"
+    active ? "bg-action-soft font-medium text-ink" : "text-muted hover:bg-canvas"
   }`;
 }
 
@@ -26,15 +26,15 @@ export function CheckboxPill({
       aria-pressed={checked}
       className={`flex flex-shrink-0 snap-start items-center gap-2.5 rounded-full border px-3.5 py-2 text-sm font-medium shadow-sm transition-all ${
         checked
-          ? "border-[#3f6e4a] bg-[#eef3ee] text-[#2f5538]"
-          : "border-[#e3e6e8] bg-white text-[#5d6670] hover:border-[#3f6e4a]/50 hover:bg-[#f5f6f4]"
+          ? "border-action bg-action-soft text-action-ink"
+          : "border-line bg-white text-muted hover:border-action/50 hover:bg-canvas"
       }`}
     >
       <span
         className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition-all ${
           checked
-            ? "border-[#3f6e4a] bg-[#3f6e4a] shadow-[0_1px_3px_rgba(63,110,74,0.5)]"
-            : "border-[#d9dee2] bg-white"
+            ? "border-action bg-action shadow-[0_1px_3px_rgba(63,110,74,0.5)]"
+            : "border-line-strong bg-white"
         }`}
       >
         <IconCheckmark
@@ -49,7 +49,7 @@ export function CheckboxPill({
 }
 
 export const filterFieldClass =
-  "w-full rounded-lg border border-transparent bg-[#f5f6f4] px-3 py-2 text-base sm:text-sm text-[#1d2329] outline-none transition focus:border-[#3f6e4a] focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]";
+  "w-full rounded-lg border border-transparent bg-canvas px-3 py-2 text-base sm:text-sm text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]";
 
 export function FilterPill({
   label,
@@ -127,13 +127,13 @@ export function FilterPill({
           icon
             ? `relative flex h-9 w-9 flex-shrink-0 snap-start items-center justify-center rounded-full border transition ${
                 active
-                  ? "border-[#3f6e4a] bg-[#eef3ee] text-[#3f6e4a]"
-                  : "border-[#e3e6e8] bg-white text-[#5d6670] hover:border-[#3f6e4a]/50 hover:text-[#3f6e4a]"
+                  ? "border-action bg-action-soft text-action"
+                  : "border-line bg-white text-muted hover:border-action/50 hover:text-action"
               }`
             : `flex flex-shrink-0 snap-start items-center gap-1 rounded-full border px-3.5 py-2 text-sm font-medium shadow-sm transition ${
                 active
-                  ? "border-[#3f6e4a] bg-[#eef3ee] text-[#1d2329]"
-                  : "border-[#e3e6e8] bg-white text-[#5d6670] hover:border-[#3f6e4a]"
+                  ? "border-action bg-action-soft text-ink"
+                  : "border-line bg-white text-muted hover:border-action"
               }`
         }
       >
@@ -141,7 +141,7 @@ export function FilterPill({
           <>
             {icon}
             {active && (
-              <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-[#3f6e4a]" />
+              <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-action" />
             )}
           </>
         ) : (
@@ -165,7 +165,7 @@ export function FilterPill({
               zIndex: 1100,
             }}
             data-popover-panel
-            className="overflow-y-auto overscroll-contain rounded-xl border border-[#e3e6e8] bg-white p-3 shadow-lg"
+            className="overflow-y-auto overscroll-contain rounded-xl border border-line bg-white p-3 shadow-lg"
           >
             {children(close)}
           </div>,

@@ -44,16 +44,16 @@ export async function AuthShell({
           />
 
           <div>
-            <h1 className="m-0 mb-1.5 text-[26px] font-semibold tracking-[-0.01em] text-[#1d2329] sm:text-[28px]">
+            <h1 className="m-0 mb-1.5 text-[26px] font-semibold tracking-[-0.01em] text-ink sm:text-[28px]">
               {title}
             </h1>
-            <p className="m-0 text-[15px] text-[#5d6670]">{subtitle}</p>
+            <p className="m-0 text-[15px] text-muted">{subtitle}</p>
           </div>
 
           {children}
 
           {mode === "signup" && (
-            <div className="flex flex-col gap-3 rounded-2xl bg-[#3b5166] p-[18px] text-white sm:hidden">
+            <div className="flex flex-col gap-3 rounded-2xl bg-brand p-[18px] text-white sm:hidden">
               <div className="text-[15px] font-semibold">{t("featuresTitle")}</div>
               {features.map((f, i) => (
                 <div key={i} className="flex gap-2.5 text-sm leading-[1.4]">
@@ -66,20 +66,20 @@ export async function AuthShell({
             </div>
           )}
 
-          <p className="text-center text-sm text-[#5d6670]">
+          <p className="text-center text-sm text-muted">
             {mode === "login" ? (
               <>
-                {t("noAccount")} <Link href="/auth/sign-up" className="font-medium text-[#3f6e4a]">{t("signUpCta")}</Link>
+                {t("noAccount")} <Link href="/auth/sign-up" className="font-medium text-action">{t("signUpCta")}</Link>
               </>
             ) : (
               <>
-                {t("haveAccount")} <Link href="/auth/login" className="font-medium text-[#3f6e4a]">{t("signInCta")}</Link>
+                {t("haveAccount")} <Link href="/auth/login" className="font-medium text-action">{t("signInCta")}</Link>
               </>
             )}
           </p>
         </div>
 
-        <div className="hidden flex-col gap-6 bg-[#3b5166] p-10 text-white sm:flex">
+        <div className="hidden flex-col gap-6 bg-brand p-10 text-white sm:flex">
           {logoUrl ? (
             <Image src={logoUrl} alt="lauks24.lv" width={140} height={30} className="h-[30px] w-auto self-start" />
           ) : (
@@ -94,7 +94,7 @@ export async function AuthShell({
                 </span>
                 <div>
                   <div className="mb-0.5 font-semibold">{f.title}</div>
-                  <div className="text-sm leading-[1.5] text-[#d6dee6]">{f.body}</div>
+                  <div className="text-sm leading-[1.5] text-on-brand-muted">{f.body}</div>
                 </div>
               </div>
             ))}

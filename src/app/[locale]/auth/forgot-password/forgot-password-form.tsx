@@ -8,7 +8,7 @@ import { TurnstileWidget } from "@/components/turnstile-widget";
 import { requestPasswordReset, type AuthState } from "../actions";
 
 const inputClass =
-  "rounded-xl border border-transparent bg-[#f5f6f4] px-3.5 py-3 text-base sm:text-[15px] text-[#1d2329] outline-none transition focus:border-[#3f6e4a] focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]";
+  "rounded-xl border border-transparent bg-canvas px-3.5 py-3 text-base sm:text-[15px] text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]";
 
 export function ForgotPasswordForm({ locale }: { locale: string }) {
   const t = useTranslations("Auth");
@@ -20,8 +20,8 @@ export function ForgotPasswordForm({ locale }: { locale: string }) {
   if (state.success) {
     return (
       <div className="flex flex-col items-center gap-4 text-center">
-        <p className="text-sm text-[#3f6e4a]">{t("resetEmailSent")}</p>
-        <Link href="/auth/login" className="text-sm font-medium text-[#3f6e4a]">
+        <p className="text-sm text-action">{t("resetEmailSent")}</p>
+        <Link href="/auth/login" className="text-sm font-medium text-action">
           {t("signInCta")}
         </Link>
       </div>
@@ -31,7 +31,7 @@ export function ForgotPasswordForm({ locale }: { locale: string }) {
   return (
     <form action={formAction} className="flex w-full flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="email" className="text-sm font-medium text-[#1d2329]">
+        <label htmlFor="email" className="text-sm font-medium text-ink">
           {t("email")}
         </label>
         <input id="email" name="email" type="email" required className={inputClass} />
@@ -41,13 +41,13 @@ export function ForgotPasswordForm({ locale }: { locale: string }) {
       <button
         type="submit"
         disabled={isPending}
-        className="flex items-center justify-center gap-2 rounded-[10px] bg-[#3f6e4a] px-6 py-3.5 text-base font-semibold text-white transition hover:bg-[#355d3e] disabled:opacity-60"
+        className="flex items-center justify-center gap-2 rounded-[10px] bg-action px-6 py-3.5 text-base font-semibold text-white transition hover:bg-action-hover disabled:opacity-60"
       >
         {isPending && <Spinner className="h-4 w-4" />}
         {t("sendResetLink")}
       </button>
-      <p className="text-center text-sm text-[#5d6670]">
-        <Link href="/auth/login" className="font-medium text-[#3f6e4a]">
+      <p className="text-center text-sm text-muted">
+        <Link href="/auth/login" className="font-medium text-action">
           {t("signInCta")}
         </Link>
       </p>

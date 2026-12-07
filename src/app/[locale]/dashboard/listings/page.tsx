@@ -116,12 +116,12 @@ export default async function ListingsPage({
       />
 
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="m-0 text-2xl font-semibold tracking-[-0.01em] text-[#1d2329] sm:text-[30px]">
+        <h1 className="m-0 text-2xl font-semibold tracking-[-0.01em] text-ink sm:text-[30px]">
           {t("myListingsTitle")}
         </h1>
         <Link
           href="/dashboard/listings/new"
-          className="hidden rounded-[10px] bg-[#3f6e4a] px-[18px] py-3 text-[15px] font-semibold text-white transition hover:bg-[#355d3e] sm:inline-block"
+          className="hidden rounded-[10px] bg-action px-[18px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover sm:inline-block"
         >
           {t("addListing")}
         </Link>
@@ -139,12 +139,12 @@ export default async function ListingsPage({
 
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[#c9d0d5] bg-white p-10 text-center">
-          <div className="text-[17px] font-semibold text-[#1d2329]">
+          <div className="text-[17px] font-semibold text-ink">
             {all.length === 0 ? t("noListingsTitle") : t("noListingsInFilter")}
           </div>
           <Link
             href="/dashboard/listings/new"
-            className="rounded-[10px] bg-[#3f6e4a] px-[18px] py-3 text-[15px] font-semibold text-white transition hover:bg-[#355d3e]"
+            className="rounded-[10px] bg-action px-[18px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover"
           >
             {t("addListing")}
           </Link>

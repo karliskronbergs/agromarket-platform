@@ -29,7 +29,7 @@ export async function MessageSellerButton({
     return (
       <Link
         href={returnPath ? { pathname: "/auth/login", query: { next: `/${locale}${returnPath}` } } : "/auth/login"}
-        className={`flex w-full items-center justify-center whitespace-nowrap rounded-[10px] border border-[#d9dee2] py-3.5 text-base font-medium text-[#1d2329] ${compact ? "px-3" : "px-4"}`}
+        className={`flex w-full items-center justify-center whitespace-nowrap rounded-[10px] border border-line-strong py-3.5 text-base font-medium text-ink ${compact ? "px-3" : "px-4"}`}
       >
         {compact ? t("messageSeller") : t("loginToMessage")}
       </Link>
@@ -42,7 +42,7 @@ export async function MessageSellerButton({
     <form action={boundStart}>
       <button
         type="submit"
-        className="flex w-full items-center justify-center rounded-[10px] bg-[#3f6e4a] px-4 py-3.5 text-base font-semibold text-white transition hover:bg-[#355d3e]"
+        className="flex w-full items-center justify-center rounded-[10px] bg-action px-4 py-3.5 text-base font-semibold text-white transition hover:bg-action-hover"
       >
         {t("messageSeller")}
       </button>

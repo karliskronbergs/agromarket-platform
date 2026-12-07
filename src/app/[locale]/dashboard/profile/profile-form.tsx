@@ -16,7 +16,7 @@ type Category = CategoryRow;
 type Attribute = AttributeInfo & { id: string };
 
 const inputClass =
-  "rounded-xl border border-transparent bg-[#f5f6f4] px-3.5 py-3 text-base sm:text-[15px] text-[#1d2329] outline-none transition focus:border-[#3f6e4a] focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]";
+  "rounded-xl border border-transparent bg-canvas px-3.5 py-3 text-base sm:text-[15px] text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]";
 
 export function ProfileForm({
   locale,
@@ -57,7 +57,7 @@ export function ProfileForm({
 
   return (
     <form action={formAction} encType="multipart/form-data" className="flex flex-col gap-5">
-      <div className="flex flex-col gap-5 rounded-2xl border border-[#e3e6e8] bg-white p-4 sm:p-6">
+      <div className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-4 sm:p-6">
         <ProfileMediaEditor
           businessName={businessName}
           namePlaceholder={t("businessName")}
@@ -104,7 +104,7 @@ export function ProfileForm({
         </Field>
 
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-[#1d2329]">{t("categories")}</span>
+          <span className="text-sm font-medium text-ink">{t("categories")}</span>
           <CategoryFieldTree
             categories={categories}
             locale={locale}
@@ -115,12 +115,12 @@ export function ProfileForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-[#1d2329]">{t("attributes")}</span>
+          <span className="text-sm font-medium text-ink">{t("attributes")}</span>
           <div className="flex flex-wrap gap-2">
             {attributes.map((a) => (
               <label
                 key={a.id}
-                className="group inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#d9dee2] bg-white px-3 py-[7px] text-[13px] font-medium text-[#1d2329] transition has-checked:border-[#3f6e4a] has-checked:bg-[#eef3ee] has-checked:text-[#2f5538]"
+                className="group inline-flex cursor-pointer items-center gap-1 rounded-full border border-line-strong bg-white px-3 py-[7px] text-[13px] font-medium text-ink transition has-checked:border-action has-checked:bg-action-soft has-checked:text-action-ink"
               >
                 <input
                   type="checkbox"
@@ -138,17 +138,17 @@ export function ProfileForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-[#1d2329]">{td("profileMapTitle")}</span>
+          <span className="text-sm font-medium text-ink">{td("profileMapTitle")}</span>
           {lat != null && lng != null ? (
-            <div className="h-[180px] overflow-hidden rounded-xl border border-[#e3e6e8] bg-[#e8ece6]">
+            <div className="h-[180px] overflow-hidden rounded-xl border border-line bg-map-bg">
               <MiniMap lat={lat} lng={lng} />
             </div>
           ) : (
-            <div className="flex h-[180px] items-center justify-center rounded-xl bg-[#f0f2f0] px-4 text-center text-[13px] text-[#5d6670]">
+            <div className="flex h-[180px] items-center justify-center rounded-xl bg-subtle px-4 text-center text-[13px] text-muted">
               {td("profileMapHint")}
             </div>
           )}
-          <span className="text-xs text-[#5d6670]">{td("profileMapHint")}</span>
+          <span className="text-xs text-muted">{td("profileMapHint")}</span>
         </div>
       </div>
 
@@ -157,14 +157,14 @@ export function ProfileForm({
       <div className="flex flex-wrap justify-end gap-2.5">
         <Link
           href="/dashboard"
-          className="rounded-[10px] border border-[#d9dee2] bg-white px-[18px] py-3 text-[15px] font-medium text-[#1d2329] transition hover:border-[#3f6e4a]"
+          className="rounded-[10px] border border-line-strong bg-white px-[18px] py-3 text-[15px] font-medium text-ink transition hover:border-action"
         >
           {td("profileCancel")}
         </Link>
         <button
           type="submit"
           disabled={isPending}
-          className="flex items-center justify-center gap-2 rounded-[10px] bg-[#3f6e4a] px-[22px] py-3 text-[15px] font-semibold text-white transition hover:bg-[#355d3e] disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-[10px] bg-action px-[22px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover disabled:opacity-60"
         >
           {isPending && <Spinner className="h-4 w-4" />}
           {t("save")}
@@ -185,9 +185,9 @@ function Field({
 }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-sm font-medium text-[#1d2329]">{label}</span>
+      <span className="text-sm font-medium text-ink">{label}</span>
       {children}
-      {hint && <span className="text-xs text-[#5d6670]">{hint}</span>}
+      {hint && <span className="text-xs text-muted">{hint}</span>}
     </label>
   );
 }

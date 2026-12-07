@@ -88,7 +88,7 @@ export function ImageUploader({ existingImages }: { existingImages: ExistingImag
         {existing.map((img) => (
           <div
             key={img.id}
-            className="relative aspect-square overflow-hidden rounded-xl border border-[#e3e6e8]"
+            className="relative aspect-square overflow-hidden rounded-xl border border-line"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={img.url} alt="" className="h-full w-full object-cover" />
@@ -105,7 +105,7 @@ export function ImageUploader({ existingImages }: { existingImages: ExistingImag
         {newImages.map((img, i) => (
           <div
             key={img.previewUrl}
-            className="relative aspect-square overflow-hidden rounded-xl border border-[#e3e6e8]"
+            className="relative aspect-square overflow-hidden rounded-xl border border-line"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={img.previewUrl} alt="" className="h-full w-full object-cover" />
@@ -133,17 +133,17 @@ export function ImageUploader({ existingImages }: { existingImages: ExistingImag
               setDragOver(false);
               if (e.dataTransfer.files?.length) addFiles(e.dataTransfer.files);
             }}
-            className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed text-xs font-medium text-[#5d6670] transition ${
-              dragOver ? "border-[#3f6e4a] bg-[#f3f7f3]" : "border-[#c9d0d5] bg-[#fafbfa]"
+            className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed text-xs font-medium text-muted transition ${
+              dragOver ? "border-action bg-[#f3f7f3]" : "border-[#c9d0d5] bg-[#fafbfa]"
             }`}
           >
-            <span className="text-xl leading-none text-[#3f6e4a]">+</span>
+            <span className="text-xl leading-none text-action">+</span>
             {t("addPhotos")}
           </button>
         )}
       </div>
 
-      <p className="text-xs text-[#5d6670]">
+      <p className="text-xs text-muted">
         {existing.length + newImages.length}/{MAX_IMAGES}
       </p>
     </div>

@@ -34,8 +34,8 @@ export function AttributeBadges({
             className="inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-xs font-medium"
             style={
               isCertification
-                ? { background: "#eef3ee", color: "#2f5538" }
-                : { background: "#f0f2f0", color: "#1d2329" }
+                ? { background: "var(--color-action-soft)", color: "var(--color-action-ink)" }
+                : { background: "var(--color-subtle)", color: "var(--color-ink)" }
             }
           >
             <Icon className="h-3.5 w-3.5 flex-shrink-0" />
@@ -70,7 +70,7 @@ export function AttributeIconRow({
             key={i}
             title={locale === "lv" ? a.name_lv : a.name_en}
             aria-label={locale === "lv" ? a.name_lv : a.name_en}
-            className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#eef3ee] text-[#2f5538]"
+            className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-action-soft text-action-ink"
           >
             <Icon className="h-3.5 w-3.5" />
           </span>
@@ -79,7 +79,7 @@ export function AttributeIconRow({
       {hidden.length > 0 && (
         <span
           title={hidden.map((a) => (locale === "lv" ? a.name_lv : a.name_en)).join(", ")}
-          className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#f0f2f0] text-[10px] font-semibold text-[#5d6670]"
+          className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-subtle text-[10px] font-semibold text-muted"
         >
           +{hidden.length}
         </span>

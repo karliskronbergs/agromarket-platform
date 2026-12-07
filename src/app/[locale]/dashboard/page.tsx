@@ -44,10 +44,10 @@ export default async function DashboardPage({
   if (!profile) {
     return (
       <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-[#c9d0d5] bg-white p-8 text-center">
-        <p className="text-[15px] text-[#5d6670]">{tProfile("noProfileYet")}</p>
+        <p className="text-[15px] text-muted">{tProfile("noProfileYet")}</p>
         <Link
           href="/dashboard/profile"
-          className="mx-auto w-fit rounded-[10px] bg-[#3f6e4a] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#355d3e]"
+          className="mx-auto w-fit rounded-[10px] bg-action px-5 py-3 text-sm font-semibold text-white transition hover:bg-action-hover"
         >
           {tProfile("createCta")}
         </Link>
@@ -89,51 +89,51 @@ export default async function DashboardPage({
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="m-0 mb-1 text-2xl font-semibold tracking-[-0.01em] text-[#1d2329] sm:text-[30px]">
+          <h1 className="m-0 mb-1 text-2xl font-semibold tracking-[-0.01em] text-ink sm:text-[30px]">
             {t("greeting")}
           </h1>
-          <div className="text-[15px] text-[#5d6670]">{user!.email}</div>
+          <div className="text-[15px] text-muted">{user!.email}</div>
         </div>
         <Link
           href="/dashboard/listings/new"
-          className="hidden rounded-[10px] bg-[#3f6e4a] px-[18px] py-3 text-[15px] font-semibold text-white transition hover:bg-[#355d3e] sm:inline-block"
+          className="hidden rounded-[10px] bg-action px-[18px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover sm:inline-block"
         >
           {t("addListing")}
         </Link>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#e3e6e8] bg-white p-5">
-        <div className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-full ${profile.avatar_url ? "bg-white" : "bg-[#e4eaf0]"}`}>
+      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-white p-5">
+        <div className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-full ${profile.avatar_url ? "bg-white" : "bg-avatar"}`}>
           {profile.avatar_url ? (
             <Image src={profile.avatar_url} alt="" fill sizes="64px" className="object-cover" />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-xl font-semibold text-[#3b5166]">
+            <div className="flex h-full w-full items-center justify-center text-xl font-semibold text-brand">
               {initials}
             </div>
           )}
         </div>
         <div className="flex min-w-[220px] flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[19px] font-semibold text-[#1d2329]">{profile.business_name}</span>
+            <span className="text-[19px] font-semibold text-ink">{profile.business_name}</span>
             {profile.verified && (
-              <span className="flex items-center gap-1.5 rounded-full bg-[#eef3ee] px-2.5 py-1 text-xs font-medium text-[#2f5538]">
-                <IconCheck className="h-3.5 w-3.5 flex-shrink-0 text-[#3f6e4a]" />
+              <span className="flex items-center gap-1.5 rounded-full bg-action-soft px-2.5 py-1 text-xs font-medium text-action-ink">
+                <IconCheck className="h-3.5 w-3.5 flex-shrink-0 text-action" />
                 {tProfile("verifiedShort")}
               </span>
             )}
           </div>
-          <div className="text-sm text-[#5d6670]">{[specLabel, profile.address].filter(Boolean).join(" · ")}</div>
+          <div className="text-sm text-muted">{[specLabel, profile.address].filter(Boolean).join(" · ")}</div>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
             href="/dashboard/profile"
-            className="rounded-[10px] border border-[#d9dee2] bg-white px-3.5 py-2.5 text-sm font-medium text-[#1d2329] transition hover:border-[#3f6e4a]"
+            className="rounded-[10px] border border-line-strong bg-white px-3.5 py-2.5 text-sm font-medium text-ink transition hover:border-action"
           >
             {t("editProfileCta")}
           </Link>
           <Link
             href={`/profiles/${profile.slug}`}
-            className="rounded-[10px] border border-[#d9dee2] bg-white px-3.5 py-2.5 text-sm font-medium text-[#1d2329] transition hover:border-[#3f6e4a]"
+            className="rounded-[10px] border border-line-strong bg-white px-3.5 py-2.5 text-sm font-medium text-ink transition hover:border-action"
           >
             {t("viewPublicProfileCta")}
           </Link>
@@ -141,31 +141,31 @@ export default async function DashboardPage({
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-1 rounded-[14px] border border-[#e3e6e8] bg-white p-[18px]">
-          <span className="text-[13px] text-[#5d6670]">{t("profileViews")}</span>
-          <span className="text-[28px] font-semibold tracking-[-0.01em] text-[#1d2329]">
+        <div className="flex flex-col gap-1 rounded-[14px] border border-line bg-white p-[18px]">
+          <span className="text-[13px] text-muted">{t("profileViews")}</span>
+          <span className="text-[28px] font-semibold tracking-[-0.01em] text-ink">
             {(profile.view_count ?? 0) + (profile.listing_view_count ?? 0)}
           </span>
         </div>
         <Link
           href="/dashboard/listings"
-          className="flex flex-col gap-1 rounded-[14px] border border-[#e3e6e8] bg-white p-[18px] transition hover:border-[#3f6e4a]"
+          className="flex flex-col gap-1 rounded-[14px] border border-line bg-white p-[18px] transition hover:border-action"
         >
-          <span className="text-[13px] text-[#5d6670]">{t("activeListings")}</span>
-          <span className="text-[28px] font-semibold tracking-[-0.01em] text-[#1d2329]">{activeCount}</span>
+          <span className="text-[13px] text-muted">{t("activeListings")}</span>
+          <span className="text-[28px] font-semibold tracking-[-0.01em] text-ink">{activeCount}</span>
         </Link>
       </div>
 
       {!profile.verified && (
-        <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-[#eef3ee] p-5">
-          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#3f6e4a] font-semibold text-white">
+        <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-action-soft p-5">
+          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-action font-semibold text-white">
             ✓
           </div>
           <div className="min-w-[220px] flex-1">
-            <div className="mb-0.5 text-base font-semibold text-[#1d2329]">
+            <div className="mb-0.5 text-base font-semibold text-ink">
               {profile.verification_requested_at ? t("verifyCardTitlePending") : t("verifyCardTitle")}
             </div>
-            <div className="text-sm leading-[1.5] text-[#2f5538]">
+            <div className="text-sm leading-[1.5] text-action-ink">
               {profile.verification_requested_at ? t("verifyCardTextPending") : t("verifyCardText")}
             </div>
           </div>
@@ -173,7 +173,7 @@ export default async function DashboardPage({
             <form action={boundRequestVerification}>
               <button
                 type="submit"
-                className="rounded-[10px] bg-[#3f6e4a] px-4 py-[11px] text-sm font-semibold text-white transition hover:bg-[#355d3e]"
+                className="rounded-[10px] bg-action px-4 py-[11px] text-sm font-semibold text-white transition hover:bg-action-hover"
               >
                 {t("requestVerification")}
               </button>
@@ -183,9 +183,9 @@ export default async function DashboardPage({
       )}
 
       <div className="mt-2 flex items-baseline justify-between">
-        <h2 className="m-0 text-xl font-semibold text-[#1d2329]">{t("myListingsTitle")}</h2>
+        <h2 className="m-0 text-xl font-semibold text-ink">{t("myListingsTitle")}</h2>
         {totalCount > 0 && (
-          <Link href="/dashboard/listings" className="text-sm font-medium text-[#3f6e4a]">
+          <Link href="/dashboard/listings" className="text-sm font-medium text-action">
             {t("viewAllListings", { count: totalCount })}
           </Link>
         )}
@@ -193,17 +193,17 @@ export default async function DashboardPage({
 
       {totalCount === 0 ? (
         <div className="flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-[#c9d0d5] bg-white px-6 py-10 text-center">
-          <div className="text-lg font-semibold text-[#1d2329]">{t("noListingsTitle")}</div>
-          <div className="max-w-[420px] text-[15px] leading-[1.5] text-[#5d6670]">{t("noListingsBody")}</div>
+          <div className="text-lg font-semibold text-ink">{t("noListingsTitle")}</div>
+          <div className="max-w-[420px] text-[15px] leading-[1.5] text-muted">{t("noListingsBody")}</div>
           <Link
             href="/dashboard/listings/new"
-            className="mt-2 rounded-[10px] bg-[#3f6e4a] px-5 py-[13px] text-[15px] font-semibold text-white transition hover:bg-[#355d3e]"
+            className="mt-2 rounded-[10px] bg-action px-5 py-[13px] text-[15px] font-semibold text-white transition hover:bg-action-hover"
           >
             {t("addFirstListing")}
           </Link>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[#e3e6e8] bg-white">
+        <div className="overflow-hidden rounded-2xl border border-line bg-white">
           {previewRows.map((l) => {
             const images = (l.listing_images ?? []) as { url: string; sort_order: number }[];
             const firstImage = [...images].sort((a, b) => a.sort_order - b.sort_order)[0];
@@ -212,20 +212,20 @@ export default async function DashboardPage({
             return (
               <div
                 key={l.id}
-                className="flex items-center gap-3.5 border-b border-[#eef0f1] px-4 py-3.5 last:border-b-0"
+                className="flex items-center gap-3.5 border-b border-line-soft px-4 py-3.5 last:border-b-0"
               >
                 <div style={!firstImage ? STRIPE_BG : undefined} className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-[10px]">
                   {firstImage && <Image src={firstImage.url} alt="" fill sizes="56px" className="object-cover" />}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[15px] font-medium leading-[1.3] text-[#1d2329]">{l.title}</div>
-                  <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#5d6670]">
+                  <div className="truncate text-[15px] font-medium leading-[1.3] text-ink">{l.title}</div>
+                  <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
                     <span
                       className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
                       style={
                         active
-                          ? { background: "#eef3ee", color: "#2f5538" }
-                          : { background: "#eceeeb", color: "#5d6670" }
+                          ? { background: "var(--color-action-soft)", color: "var(--color-action-ink)" }
+                          : { background: "#eceeeb", color: "var(--color-muted)" }
                       }
                     >
                       {active ? tListing("statusActive") : t("statusHiddenDashboard")}
@@ -238,7 +238,7 @@ export default async function DashboardPage({
                     )}
                   </div>
                 </div>
-                <Link href={`/dashboard/listings/${l.id}`} className="flex-shrink-0 text-sm font-medium text-[#3f6e4a]">
+                <Link href={`/dashboard/listings/${l.id}`} className="flex-shrink-0 text-sm font-medium text-action">
                   {t("editListing")}
                 </Link>
               </div>

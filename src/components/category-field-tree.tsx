@@ -36,7 +36,7 @@ export function CategoryFieldTree({
       return (
         <label
           key={node.id}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#d9dee2] bg-white px-3.5 py-2 text-sm font-medium text-[#1d2329] shadow-sm transition hover:border-[#3f6e4a] has-checked:border-[#3f6e4a] has-checked:bg-[#3f6e4a] has-checked:text-white"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-white px-3.5 py-2 text-sm font-medium text-ink shadow-sm transition hover:border-action has-checked:border-action has-checked:bg-action has-checked:text-white"
         >
           <input
             type={type}
@@ -55,13 +55,13 @@ export function CategoryFieldTree({
 
     const headerContent =
       leafOnly ? (
-        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1d2329]">
+        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
           {CategoryIcon && <CategoryIcon className="h-[18px] w-[18px]" />}
           {label(node)}
         </span>
       ) : (
         <label
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d9dee2] bg-white px-3 py-1.5 text-sm transition has-checked:border-[#3f6e4a] has-checked:bg-[#eef3ee] has-checked:text-[#2f5538]"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-strong bg-white px-3 py-1.5 text-sm transition has-checked:border-action has-checked:bg-action-soft has-checked:text-action-ink"
           onClick={(e) => e.stopPropagation()}
         >
           <input
@@ -79,13 +79,13 @@ export function CategoryFieldTree({
     return (
       <details
         key={node.id}
-        className="group overflow-hidden rounded-xl border border-[#e3e6e8] bg-white"
+        className="group overflow-hidden rounded-xl border border-line bg-white"
         open={hasSelectedDescendant(node, isSelected)}
         style={depth > 0 ? { marginLeft: 16 } : undefined}
       >
-        <summary className="flex cursor-pointer select-none items-center justify-between gap-2 bg-[#f5f6f4] px-3.5 py-2.5">
+        <summary className="flex cursor-pointer select-none items-center justify-between gap-2 bg-canvas px-3.5 py-2.5">
           {headerContent}
-          <IconChevronDown className="h-4 w-4 flex-shrink-0 text-[#5d6670] transition-transform group-open:rotate-180" />
+          <IconChevronDown className="h-4 w-4 flex-shrink-0 text-muted transition-transform group-open:rotate-180" />
         </summary>
         <div className="flex flex-wrap gap-2 p-3">
           {node.children.map((child) => renderNode(child, depth + 1))}

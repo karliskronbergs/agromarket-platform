@@ -58,13 +58,13 @@ export default async function ProfilePage({
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="m-0 mb-1 text-2xl font-semibold tracking-[-0.01em] text-[#1d2329] sm:text-[30px]">
+          <h1 className="m-0 mb-1 text-2xl font-semibold tracking-[-0.01em] text-ink sm:text-[30px]">
             {profile ? t("editTitle") : t("createTitle")}
           </h1>
-          {profile && <div className="text-[15px] leading-[1.45] text-[#5d6670]">{t("addressHint")}</div>}
+          {profile && <div className="text-[15px] leading-[1.45] text-muted">{t("addressHint")}</div>}
         </div>
         {profile && (
-          <Link href={`/profiles/${profile.slug}`} className="text-sm font-medium text-[#3f6e4a]">
+          <Link href={`/profiles/${profile.slug}`} className="text-sm font-medium text-action">
             {td("viewPublicProfileCta")}
           </Link>
         )}

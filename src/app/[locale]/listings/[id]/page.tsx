@@ -229,25 +229,25 @@ export default async function ListingDetailPage({
             <Gallery images={(images ?? []).map((img) => img.url)} title={listing.title} locale={locale} />
 
             {/* Title/price/meta block right under the gallery, at every breakpoint */}
-            <div className="flex flex-col gap-2.5 border-b border-[#e3e6e8] py-4 sm:gap-3 sm:border-0 sm:py-0">
+            <div className="flex flex-col gap-2.5 border-b border-line py-4 sm:gap-3 sm:border-0 sm:py-0">
               <TypeAndCategoryRow
                 isSell={isSell}
                 categoryLabel={categoryLabel}
                 organic={!!listing.organic_certified}
                 t={t}
               />
-              <h1 className="m-0 text-balance text-[22px] font-semibold leading-[1.25] tracking-[-0.01em] text-[#1d2329] sm:text-[28px] sm:leading-[1.2]">
+              <h1 className="m-0 text-balance text-[22px] font-semibold leading-[1.25] tracking-[-0.01em] text-ink sm:text-[28px] sm:leading-[1.2]">
                 {listing.title}
               </h1>
               {priceText && (
-                <div className="text-[26px] font-bold tracking-[-0.01em] text-[#1d2329] sm:text-[30px]">{priceText}</div>
+                <div className="text-[26px] font-bold tracking-[-0.01em] text-ink sm:text-[30px]">{priceText}</div>
               )}
               {isSell && listing.availability === "reservation" && (
-                <span className="w-fit rounded-full bg-[#3b5166] px-2.5 py-1 text-xs font-semibold text-white">
+                <span className="w-fit rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-white">
                   {t("availabilityReservation")}
                 </span>
               )}
-              <div className="text-[13px] text-[#5d6670] sm:text-sm">
+              <div className="text-[13px] text-muted sm:text-sm">
                 {[profile?.address, formatRelativeDays(listing.created_at, locale)].filter(Boolean).join(" · ")}
               </div>
               {sellerAttributes.length > 0 && <AttributeBadges attributes={sellerAttributes} locale={locale} />}
@@ -257,33 +257,33 @@ export default async function ListingDetailPage({
             {profile && (
               <Link
                 href={`/profiles/${profile.slug}`}
-                className="flex items-center gap-3 rounded-2xl border border-[#e3e6e8] bg-white p-3.5 transition sm:gap-3.5 sm:rounded-[18px] sm:p-[18px] sm:hover:border-[#3f6e4a]"
+                className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 transition sm:gap-3.5 sm:rounded-[18px] sm:p-[18px] sm:hover:border-action"
               >
                 <SellerAvatar profile={profile} size={48} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="truncate text-[15px] font-semibold text-[#1d2329]">{profile.business_name}</span>
+                    <span className="truncate text-[15px] font-semibold text-ink">{profile.business_name}</span>
                     {profile.verified && <VerifiedDot />}
                   </div>
-                  {categoryLabel && <div className="mt-0.5 text-[13px] text-[#5d6670]">{categoryLabel}</div>}
+                  {categoryLabel && <div className="mt-0.5 text-[13px] text-muted">{categoryLabel}</div>}
                 </div>
-                <span className="text-lg text-[#3f6e4a] sm:hidden">→</span>
-                <span className="hidden flex-shrink-0 text-sm font-medium text-[#3f6e4a] sm:inline">{t("viewProfile")}</span>
+                <span className="text-lg text-action sm:hidden">→</span>
+                <span className="hidden flex-shrink-0 text-sm font-medium text-action sm:inline">{t("viewProfile")}</span>
               </Link>
             )}
 
-            <div className="flex flex-col gap-5 rounded-2xl border border-[#e3e6e8] bg-white p-4 sm:p-6">
+            <div className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-4 sm:p-6">
               {listing.description && (
                 <div>
-                  <h2 className="m-0 mb-2.5 text-lg font-semibold text-[#1d2329] sm:text-xl">{t("description")}</h2>
-                  <p className="m-0 text-pretty text-[15px] leading-[1.6] text-[#1d2329] sm:text-base sm:leading-[1.65]">
+                  <h2 className="m-0 mb-2.5 text-lg font-semibold text-ink sm:text-xl">{t("description")}</h2>
+                  <p className="m-0 text-pretty text-[15px] leading-[1.6] text-ink sm:text-base sm:leading-[1.65]">
                     {listing.description}
                   </p>
                 </div>
               )}
 
               <div>
-                <h2 className="m-0 mb-1.5 text-lg font-semibold text-[#1d2329] sm:text-xl">{t("details")}</h2>
+                <h2 className="m-0 mb-1.5 text-lg font-semibold text-ink sm:text-xl">{t("details")}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-6">
                   {categoryLabel && <DetailRow label={t("category")} value={categoryLabel} />}
                   {isSell && (
@@ -309,14 +309,14 @@ export default async function ListingDetailPage({
               </div>
             </div>
 
-            <div className="rounded-xl bg-[#f0f2f0] px-3.5 py-3 text-[13px] leading-[1.5] text-[#4a535b] sm:rounded-[14px] sm:px-4 sm:py-3.5">
+            <div className="rounded-xl bg-subtle px-3.5 py-3 text-[13px] leading-[1.5] text-[#4a535b] sm:rounded-[14px] sm:px-4 sm:py-3.5">
               {t("safetyTip")}
             </div>
           </div>
 
           {/* Desktop sticky contact sidebar -- mobile gets the fixed MobileActionBar instead */}
           <div className="hidden w-full flex-col gap-3.5 sm:sticky sm:top-[132px] sm:flex sm:w-full sm:max-w-[400px] sm:flex-1">
-            <div id="contact" className="flex flex-col gap-2 rounded-[18px] border border-[#e3e6e8] bg-white p-6 scroll-mt-24">
+            <div id="contact" className="flex flex-col gap-2 rounded-[18px] border border-line bg-white p-6 scroll-mt-24">
               {profile && (
                 <MessageSellerButton
                   locale={locale}
@@ -336,27 +336,27 @@ export default async function ListingDetailPage({
                     rateLimited: tContact("rateLimited"),
                     error: tContact("error"),
                   }}
-                  buttonClassName="flex items-center justify-center rounded-[10px] border border-[#d9dee2] px-4 py-3.5 text-base font-medium text-[#1d2329] transition hover:border-[#3f6e4a] disabled:opacity-60"
-                  revealedClassName="flex flex-col items-center gap-1 rounded-[10px] border border-[#d9dee2] px-4 py-3.5 text-center text-base font-medium text-[#1d2329]"
+                  buttonClassName="flex items-center justify-center rounded-[10px] border border-line-strong px-4 py-3.5 text-base font-medium text-ink transition hover:border-action disabled:opacity-60"
+                  revealedClassName="flex flex-col items-center gap-1 rounded-[10px] border border-line-strong px-4 py-3.5 text-center text-base font-medium text-ink"
                   maskedPhone={maskedPhone}
                 />
               )}
             </div>
 
             {listing.lat != null && listing.lng != null && (
-              <div className="overflow-hidden rounded-[18px] border border-[#e3e6e8] bg-[#e8ece6]">
+              <div className="overflow-hidden rounded-[18px] border border-line bg-map-bg">
                 <div className="h-[200px]">
                   <MiniMap
                     lat={listing.lat}
                     lng={listing.lng}
-                    color={isSell ? "#3f6e4a" : "#3b5166"}
+                    color={isSell ? "var(--color-action)" : "var(--color-accent)"}
                   />
                 </div>
                 <a
                   href={`https://www.google.com/maps/dir/?api=1&destination=${listing.lat},${listing.lng}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block px-4 py-3 text-sm font-semibold text-[#3f6e4a]"
+                  className="block px-4 py-3 text-sm font-semibold text-action"
                 >
                   {t("getDirections")} &rarr;
                 </a>
@@ -364,13 +364,13 @@ export default async function ListingDetailPage({
             )}
 
             {activeListingsCount > 1 && (
-              <div className="text-sm text-[#5d6670]">
+              <div className="text-sm text-muted">
                 {activeListingsCount} {t("activeListings")}
               </div>
             )}
 
             {viewer && (
-              <Link href={`/report/listing/${listing.id}`} className="w-fit text-xs text-[#8a929a] underline">
+              <Link href={`/report/listing/${listing.id}`} className="w-fit text-xs text-faint underline">
                 {tReport("reportLink")}
               </Link>
             )}
@@ -379,7 +379,7 @@ export default async function ListingDetailPage({
 
         {similar.length > 0 && (
           <div className="flex flex-col gap-3">
-            <h2 className="m-0 text-lg font-semibold text-[#1d2329] sm:text-2xl">{t("similarListings")}</h2>
+            <h2 className="m-0 text-lg font-semibold text-ink sm:text-2xl">{t("similarListings")}</h2>
             <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:gap-4 sm:px-6 [&::-webkit-scrollbar]:hidden">
               {similar.map((l) => (
                 <SimilarCard key={l.id} listing={l} locale={locale} />
@@ -406,8 +406,8 @@ export default async function ListingDetailPage({
                 rateLimited: tContact("rateLimited"),
                 error: tContact("error"),
               }}
-              buttonClassName="flex flex-shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-[#d9dee2] px-2 py-3 text-[15px] font-semibold text-[#1d2329]"
-              revealedClassName="flex flex-shrink-0 flex-col items-center justify-center rounded-xl border border-[#d9dee2] px-3.5 py-2.5 text-center text-[13px] font-semibold text-[#1d2329]"
+              buttonClassName="flex flex-shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-line-strong px-2 py-3 text-[15px] font-semibold text-ink"
+              revealedClassName="flex flex-shrink-0 flex-col items-center justify-center rounded-xl border border-line-strong px-3.5 py-2.5 text-center text-[13px] font-semibold text-ink"
               showEmail={false}
               maskedPhone={maskedPhone}
               compact
@@ -444,13 +444,13 @@ function TypeAndCategoryRow({
     <div className="flex flex-wrap items-center gap-2">
       <span
         className="rounded-full px-2.5 py-1 text-xs font-semibold"
-        style={isSell ? { background: "#e6efe6", color: "#2f5538" } : { background: "#f5ecd9", color: "#7a5516" }}
+        style={isSell ? { background: "var(--color-action-soft-strong)", color: "var(--color-action-ink)" } : { background: "var(--color-accent-soft)", color: "var(--color-accent)" }}
       >
         {isSell ? t("sell") : t("buy")}
       </span>
-      {categoryLabel && <span className="text-[13px] text-[#5d6670]">{categoryLabel}</span>}
+      {categoryLabel && <span className="text-[13px] text-muted">{categoryLabel}</span>}
       {organic && (
-        <span className="flex items-center gap-1 rounded-full bg-[#eef3ee] px-2.5 py-1 text-xs font-semibold text-[#2f5538]">
+        <span className="flex items-center gap-1 rounded-full bg-action-soft px-2.5 py-1 text-xs font-semibold text-action-ink">
           <IconLeaf className="h-3 w-3" />
           {t("organicCertified")}
         </span>
@@ -461,15 +461,15 @@ function TypeAndCategoryRow({
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-[#eef0f1] py-3 text-[15px]">
-      <span className="text-[#5d6670]">{label}</span>
-      <span className="text-right font-medium text-[#1d2329]">{value}</span>
+    <div className="flex items-center justify-between gap-3 border-b border-line-soft py-3 text-[15px]">
+      <span className="text-muted">{label}</span>
+      <span className="text-right font-medium text-ink">{value}</span>
     </div>
   );
 }
 
 function VerifiedDot() {
-  return <IconCheck className="h-[15px] w-[15px] flex-shrink-0 text-[#3f6e4a]" />;
+  return <IconCheck className="h-[15px] w-[15px] flex-shrink-0 text-action" />;
 }
 
 type SellerLite = {
@@ -482,13 +482,13 @@ type SellerLite = {
 function SellerAvatar({ profile, size }: { profile: SellerLite; size: number }) {
   return (
     <div
-      className={`relative flex-shrink-0 overflow-hidden rounded-full ${profile.avatar_url ? "bg-white" : "bg-[#e4eaf0]"}`}
+      className={`relative flex-shrink-0 overflow-hidden rounded-full ${profile.avatar_url ? "bg-white" : "bg-avatar"}`}
       style={{ width: size, height: size }}
     >
       {profile.avatar_url ? (
         <Image src={profile.avatar_url} alt={profile.business_name} fill sizes={`${size}px`} className="object-cover" />
       ) : (
-        <div className="flex h-full w-full items-center justify-center font-semibold text-[#3b5166]">
+        <div className="flex h-full w-full items-center justify-center font-semibold text-brand">
           {initialsFor(profile.business_name)}
         </div>
       )}
@@ -518,20 +518,20 @@ function SimilarCard({
   return (
     <Link
       href={`/listings/${listing.id}`}
-      className="flex w-[180px] flex-shrink-0 snap-start flex-col overflow-hidden rounded-[14px] border border-[#e3e6e8] bg-white transition hover:shadow-[0_8px_20px_rgba(29,35,41,0.08)] sm:w-[210px]"
+      className="flex w-[180px] flex-shrink-0 snap-start flex-col overflow-hidden rounded-[14px] border border-line bg-white transition hover:shadow-[0_8px_20px_rgba(29,35,41,0.08)] sm:w-[210px]"
     >
       <div style={!thumb ? STRIPE_BG : undefined} className="relative aspect-[4/3]">
         {thumb && <Image src={thumb} alt={listing.title} fill sizes="210px" className="object-cover" />}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <div className="line-clamp-2 text-sm font-medium leading-tight text-[#1d2329]">{listing.title}</div>
+        <div className="line-clamp-2 text-sm font-medium leading-tight text-ink">{listing.title}</div>
         {listing.price != null && (
-          <div className="text-sm font-semibold text-[#1d2329]">
+          <div className="text-sm font-semibold text-ink">
             €{listing.price}
-            <span className="ml-1 text-xs font-normal text-[#5d6670]">{priceUnitSuffix(listing.price_unit, locale)}</span>
+            <span className="ml-1 text-xs font-normal text-muted">{priceUnitSuffix(listing.price_unit, locale)}</span>
           </div>
         )}
-        {p?.address && <div className="mt-auto truncate text-xs text-[#5d6670]">{p.address}</div>}
+        {p?.address && <div className="mt-auto truncate text-xs text-muted">{p.address}</div>}
       </div>
     </Link>
   );

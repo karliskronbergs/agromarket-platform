@@ -89,30 +89,30 @@ export default async function MessagesPage({
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="m-0 text-2xl font-semibold tracking-[-0.01em] text-[#1d2329] sm:text-[30px]">{t("inbox")}</h1>
+      <h1 className="m-0 text-2xl font-semibold tracking-[-0.01em] text-ink sm:text-[30px]">{t("inbox")}</h1>
 
       {boundStartAdminConversation && (
         <>
           <form action={boundStartAdminConversation}>
             <button
               type="submit"
-              className="flex w-full items-center gap-3 rounded-2xl border border-[#e8c892] bg-[#f5ecd9] p-4 text-left transition hover:border-[#c99a3f]"
+              className="flex w-full items-center gap-3 rounded-2xl border border-[#e8c892] bg-accent-soft p-4 text-left transition hover:border-[#c99a3f]"
             >
-              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#7a5516] text-white">
+              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-accent text-white">
                 <IconShield className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="font-semibold text-[#1d2329]">{t("adminName")}</div>
-                <div className="truncate text-sm text-[#7a5516]">{t("adminPrompt")}</div>
+                <div className="font-semibold text-ink">{t("adminName")}</div>
+                <div className="truncate text-sm text-accent">{t("adminPrompt")}</div>
               </div>
             </button>
           </form>
-          <div className="-mt-2 h-px bg-[#e3e6e8]" />
+          <div className="-mt-2 h-px bg-line" />
         </>
       )}
 
       {otherConversations.length === 0 && !showAdminContact && (
-        <p className="text-sm text-[#5d6670]">{t("noConversations")}</p>
+        <p className="text-sm text-muted">{t("noConversations")}</p>
       )}
 
       <div className="flex flex-col gap-2.5">
@@ -125,14 +125,14 @@ export default async function MessagesPage({
             <Link
               key={c.id}
               href={`/dashboard/messages/${c.id}`}
-              className={`flex items-center gap-3 rounded-2xl border bg-white p-4 transition hover:border-[#3f6e4a] ${
-                isUnread ? "border-[#3f6e4a]" : "border-[#e3e6e8]"
+              className={`flex items-center gap-3 rounded-2xl border bg-white p-4 transition hover:border-action ${
+                isUnread ? "border-action" : "border-line"
               }`}
             >
               <div className="relative h-10 w-10 flex-shrink-0">
                 <div
                   className={`h-full w-full overflow-hidden rounded-full ${
-                    other?.avatar_url ? "bg-white" : "bg-[#3b5166]"
+                    other?.avatar_url ? "bg-white" : "bg-brand"
                   }`}
                 >
                   {other?.avatar_url ? (
@@ -144,25 +144,25 @@ export default async function MessagesPage({
                   )}
                 </div>
                 {other?.verified && (
-                  <IconCheck className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full text-[#3f6e4a] ring-2 ring-white" />
+                  <IconCheck className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full text-action ring-2 ring-white" />
                 )}
               </div>
               <div className="min-w-0 flex-1">
                 <div
-                  className={`text-[#1d2329] ${isUnread ? "font-semibold" : "font-medium"}`}
+                  className={`text-ink ${isUnread ? "font-semibold" : "font-medium"}`}
                 >
                   {other?.business_name ?? t("unknownUser")}
                 </div>
                 {last && (
                   <div
-                    className={`truncate text-sm ${isUnread ? "font-medium text-[#1d2329]" : "text-[#5d6670]"}`}
+                    className={`truncate text-sm ${isUnread ? "font-medium text-ink" : "text-muted"}`}
                   >
                     {last.body}
                   </div>
                 )}
               </div>
               {isUnread && (
-                <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-[#3f6e4a]" />
+                <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-action" />
               )}
             </Link>
           );

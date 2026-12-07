@@ -49,10 +49,10 @@ export default async function ConversationPage({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Link href="/dashboard/messages" className="text-sm text-[#5d6670] hover:text-[#3f6e4a]">
+        <Link href="/dashboard/messages" className="text-sm text-muted hover:text-action">
           &larr; {t("inbox")}
         </Link>
-        <h1 className="m-0 mt-1 text-xl font-semibold tracking-[-0.01em] text-[#1d2329]">
+        <h1 className="m-0 mt-1 text-xl font-semibold tracking-[-0.01em] text-ink">
           {otherProfile?.business_name ?? t("unknownUser")}
         </h1>
       </div>

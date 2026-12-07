@@ -130,55 +130,55 @@ export default async function PublicProfilePage({
             <Link
               key={l.id}
               href={`/listings/${l.id}`}
-              className="flex flex-col overflow-hidden rounded-2xl border border-[#e3e6e8] bg-white transition hover:shadow-[0_8px_20px_rgba(29,35,41,0.08)]"
+              className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:shadow-[0_8px_20px_rgba(29,35,41,0.08)]"
             >
               <div style={STRIPE_BG} className="relative h-[140px]">
                 {firstImage && <Image src={firstImage.url} alt={l.title} fill sizes="240px" className="object-cover" />}
                 <span
                   className="absolute left-2.5 top-2.5 rounded-full px-2.5 py-[3px] text-xs font-semibold"
-                  style={isSell ? { background: "#e6efe6", color: "#2f5538" } : { background: "#f5ecd9", color: "#7a5516" }}
+                  style={isSell ? { background: "var(--color-action-soft-strong)", color: "var(--color-action-ink)" } : { background: "var(--color-accent-soft)", color: "var(--color-accent)" }}
                 >
                   {isSell ? t("sell") : t("buy")}
                 </span>
                 {isSell && l.availability === "reservation" && (
-                  <span className="absolute bottom-2.5 right-2.5 rounded-full bg-[#3b5166] px-2.5 py-[3px] text-xs font-semibold text-white">
+                  <span className="absolute bottom-2.5 right-2.5 rounded-full bg-accent px-2.5 py-[3px] text-xs font-semibold text-white">
                     {t("availabilityReservation")}
                   </span>
                 )}
               </div>
               <div className="flex flex-col gap-1 p-3.5">
-                <div className="line-clamp-2 text-[15px] font-medium text-[#1d2329]">{l.title}</div>
+                <div className="line-clamp-2 text-[15px] font-medium text-ink">{l.title}</div>
                 {l.price != null ? (
-                  <div className="text-base font-semibold text-[#1d2329]">
+                  <div className="text-base font-semibold text-ink">
                     €{l.price}
-                    <span className="ml-1 text-xs font-normal text-[#5d6670]">
+                    <span className="ml-1 text-xs font-normal text-muted">
                       {priceUnitSuffix(l.price_unit, locale)}
                       {l.price_plus_vat ? ` ${t("plusVat")}` : ""}
                     </span>
                   </div>
                 ) : (
-                  <div className="text-base font-semibold text-[#1d2329]">{t("priceOnRequest")}</div>
+                  <div className="text-base font-semibold text-ink">{t("priceOnRequest")}</div>
                 )}
-                <div className="text-xs text-[#5d6670]">{formatRelativeDays(l.created_at, locale)}</div>
+                <div className="text-xs text-muted">{formatRelativeDays(l.created_at, locale)}</div>
               </div>
             </Link>
           );
         })}
       </div>
     ) : (
-      <p className="text-sm text-[#5d6670]">{t("noListingsForProfile")}</p>
+      <p className="text-sm text-muted">{t("noListingsForProfile")}</p>
     );
 
   const aboutTabContent = (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-4 rounded-2xl border border-[#e3e6e8] bg-white p-6">
+      <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-6">
         {profile.description && (
-          <p className="m-0 text-pretty text-base leading-[1.65] text-[#1d2329]">{profile.description}</p>
+          <p className="m-0 text-pretty text-base leading-[1.65] text-ink">{profile.description}</p>
         )}
         {categories.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {categories.map((c, i) => (
-              <span key={i} className="rounded-full bg-[#f0f2f0] px-3 py-1.5 text-[13px] text-[#1d2329]">
+              <span key={i} className="rounded-full bg-subtle px-3 py-1.5 text-[13px] text-ink">
                 {locale === "lv" ? c.name_lv : c.name_en}
               </span>
             ))}
@@ -196,7 +196,7 @@ export default async function PublicProfilePage({
         />
       </div>
       {profile.lat != null && profile.lng != null && (
-        <div className="h-[180px] overflow-hidden rounded-2xl border border-[#e3e6e8] bg-[#e8ece6] sm:hidden">
+        <div className="h-[180px] overflow-hidden rounded-2xl border border-line bg-map-bg sm:hidden">
           <MiniMap lat={profile.lat} lng={profile.lng} />
         </div>
       )}
@@ -220,7 +220,7 @@ export default async function PublicProfilePage({
         labels={{ map: tNav("map"), listings: tNav("listings"), home: tNav("tabHome") }}
       />
       <div className="mx-auto flex w-full max-w-[1248px] flex-col gap-5 px-4 py-6 sm:gap-6 sm:px-6">
-        <div className="overflow-hidden rounded-2xl border border-[#e3e6e8] bg-white sm:rounded-[20px]">
+        <div className="overflow-hidden rounded-2xl border border-line bg-white sm:rounded-[20px]">
           <div
             style={!profile.cover_url ? STRIPE_BG : undefined}
             className="relative h-[120px] font-mono text-[11px] text-[#7a8279] sm:h-40"
@@ -233,12 +233,12 @@ export default async function PublicProfilePage({
           </div>
           <div className="flex flex-col gap-4 px-4 pb-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6 sm:px-7 sm:pb-7">
             <div
-              className={`relative -mt-[42px] h-[84px] w-[84px] flex-shrink-0 overflow-hidden rounded-full border-4 border-white sm:-mt-[52px] sm:h-[104px] sm:w-[104px] ${profile.avatar_url ? "bg-white" : "bg-[#e4eaf0]"}`}
+              className={`relative -mt-[42px] h-[84px] w-[84px] flex-shrink-0 overflow-hidden rounded-full border-4 border-white sm:-mt-[52px] sm:h-[104px] sm:w-[104px] ${profile.avatar_url ? "bg-white" : "bg-avatar"}`}
             >
               {profile.avatar_url ? (
                 <Image src={profile.avatar_url} alt={profile.business_name} fill sizes="104px" className="object-cover" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-[26px] font-semibold text-[#3b5166] sm:text-[32px]">
+                <div className="flex h-full w-full items-center justify-center text-[26px] font-semibold text-brand sm:text-[32px]">
                   {initials}
                 </div>
               )}
@@ -246,12 +246,12 @@ export default async function PublicProfilePage({
 
             <div className="flex min-w-0 flex-1 flex-col gap-2 sm:min-w-[260px] sm:pt-4">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="m-0 text-2xl font-semibold tracking-[-0.01em] text-[#1d2329] sm:text-[30px]">
+                <h1 className="m-0 text-2xl font-semibold tracking-[-0.01em] text-ink sm:text-[30px]">
                   {profile.business_name}
                 </h1>
                 {profile.verified && (
-                  <span className="flex items-center gap-1.5 rounded-full bg-[#eef3ee] px-2.5 py-1 text-[13px] font-medium text-[#2f5538] sm:px-2.5">
-                    <IconCheck className="h-3.5 w-3.5 flex-shrink-0 text-[#3f6e4a]" />
+                  <span className="flex items-center gap-1.5 rounded-full bg-action-soft px-2.5 py-1 text-[13px] font-medium text-action-ink sm:px-2.5">
+                    <IconCheck className="h-3.5 w-3.5 flex-shrink-0 text-action" />
                     {tProfile("verifiedShort")}
                   </span>
                 )}
@@ -262,8 +262,8 @@ export default async function PublicProfilePage({
                   </span>
                 )}
               </div>
-              <div className="flex flex-col gap-1 text-sm text-[#5d6670] sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5 sm:text-[15px]">
-                {primaryCategoryName && <span className="font-medium text-[#1d2329]">{primaryCategoryName}</span>}
+              <div className="flex flex-col gap-1 text-sm text-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5 sm:text-[15px]">
+                {primaryCategoryName && <span className="font-medium text-ink">{primaryCategoryName}</span>}
                 {profile.address && <span>{profile.address}</span>}
                 <span className="hidden sm:inline">{tProfile("onPlatformSince", { year: memberSince })}</span>
               </div>
@@ -304,12 +304,12 @@ export default async function PublicProfilePage({
               maskedPhone={maskedPhone}
             />
             {profile.lat != null && profile.lng != null && (
-              <div className="h-[240px] overflow-hidden rounded-2xl border border-[#e3e6e8] bg-[#e8ece6]">
+              <div className="h-[240px] overflow-hidden rounded-2xl border border-line bg-map-bg">
                 <MiniMap lat={profile.lat} lng={profile.lng} />
               </div>
             )}
             {viewer && (
-              <Link href={`/report/profile/${profile.id}`} className="w-fit text-xs text-[#8a929a] underline">
+              <Link href={`/report/profile/${profile.id}`} className="w-fit text-xs text-faint underline">
                 {tReport("reportLink")}
               </Link>
             )}
@@ -327,8 +327,8 @@ export default async function PublicProfilePage({
               rateLimited: tContact("rateLimited"),
               error: tContact("error"),
             }}
-            buttonClassName="flex flex-shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-[#d9dee2] px-2 py-3 text-[15px] font-semibold text-[#1d2329]"
-            revealedClassName="flex flex-shrink-0 flex-col items-center justify-center rounded-xl border border-[#d9dee2] px-3.5 py-2.5 text-center text-[13px] font-semibold text-[#1d2329]"
+            buttonClassName="flex flex-shrink-0 items-center justify-center whitespace-nowrap rounded-xl border border-line-strong px-2 py-3 text-[15px] font-semibold text-ink"
+            revealedClassName="flex flex-shrink-0 flex-col items-center justify-center rounded-xl border border-line-strong px-3.5 py-2.5 text-center text-[13px] font-semibold text-ink"
             showEmail={false}
             maskedPhone={maskedPhone}
             compact
@@ -370,20 +370,20 @@ function ContactsCard({
   maskedPhone?: string | null;
 }) {
   return (
-    <div className="flex flex-col gap-3.5 rounded-2xl border border-[#e3e6e8] bg-white p-5">
-      <h2 className="m-0 text-base font-semibold text-[#1d2329]">{tProfile("contactsTitle")}</h2>
+    <div className="flex flex-col gap-3.5 rounded-2xl border border-line bg-white p-5">
+      <h2 className="m-0 text-base font-semibold text-ink">{tProfile("contactsTitle")}</h2>
       <div className="flex flex-col gap-3">
         {profile.address && (
           <div className="flex flex-col gap-0.5">
-            <span className="flex items-center gap-1.5 text-xs text-[#5d6670]">
+            <span className="flex items-center gap-1.5 text-xs text-muted">
               <IconPin className="h-3.5 w-3.5" />
               {tProfile("address")}
             </span>
-            <span className="text-[15px] text-[#1d2329]">{profile.address}</span>
+            <span className="text-[15px] text-ink">{profile.address}</span>
           </div>
         )}
         <div className="flex flex-col gap-1">
-          <span className="flex items-center gap-1.5 text-xs text-[#5d6670]">
+          <span className="flex items-center gap-1.5 text-xs text-muted">
             <IconPhone className="h-3.5 w-3.5" />
             {tProfile("phone")} / {tProfile("emailLabel")}
           </span>
@@ -396,15 +396,15 @@ function ContactsCard({
               rateLimited: tContact("rateLimited"),
               error: tContact("error"),
             }}
-            buttonClassName="flex w-full items-center justify-center rounded-[10px] border border-[#d9dee2] bg-white px-4 py-3 text-[15px] font-medium transition hover:border-[#3f6e4a]"
-            revealedClassName="flex flex-col gap-1 text-[15px] text-[#1d2329]"
+            buttonClassName="flex w-full items-center justify-center rounded-[10px] border border-line-strong bg-white px-4 py-3 text-[15px] font-medium transition hover:border-action"
+            revealedClassName="flex flex-col gap-1 text-[15px] text-ink"
             maskedPhone={maskedPhone}
           />
         </div>
         {showSince && (
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs text-[#5d6670]">{tProfile("onPlatformLabel")}</span>
-            <span className="text-[15px] text-[#1d2329]">{tProfile("sinceShort", { year: memberSince })}</span>
+            <span className="text-xs text-muted">{tProfile("onPlatformLabel")}</span>
+            <span className="text-[15px] text-ink">{tProfile("sinceShort", { year: memberSince })}</span>
           </div>
         )}
       </div>

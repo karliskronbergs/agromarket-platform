@@ -54,10 +54,10 @@ export default async function EditListingPage({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Link href="/dashboard/listings" className="w-fit text-sm font-medium text-[#3f6e4a]">
+      <Link href="/dashboard/listings" className="w-fit text-sm font-medium text-action">
         ← {t("myListings")}
       </Link>
-      <h1 className="m-0 mb-2.5 text-2xl font-semibold tracking-[-0.01em] text-[#1d2329] sm:text-[30px]">
+      <h1 className="m-0 mb-2.5 text-2xl font-semibold tracking-[-0.01em] text-ink sm:text-[30px]">
         {t("editTitle")}
       </h1>
       <ListingForm

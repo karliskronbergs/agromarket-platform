@@ -103,7 +103,7 @@ export function Gallery({ images, title, locale }: { images: string[]; title: st
               type="button"
               aria-label="Previous image"
               onClick={() => scrollTo((active - 1 + images.length) % images.length)}
-              className="absolute left-3.5 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/75 text-[#1d2329] backdrop-blur-[12px] sm:flex"
+              className="absolute left-3.5 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/75 text-ink backdrop-blur-[12px] sm:flex"
             >
               <IconChevronLeft className="h-5 w-5" />
             </button>
@@ -111,7 +111,7 @@ export function Gallery({ images, title, locale }: { images: string[]; title: st
               type="button"
               aria-label="Next image"
               onClick={() => scrollTo((active + 1) % images.length)}
-              className="absolute right-3.5 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/75 text-[#1d2329] backdrop-blur-[12px] sm:flex"
+              className="absolute right-3.5 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/75 text-ink backdrop-blur-[12px] sm:flex"
             >
               <IconChevronLeft className="h-5 w-5 rotate-180" />
             </button>
@@ -127,7 +127,7 @@ export function Gallery({ images, title, locale }: { images: string[]; title: st
               type="button"
               onClick={() => scrollTo(i)}
               className="relative aspect-[4/3] overflow-hidden rounded-[10px] border-2"
-              style={{ borderColor: i === active ? "#3f6e4a" : "transparent" }}
+              style={{ borderColor: i === active ? "var(--color-action)" : "transparent" }}
             >
               <Image src={src} alt={`${title} — ${photoWord} ${i + 1}`} fill sizes="160px" className="object-cover" />
             </button>

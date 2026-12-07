@@ -395,7 +395,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
       )}
       <main className="mx-auto flex w-full max-w-[1328px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
       <div className="flex flex-col gap-3">
-        <h1 className="m-0 text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#1d2329] sm:text-[32px]">
+        <h1 className="m-0 text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[32px]">
           {t("title")}
         </h1>
         <SegmentedControl items={modeItems} value={mode} fill={false} className="w-fit" />
@@ -435,13 +435,13 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
 
       {sortedRegions.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-sm text-[#5d6670]">{t("regionLabel")}:</span>
+          <span className="mr-1 text-sm text-muted">{t("regionLabel")}:</span>
           <Link
             href={hrefFor({ mode, ...categoryQueryNoRegion })}
             className={`rounded-full border px-3 py-1.5 text-sm transition ${
               !regionCode
-                ? "border-[#3f6e4a] bg-[#eef3ee] text-[#2f5538]"
-                : "border-[#e3e6e8] bg-white text-[#1d2329] hover:border-[#3f6e4a]"
+                ? "border-action bg-action-soft text-action-ink"
+                : "border-line bg-white text-ink hover:border-action"
             }`}
           >
             {t("allRegions")}
@@ -452,18 +452,18 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
               href={hrefFor({ mode, ...categoryQuery, region: r.code })}
               className={`rounded-full border px-3 py-1.5 text-sm transition ${
                 regionCode === r.code
-                  ? "border-[#3f6e4a] bg-[#eef3ee] text-[#2f5538]"
-                  : "border-[#e3e6e8] bg-white text-[#1d2329] hover:border-[#3f6e4a]"
+                  ? "border-action bg-action-soft text-action-ink"
+                  : "border-line bg-white text-ink hover:border-action"
               }`}
             >
-              {r.name} <span className="text-[#8a929a]">({r.count})</span>
+              {r.name} <span className="text-faint">({r.count})</span>
             </Link>
           ))}
         </div>
       )}
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-16 text-center text-[#5d6670]">
+        <div className="flex flex-col items-center gap-2 py-16 text-center text-muted">
           <p className="m-0">{t("noResults")}</p>
         </div>
       ) : mode === "profiles" ? (
@@ -478,16 +478,16 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
             <Link
               key={l.id}
               href={l.href}
-              className="flex flex-col overflow-hidden rounded-2xl border border-[#e3e6e8] bg-white transition hover:shadow-[0_10px_24px_rgba(29,35,41,0.08)]"
+              className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:shadow-[0_10px_24px_rgba(29,35,41,0.08)]"
             >
-              <div className="relative h-[150px] bg-[#f0f2f0]">
+              <div className="relative h-[150px] bg-subtle">
                 {l.imageUrl && <Image src={l.imageUrl} alt={l.title} fill sizes="230px" className="object-cover" />}
               </div>
               <div className="flex flex-1 flex-col gap-1 p-3.5">
-                {l.badgeText && <div className="text-xs text-[#5d6670]">{l.badgeText}</div>}
-                <div className="line-clamp-2 text-[15px] font-medium leading-snug text-[#1d2329]">{l.title}</div>
-                {l.priceText && <div className="text-base font-semibold text-[#1d2329]">{l.priceText}</div>}
-                {l.subtitle && <div className="mt-auto truncate text-xs text-[#5d6670]">{l.subtitle}</div>}
+                {l.badgeText && <div className="text-xs text-muted">{l.badgeText}</div>}
+                <div className="line-clamp-2 text-[15px] font-medium leading-snug text-ink">{l.title}</div>
+                {l.priceText && <div className="text-base font-semibold text-ink">{l.priceText}</div>}
+                {l.subtitle && <div className="mt-auto truncate text-xs text-muted">{l.subtitle}</div>}
               </div>
             </Link>
           ))}

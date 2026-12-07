@@ -111,6 +111,21 @@ installed but used ad hoc for manual visual verification (screenshot a local
   Turnstile widget's hostname list, or the widget fails with error 110200.
   E2E logs in via `e2e/session.ts` (admin-minted session), not the form.
 
+## Colours
+
+Use the colour tokens in `src/app/globals.css` (`bg-brand`, `text-action`,
+`border-line`, `text-muted`, ...), never hex values in class names. Each
+colour family has one job:
+
+- **brand** (blue): identity and structure: header, footer, dark banners,
+  the map panel. Never a button.
+- **action** (green): "press here": primary buttons, links, active filters,
+  keyboard focus. On a blue surface an action is a white button with green
+  text (green on blue has too little contrast); focus outlines turn white there.
+- **accent** (wheat/amber): "Pērk" (wanted) and "Rezervācijai" badges.
+
+The admin panel has its own warm palette and is not tokenized yet.
+
 ## Tooling notes
 
 - PowerShell `cd`/`Set-Location` does **not** persist across tool calls in
