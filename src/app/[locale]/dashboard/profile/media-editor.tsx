@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { compressImage } from "@/lib/compress-image";
+import { AvatarCropper, type AvatarCropperLabels } from "@/components/avatar-cropper";
 
 export function ProfileMediaEditor({
   businessName,
@@ -10,6 +11,7 @@ export function ProfileMediaEditor({
   initialCoverUrl,
   changeCoverLabel,
   changeAvatarLabel,
+  cropLabels,
 }: {
   businessName: string;
   namePlaceholder: string;
@@ -17,7 +19,9 @@ export function ProfileMediaEditor({
   initialCoverUrl?: string;
   changeCoverLabel: string;
   changeAvatarLabel: string;
+  cropLabels: AvatarCropperLabels;
 }) {
+  const [cropping, setCropping] = useState<{ src: string; isPng: boolean } | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(initialAvatarUrl ?? null);
   const [coverPreview, setCoverPreview] = useState<string | null>(initialCoverUrl ?? null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -38,8 +42,41 @@ export function ProfileMediaEditor({
     setPreview(URL.createObjectURL(compressed));
   }
 
+  // Avatar: open the cropper first, so a logo can be fitted into the circle;
+  // the cropped square becomes the file that's uploaded.
+  function onPickAvatar(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file || !file.type.startsWith("image/")) return;
+    setCropping({ src: URL.createObjectURL(file), isPng: file.type !== "image/jpeg" });
+  }
+
+  function onCropDone(file: File, previewUrl: string) {
+    const input = avatarInputRef.current;
+    if (input) {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+    }
+    setAvatarPreview(previewUrl);
+    setCropping(null);
+  }
+
+  function onCropCancel() {
+    if (avatarInputRef.current) avatarInputRef.current.value = "";
+    setCropping(null);
+  }
+
   return (
     <div className="relative mb-2">
+      {cropping && (
+        <AvatarCropper
+          src={cropping.src}
+          isPng={cropping.isPng}
+          labels={cropLabels}
+          onCancel={onCropCancel}
+          onDone={onCropDone}
+        />
+      )}
       <button
         type="button"
         onClick={() => coverInputRef.current?.click()}
@@ -97,7 +134,7 @@ export function ProfileMediaEditor({
           name="avatar"
           accept="image/*"
           className="hidden"
-          onChange={(e) => onPick(e, setAvatarPreview)}
+          onChange={onPickAvatar}
         />
         <div className="pb-1">
           <div className="text-xl font-semibold tracking-[-0.01em] text-ink sm:text-2xl">

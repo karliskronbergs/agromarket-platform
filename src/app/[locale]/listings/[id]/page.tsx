@@ -8,6 +8,7 @@ import { MessageSellerButton } from "@/components/message-seller-button";
 import { MobileActionBar } from "@/components/mobile-action-bar";
 import { ContactReveal } from "@/components/contact-reveal";
 import { MiniMap } from "@/components/mini-map";
+import { DirectionsLinks } from "@/components/directions-links";
 import { IconCheck, IconShield, IconLeaf } from "@/components/icons";
 import { formatRelativeDays, priceUnitSuffix } from "@/lib/format";
 import { getAnimalGroupForCategory, breedLabel } from "@/lib/livestock";
@@ -281,7 +282,7 @@ export default async function ListingDetailPage({
               {listing.description && (
                 <div>
                   <h2 className="m-0 mb-2.5 text-lg font-semibold text-ink sm:text-xl">{t("description")}</h2>
-                  <p className="m-0 text-pretty text-[15px] leading-[1.6] text-ink sm:text-base sm:leading-[1.65]">
+                  <p className="m-0 whitespace-pre-line text-pretty text-[15px] leading-[1.6] text-ink sm:text-base sm:leading-[1.65]">
                     {listing.description}
                   </p>
                 </div>
@@ -355,22 +356,15 @@ export default async function ListingDetailPage({
             </div>
 
             {listing.lat != null && listing.lng != null && (
-              <div className="overflow-hidden rounded-[18px] border border-line bg-map-bg">
-                <div className="h-[200px]">
+              <div className="overflow-hidden rounded-[18px] border border-line bg-white">
+                <div className="h-[200px] bg-map-bg">
                   <MiniMap
                     lat={listing.lat}
                     lng={listing.lng}
                     color={isSell ? "var(--color-action)" : "var(--color-accent)"}
                   />
                 </div>
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${listing.lat},${listing.lng}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block px-4 py-3 text-sm font-semibold text-action"
-                >
-                  {t("getDirections")} &rarr;
-                </a>
+                <DirectionsLinks lat={listing.lat} lng={listing.lng} label={t("getDirections")} />
               </div>
             )}
 

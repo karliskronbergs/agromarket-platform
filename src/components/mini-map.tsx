@@ -24,11 +24,16 @@ export function MiniMap({
       const L = (await import("leaflet")).default;
       if (cancelled || !containerRef.current) return;
 
+      // Zoom buttons, double-click/pinch zoom, and dragging with a mouse.
+      // On touch screens one-finger drag stays off so the small map can't
+      // trap the page's scrolling -- pinch (two fingers) still pans/zooms.
+      // Wheel zoom stays off for the same reason on desktop.
       const map = L.map(containerRef.current, {
-        zoomControl: false,
-        dragging: false,
+        zoomControl: true,
+        dragging: !L.Browser.mobile,
+        touchZoom: true,
         scrollWheelZoom: false,
-        doubleClickZoom: false,
+        doubleClickZoom: true,
         attributionControl: false,
       }).setView([lat, lng], 13);
       mapRef.current = map;
@@ -66,5 +71,7 @@ export function MiniMap({
     };
   }, [lat, lng, color]);
 
-  return <div ref={containerRef} className="h-full w-full" />;
+  // isolate: keeps Leaflet's z-index:1000 controls from floating over the
+  // sticky site header when the page scrolls.
+  return <div ref={containerRef} className="isolate h-full w-full" />;
 }

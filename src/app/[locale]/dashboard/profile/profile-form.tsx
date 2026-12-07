@@ -65,6 +65,13 @@ export function ProfileForm({
           initialCoverUrl={initial?.coverUrl}
           changeCoverLabel={t("changeCover")}
           changeAvatarLabel={t("changeAvatar")}
+          cropLabels={{
+            title: t("cropTitle"),
+            hint: t("cropHint"),
+            zoom: t("cropZoom"),
+            save: t("cropSave"),
+            cancel: t("cropCancel"),
+          }}
         />
 
         <Field label={t("businessName")}>

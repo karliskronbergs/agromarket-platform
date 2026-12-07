@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { MessageSellerButton } from "@/components/message-seller-button";
 import { IconPin, IconPhone, IconMail, IconCheck, IconShield } from "@/components/icons";
 import { MiniMap } from "@/components/mini-map";
+import { DirectionsLinks } from "@/components/directions-links";
 import { ViewTracker } from "./view-tracker";
 import Image from "next/image";
 import { AttributeBadges } from "@/components/attribute-badges";
@@ -173,7 +174,7 @@ export default async function PublicProfilePage({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-6">
         {profile.description && (
-          <p className="m-0 text-pretty text-base leading-[1.65] text-ink">{profile.description}</p>
+          <p className="m-0 whitespace-pre-line text-pretty text-base leading-[1.65] text-ink">{profile.description}</p>
         )}
         {categories.length > 0 && (
           <div className="flex flex-wrap gap-2">
@@ -196,8 +197,11 @@ export default async function PublicProfilePage({
         />
       </div>
       {profile.lat != null && profile.lng != null && (
-        <div className="h-[180px] overflow-hidden rounded-2xl border border-line bg-map-bg sm:hidden">
-          <MiniMap lat={profile.lat} lng={profile.lng} />
+        <div className="overflow-hidden rounded-2xl border border-line bg-white sm:hidden">
+          <div className="h-[200px] bg-map-bg">
+            <MiniMap lat={profile.lat} lng={profile.lng} />
+          </div>
+          <DirectionsLinks lat={profile.lat} lng={profile.lng} label={t("getDirections")} />
         </div>
       )}
     </div>
@@ -304,8 +308,11 @@ export default async function PublicProfilePage({
               maskedPhone={maskedPhone}
             />
             {profile.lat != null && profile.lng != null && (
-              <div className="h-[240px] overflow-hidden rounded-2xl border border-line bg-map-bg">
-                <MiniMap lat={profile.lat} lng={profile.lng} />
+              <div className="overflow-hidden rounded-2xl border border-line bg-white">
+                <div className="h-[240px] bg-map-bg">
+                  <MiniMap lat={profile.lat} lng={profile.lng} />
+                </div>
+                <DirectionsLinks lat={profile.lat} lng={profile.lng} label={t("getDirections")} />
               </div>
             )}
             {viewer && (

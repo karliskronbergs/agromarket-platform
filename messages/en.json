@@ -168,7 +168,12 @@
     "deleteProfile": "Delete profile",
     "deleteProfileWarning": "This will permanently delete your business profile and all of its listings. This cannot be undone.",
     "deleteProfileConfirm": "Yes, delete my profile",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "cropTitle": "Fit your logo",
+    "cropHint": "Drag the image to move it. Use the slider to resize.",
+    "cropZoom": "Size",
+    "cropSave": "Done",
+    "cropCancel": "Cancel"
   },
   "Dashboard": {
     "title": "Dashboard",
