@@ -172,6 +172,18 @@ export default async function PublicProfilePage({
 
   const aboutTabContent = (
     <div className="flex flex-col gap-4">
+      {/* Mobile only (desktop has contacts in the sidebar): contacts first,
+          above the description. */}
+      <div className="sm:hidden">
+        <ContactsCard
+          profile={profile}
+          tProfile={tProfile}
+          tContact={tContact}
+          memberSince={memberSince}
+          showSince
+          maskedPhone={maskedPhone}
+        />
+      </div>
       <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-6">
         {profile.description && (
           <p className="m-0 whitespace-pre-line text-pretty text-base leading-[1.65] text-ink">{profile.description}</p>
@@ -185,16 +197,6 @@ export default async function PublicProfilePage({
             ))}
           </div>
         )}
-      </div>
-      <div className="sm:hidden">
-        <ContactsCard
-          profile={profile}
-          tProfile={tProfile}
-          tContact={tContact}
-          memberSince={memberSince}
-          showSince
-          maskedPhone={maskedPhone}
-        />
       </div>
       {profile.lat != null && profile.lng != null && (
         <div className="overflow-hidden rounded-2xl border border-line bg-white sm:hidden">
