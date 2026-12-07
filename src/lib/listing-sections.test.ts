@@ -33,6 +33,25 @@ describe("groupListingsIntoSections", () => {
       ["seeds", 2], // facēlija + lupīnas: "Nektāraugi" (2) was still too small
     ]);
   });
+  it("keeps sibling shelves together (the real Ķiveļi tree)", () => {
+    const tree = [
+      { id: "seeds", parent_id: null },
+      { id: "grass", parent_id: "seeds" },
+      { id: "mixes", parent_id: "grass" },
+      { id: "mow", parent_id: "mixes" },
+      { id: "graze", parent_id: "mixes" },
+      { id: "both", parent_id: "mixes" },
+      { id: "stiebr", parent_id: "grass" },
+      { id: "tauri", parent_id: "grass" },
+      { id: "paksa", parent_id: "seeds" },
+      { id: "zalm", parent_id: "seeds" },
+    ];
+    const sections = groupListingsIntoSections(
+      [...L(24, "mow"), ...L(7, "graze"), ...L(3, "both"), ...L(9, "stiebr"), ...L(8, "tauri"), ...L(6, "paksa"), ...L(4, "zalm")],
+      tree,
+    );
+    expect(sections.map((s) => s.categoryId)).toEqual(["mow", "graze", "both", "stiebr", "tauri", "paksa", "zalm"]);
+  });
   it("never loses a listing and ignores unknown categories", () => {
     const input = [...L(2, "mix"), ...L(1, "rutki"), { id: "x", category_id: null }, { id: "y", category_id: "gone" }];
     const total = groupListingsIntoSections(input, cats).reduce((n, s) => n + s.listingIds.length, 0);

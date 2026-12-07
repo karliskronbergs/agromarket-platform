@@ -21,6 +21,8 @@ export type ProShelvesLabels = ProfileListingCardLabels & {
 };
 
 const MOBILE_CAROUSEL_MAX = 12;
+// Shelves this small show every card and no "Visi N →" link.
+const SMALL_SHELF = 4;
 
 const fold = (s: string) =>
   s
@@ -115,16 +117,20 @@ export function ProListingShelves({ sections, labels }: { sections: ShelfSection
               <h3 className="m-0 text-lg font-semibold text-ink sm:text-xl">
                 {s.title} <span className="text-sm font-normal text-muted">({s.listings.length})</span>
               </h3>
-              <button
-                type="button"
-                onClick={() => choose(s.id)}
-                className="flex-shrink-0 text-sm font-semibold text-action hover:underline"
-              >
-                {labels.seeAll.replace("{count}", String(s.listings.length))}
-              </button>
+              {s.listings.length > SMALL_SHELF && (
+                <button
+                  type="button"
+                  onClick={() => choose(s.id)}
+                  className="flex-shrink-0 text-sm font-semibold text-action hover:underline"
+                >
+                  {labels.seeAll.replace("{count}", String(s.listings.length))}
+                </button>
+              )}
             </div>
             {/* Phone: a swipeable row. Desktop: a grid showing one row --
-                2 / 3 / 4 cards as the column widens; the rest are hidden. */}
+                2 / 3 / 4 cards as the column widens; the rest are hidden
+                behind "Visi N". A small shelf (no "Visi") shows every
+                card and wraps to a second row where needed. */}
             <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 md:grid-cols-3 xl:grid-cols-4 [&::-webkit-scrollbar]:hidden">
               {s.listings.map((l, i) => (
                 <ProfileListingCard
@@ -134,7 +140,9 @@ export function ProListingShelves({ sections, labels }: { sections: ShelfSection
                   className={`w-[72vw] max-w-[260px] flex-shrink-0 snap-start sm:w-auto sm:max-w-none ${
                     i >= MOBILE_CAROUSEL_MAX
                       ? "hidden"
-                      : i === 2
+                      : s.listings.length <= SMALL_SHELF
+                        ? ""
+                        : i === 2
                         ? "sm:hidden md:flex"
                         : i === 3
                           ? "sm:hidden xl:flex"
