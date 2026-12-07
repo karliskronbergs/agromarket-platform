@@ -42,6 +42,7 @@ export default async function AdminLayout({
           <Link href="/admin/profiles">{t("profiles")}</Link>
           <Link href="/admin/listings">{t("pendingListings")}</Link>
           <Link href="/admin/categories">{t("categories")}</Link>
+          <Link href="/admin/import">{t("importShop")}</Link>
           <Link href="/admin/reports">{t("reports")}</Link>
           <Link href="/admin/verifications">{t("verifications")}</Link>
           <Link href="/admin/audit-log">{t("auditLog")}</Link>

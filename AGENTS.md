@@ -73,6 +73,14 @@ installed but used ad hoc for manual visual verification (screenshot a local
   `.children` (that only gets direct children).
 - `listings` belongs to a `profiles` row + a `categories` row. `site_settings`
   is a flat key/value table (e.g. logo URL).
+- **Pro profiles + shop import** (migration 0050): `profiles.is_pro` is
+  admin-set (a paid plan later). `/admin/import` reads a WooCommerce shop's
+  public Store API (`src/lib/shop-import.ts`) and creates/updates listings
+  matched on `(profile_id, external_source, external_id)`; `external_url`
+  drives the "Pirkt e-veikalā" button. Imported listings are `auto_renew`.
+  Once a description is edited on lauks24.lv (`description_edited`),
+  re-imports leave it alone. Only admins can write `is_pro` / `external_*`
+  (triggers in 0050).
 
 ## Sharp edges hit in production (don't reintroduce these)
 

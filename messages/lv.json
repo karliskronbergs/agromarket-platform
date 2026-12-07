@@ -379,7 +379,8 @@
     "statusExpired": "Beidzies termiņš",
     "statusRemoved": "Noņemts",
     "statusPending": "Gaida apstiprinājumu",
-    "adminPreviewNote": "Administratora priekšskatījums — šis sludinājums nav publiski redzams"
+    "adminPreviewNote": "Administratora priekšskatījums — šis sludinājums nav publiski redzams",
+    "buyInShop": "Pirkt e-veikalā →"
   },
   "Messages": {
     "inbox": "Ziņas",
@@ -464,6 +465,22 @@
     "logoHint": "Tiek rādīts galvenē vietā, kur pretējā gadījumā ir teksts \"lauks24.lv\". Vislabāk der PNG vai SVG ar caurspīdīgu fonu.",
     "uploadLogo": "Augšupielādēt logo",
     "removeLogo": "Noņemt logo",
-    "removeLogoConfirm": "Noņemt logo un atgriezties pie vietnes nosaukuma kā teksta?"
+    "removeLogoConfirm": "Noņemt logo un atgriezties pie vietnes nosaukuma kā teksta?",
+    "importShop": "E-veikala imports",
+    "importTitle": "E-veikala produktu imports",
+    "importIntro": "Ielādē WooCommerce e-veikala produktus un pievieno tos kā sludinājumus izvēlētajā profilā. Atkārtots imports atjaunina esošos sludinājumus (cenu, kategoriju; aprakstu, ja tas nav labots lauks24.lv). Profils kļūst par Pro.",
+    "importShopUrl": "E-veikala adrese",
+    "importProfile": "Profils",
+    "importLoad": "Ielādēt produktus",
+    "importLoading": "Ielādē…",
+    "importSummary": "{total} produkti, atzīmēti {selected}",
+    "importMissingCategory": "{count} bez kategorijas",
+    "importRun": "Importēt {count}",
+    "importRunning": "Importē… (var aizņemt dažas minūtes)",
+    "importDone": "Gatavs: {created} jauni, {updated} atjaunināti.",
+    "importExisting": "Jau importēts",
+    "importOutOfStock": "Nav noliktavā",
+    "importCategory": "Kategorija",
+    "importPickCategory": "Izvēlies kategoriju…"
   }
 }

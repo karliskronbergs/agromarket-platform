@@ -115,6 +115,19 @@ export async function saveListing(
     lng: profile.lng,
   };
 
+  // An imported listing (from a shop) whose description is edited here
+  // keeps that text: the next shop sync must not overwrite it. Separate,
+  // error-tolerant query -- the import columns come from migration 0050.
+  let descriptionEdited = false;
+  if (listingId) {
+    const { data: before } = await supabase
+      .from("listings")
+      .select("description, external_id")
+      .eq("id", listingId)
+      .maybeSingle();
+    descriptionEdited = !!before?.external_id && (before.description ?? null) !== payload.description;
+  }
+
   const { data: listing, error } = listingId
     ? await supabase
         .from("listings")
@@ -130,6 +143,10 @@ export async function saveListing(
 
   if (error || !listing) {
     return { error: error?.message ?? "Could not save listing." };
+  }
+
+  if (descriptionEdited) {
+    await supabase.from("listings").update({ description_edited: true }).eq("id", listing.id);
   }
 
   const removeIds = formData.getAll("removeImageIds").map(String);

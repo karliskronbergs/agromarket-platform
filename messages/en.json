@@ -379,7 +379,8 @@
     "statusExpired": "Expired",
     "statusRemoved": "Removed",
     "statusPending": "Awaiting approval",
-    "adminPreviewNote": "Admin preview — this listing is not publicly visible"
+    "adminPreviewNote": "Admin preview — this listing is not publicly visible",
+    "buyInShop": "Buy in the online shop →"
   },
   "Messages": {
     "inbox": "Messages",
@@ -464,6 +465,22 @@
     "logoHint": "Shown in the header in place of the lauks24.lv text. PNG or SVG with a transparent background works best.",
     "uploadLogo": "Upload logo",
     "removeLogo": "Remove logo",
-    "removeLogoConfirm": "Remove the logo and go back to showing the site name as text?"
+    "removeLogoConfirm": "Remove the logo and go back to showing the site name as text?",
+    "importShop": "Shop import",
+    "importTitle": "Import web-shop products",
+    "importIntro": "Loads a WooCommerce shop's products and adds them as listings on the chosen profile. Re-importing updates existing listings (price, category; description unless it was edited on lauks24.lv). The profile becomes Pro.",
+    "importShopUrl": "Shop address",
+    "importProfile": "Profile",
+    "importLoad": "Load products",
+    "importLoading": "Loading…",
+    "importSummary": "{total} products, {selected} selected",
+    "importMissingCategory": "{count} without a category",
+    "importRun": "Import {count}",
+    "importRunning": "Importing… (can take a few minutes)",
+    "importDone": "Done: {created} new, {updated} updated.",
+    "importExisting": "Already imported",
+    "importOutOfStock": "Out of stock",
+    "importCategory": "Category",
+    "importPickCategory": "Pick a category…"
   }
 }

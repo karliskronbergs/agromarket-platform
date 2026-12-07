@@ -108,6 +108,11 @@ export default async function ListingDetailPage({
   const { data: maskedPhone } = profile
     ? await supabase.rpc("masked_profile_phone", { p_profile_id: profile.id })
     : { data: null };
+  // Imported from the seller's web shop -> "Pirkt e-veikalā" button. Own,
+  // error-tolerant query: external_url comes from migration 0050 and must
+  // not break the listing page where that hasn't run yet.
+  const { data: shopRow } = await supabase.from("listings").select("external_url").eq("id", listing.id).maybeSingle();
+  const shopUrl = shopLink(shopRow?.external_url ?? null);
   const category = Array.isArray(listing.categories) ? listing.categories[0] : listing.categories;
   const categoryLabel = category ? (locale === "lv" ? category.name_lv : category.name_en) : null;
   const animalGroup = getAnimalGroupForCategory(allCategories ?? [], listing.category_id);
@@ -309,6 +314,11 @@ export default async function ListingDetailPage({
               </div>
             </div>
 
+            {shopUrl && (
+              <div className="sm:hidden">
+                <ShopButton href={shopUrl} label={t("buyInShop")} />
+              </div>
+            )}
             <div className="rounded-xl bg-subtle px-3.5 py-3 text-[13px] leading-[1.5] text-[#4a535b] sm:rounded-[14px] sm:px-4 sm:py-3.5">
               {t("safetyTip")}
             </div>
@@ -317,6 +327,7 @@ export default async function ListingDetailPage({
           {/* Desktop sticky contact sidebar -- mobile gets the fixed MobileActionBar instead */}
           <div className="hidden w-full flex-col gap-3.5 sm:sticky sm:top-[132px] sm:flex sm:w-full sm:max-w-[400px] sm:flex-1">
             <div id="contact" className="flex flex-col gap-2 rounded-[18px] border border-line bg-white p-6 scroll-mt-24">
+              {shopUrl && <ShopButton href={shopUrl} label={t("buyInShop")} />}
               {profile && (
                 <MessageSellerButton
                   locale={locale}
@@ -534,5 +545,33 @@ function SimilarCard({
         {p?.address && <div className="mt-auto truncate text-xs text-muted">{p.address}</div>}
       </div>
     </Link>
+  );
+}
+
+// Only plain http(s) links, tagged so the shop can see the traffic came
+// from lauks24.lv.
+function shopLink(raw: string | null): string | null {
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    url.searchParams.set("utm_source", "lauks24.lv");
+    url.searchParams.set("utm_medium", "referral");
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+function ShopButton({ href, label }: { href: string; label: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener"
+      className="flex items-center justify-center gap-1.5 rounded-[10px] bg-action px-4 py-3.5 text-base font-semibold text-white transition hover:bg-action-hover"
+    >
+      {label}
+    </a>
   );
 }
