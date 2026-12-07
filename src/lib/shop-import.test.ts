@@ -63,7 +63,10 @@ describe("buildDescription / toCandidate", () => {
 
 describe("suggestCategorySlug", () => {
   it("uses the shop category when it decides on its own", () => {
-    expect(suggestCategorySlug("Intensive G", "Lopkopībai — pļaušanai")).toBe("zalaju-maisijumi");
+    expect(suggestCategorySlug("SK2 Pro", "Lopkopībai — pļaušanai")).toBe("zalaju-maisijumi-plausanai");
+    expect(suggestCategorySlug("Intensive G", "Lopkopībai — ganīšanai")).toBe("zalaju-maisijumi-ganisanai");
+    expect(suggestCategorySlug("Kombi S", "Pļaušanai un ganīšanai")).toBe("zalaju-maisijumi-plausanai-un-ganisanai");
+    expect(suggestCategorySlug("Kāds maisījums", "Citas sēklas")).toBeNull();
     expect(suggestCategorySlug("Baltais āboliņš", "Āboliņi")).toBe("taurinziezi");
     expect(suggestCategorySlug("Industriāls", "Apzaļumošanai")).toBe("skip");
     expect(suggestCategorySlug("Sinepes", "Zaļmēslojumam")).toBe("zalmeslojumi");

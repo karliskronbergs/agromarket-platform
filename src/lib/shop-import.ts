@@ -120,8 +120,9 @@ export function toCandidate(product: WooProduct): ImportCandidate {
 // mapping to our category slugs. Latvian seed names; extend as new shops
 // come in. Shop categories that are clearly one of ours (e.g. "Āboliņi")
 // are matched the same way, via the category name.
+// ("Zālāju maisījumi" itself isn't a leaf any more -- a mix only gets a
+// category from its shop category, i.e. its use; otherwise the admin picks.)
 const KEYWORD_RULES: [RegExp, string][] = [
-  [/maisījum|\bmix\b/i, "zalaju-maisijumi"],
   [/esparset/i, "esparsete"],
   [/āboliņ|lucern|vanagnadziņ|ragaini/i, "taurinziezi"],
   [/facēlij/i, "facelija"],
@@ -148,7 +149,9 @@ const KEYWORD_RULES: [RegExp, string][] = [
 const SHOP_CATEGORY_RULES: [RegExp, string | "skip"][] = [
   [/apzaļumošan|ceļmal|infrastruktūr/i, "skip"],
   [/zaļmēslojum/i, "zalmeslojumi"],
-  [/lopkopīb|pļaušan|ganīšan/i, "zalaju-maisijumi"],
+  [/pļaušan\S* un ganīšan/i, "zalaju-maisijumi-plausanai-un-ganisanai"],
+  [/ganīšan/i, "zalaju-maisijumi-ganisanai"],
+  [/pļaušan/i, "zalaju-maisijumi-plausanai"],
   [/āboliņ/i, "taurinziezi"],
 ];
 
