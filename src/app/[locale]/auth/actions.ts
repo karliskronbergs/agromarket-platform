@@ -4,6 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { sendEmail, emailLayout, emailButton, ADMIN_NOTIFICATION_EMAIL } from "@/lib/email";
+import { getAdminEmails } from "@/lib/supabase/admin";
 
 const credentialsSchema = z.object({
   email: z.string().email(),
@@ -53,7 +55,7 @@ export async function signUp(
   const captchaToken = (formData.get("cf-turnstile-response") as string) || undefined;
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
@@ -69,7 +71,32 @@ export async function signUp(
     return { error: error.message };
   }
 
+  // Tell the admins about every new account, not only once a business
+  // profile is created (dashboard/profile/actions.ts) -- an account that
+  // never gets as far as a profile was otherwise invisible outside
+  // Supabase. Supabase answers a sign-up for an already-registered email
+  // with a user that has no identities (it doesn't reveal the email
+  // exists), so skip those.
+  if (data.user && (data.user.identities?.length ?? 0) > 0) {
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lauks24.lv";
+    const adminEmails = await getAdminEmails();
+    await sendEmail({
+      to: adminEmails.length > 0 ? adminEmails : ADMIN_NOTIFICATION_EMAIL,
+      subject: `Jauns konts: ${parsed.data.email}`,
+      html: emailLayout(
+        "lv",
+        `<p>Reģistrējies jauns lietotājs: <strong>${escapeHtml(parsed.data.email)}</strong> (${locale === "en" ? "angliski" : "latviski"}).</p>
+         <p>Kad lietotājs izveidos uzņēmuma profilu, saņemsi vēl vienu e-pastu.</p>
+         ${emailButton(`${siteUrl}/lv/admin/profiles`, "Atvērt administrēšanu")}`,
+      ),
+    });
+  }
+
   return { error: null, success: true };
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
 export async function login(
