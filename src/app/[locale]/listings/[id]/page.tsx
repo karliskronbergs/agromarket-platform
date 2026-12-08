@@ -57,7 +57,7 @@ export async function generateMetadata({
     title,
     description: listing.description ?? undefined,
     // Photo + title, price, place and seller in one picture (./opengraph-image.tsx).
-    images: [{ url: `/${locale}/listings/${id}/opengraph-image`, width: 1200, height: 630 }],
+    images: [{ url: `/${locale}/listings/${id}/opengraph-image`, width: 2400, height: 1260 }],
   });
 }
 

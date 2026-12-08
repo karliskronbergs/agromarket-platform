@@ -52,7 +52,7 @@ export async function generateMetadata({
     title: profile.business_name,
     description: profile.description ?? undefined,
     // Cover + logo, name, region and listing count in one picture (./opengraph-image.tsx).
-    images: [{ url: `/${locale}/profiles/${slug}/opengraph-image`, width: 1200, height: 630 }],
+    images: [{ url: `/${locale}/profiles/${slug}/opengraph-image`, width: 2400, height: 1260 }],
     ogType: "profile",
   });
 }
