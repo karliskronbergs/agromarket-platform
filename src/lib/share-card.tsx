@@ -81,7 +81,9 @@ export async function shareAvatar(url: string | null | undefined, big: boolean):
 // Renders the card and returns it as a JPEG response.
 export async function shareImageResponse(card: ReactElement): Promise<Response> {
   const png = Buffer.from(await new ImageResponse(card, { ...SHARE_SIZE, fonts: await shareFonts() }).arrayBuffer());
-  const jpg = await sharp(png).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
+  // Baseline (not progressive) JPEG: Facebook would read the tags but show
+  // no picture for the progressive one.
+  const jpg = await sharp(png).jpeg({ quality: 88, progressive: false, chromaSubsampling: "4:4:4" }).toBuffer();
   return new Response(new Uint8Array(jpg), {
     headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=600, s-maxage=600" },
   });
