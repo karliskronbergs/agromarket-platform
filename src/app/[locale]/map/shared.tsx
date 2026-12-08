@@ -13,6 +13,7 @@ import { getAttributesByProfileIds, makeListingAttributeFilter } from "@/lib/att
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { MapView, type MapMode, type MapPoint } from "@/components/map-view";
 import { pageMetadata } from "@/lib/metadata";
+import { getProProfileIds } from "@/lib/pro";
 import { buildCatalogUnits, describeGroup, shouldGroupListings } from "@/lib/catalog-units";
 import { pickMessages } from "@/lib/messages";
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/structured-data";
@@ -281,7 +282,10 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
       if (cat) badgeByProfile.set(pc.profile_id, locale === "lv" ? cat.name_lv : cat.name_en);
     }
 
-    const attributesByProfile = await getAttributesByProfileIds(supabase, profileIds);
+    const [attributesByProfile, proProfileIds] = await Promise.all([
+      getAttributesByProfileIds(supabase, profileIds),
+      getProProfileIds(supabase, profileIds),
+    ]);
 
     points = (data ?? []).map((p) => ({
       id: p.id,
@@ -293,6 +297,7 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
       imageUrl: p.avatar_url ?? undefined,
       verified: p.verified ?? false,
       adminBadge: p.admin_badge ?? false,
+      pro: proProfileIds.has(p.id),
       badge: badgeByProfile.get(p.id),
       attributes: attributesByProfile.get(p.id) ?? [],
     }));
@@ -354,11 +359,10 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
       categories ?? [],
       { group: shouldGroupListings(categories ?? [], focusCategory, narrowed) },
     );
-    const groupProfileIds = [...new Set(units.flatMap((u) => (u.kind === "group" ? [u.profileId] : [])))];
-    const { data: proRows } = groupProfileIds.length
-      ? await supabase.from("profiles").select("id, is_pro").in("id", groupProfileIds)
-      : { data: [] as { id: string; is_pro: boolean }[] };
-    const proIds = new Set((proRows ?? []).filter((p) => p.is_pro).map((p) => p.id));
+    const proIds = await getProProfileIds(
+      supabase,
+      units.flatMap((u) => (u.kind === "group" ? [u.profileId] : [])),
+    );
     const tCatalog = await getTranslations("Catalog");
     const categoryById = new Map((categories ?? []).map((c) => [c.id, c]));
     const firstImageOf = (l: (typeof rows)[number]) =>

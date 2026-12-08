@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { IconCheck, IconShield } from "@/components/icons";
+import { ProAvatar } from "@/components/pro-avatar";
 
 export type ProfileCardData = {
   id: string;
@@ -10,6 +10,7 @@ export type ProfileCardData = {
   imageUrl: string | null;
   verified?: boolean;
   adminBadge?: boolean;
+  pro?: boolean;
 };
 
 // Business card used by the catalog (/sludinajumi) and the region pages
@@ -20,16 +21,18 @@ export function ProfileCard({ p }: { p: ProfileCardData }) {
       href={p.href}
       className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 transition hover:border-action hover:shadow-[0_10px_24px_rgba(29,35,41,0.08)]"
     >
-      <div className={`relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-full ${p.imageUrl ? "bg-white" : "bg-avatar"}`}>
-        {p.imageUrl ? (
-          <Image src={p.imageUrl} alt={p.title} fill sizes="48px" className="object-cover" />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-sm font-semibold text-brand">
-            {p.title.slice(0, 1).toUpperCase()}
-          </div>
-        )}
+      <ProAvatar
+        src={p.imageUrl}
+        alt={p.title}
+        fallback={<span className="text-sm">{p.title.slice(0, 1).toUpperCase()}</span>}
+        sizes="48px"
+        pro={!!p.pro}
+        ring={3}
+        badge="sm"
+        className="h-12 w-12"
+      >
         {p.adminBadge && <IconShield className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-white text-red-600" />}
-      </div>
+      </ProAvatar>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="truncate text-[15px] font-semibold text-ink">{p.title}</span>

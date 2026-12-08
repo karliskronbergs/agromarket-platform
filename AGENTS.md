@@ -137,6 +137,10 @@ colour family has one job:
   keyboard focus. On a blue surface an action is a white button with green
   text (green on blue has too little contrast); focus outlines turn white there.
 - **accent** (wheat/amber): "Pērk" (wanted) and "Rezervācijai" badges.
+- **pro** (coral): the Pro business mark only, via `ProAvatar` / `ProPill`
+  (`src/components/pro-avatar.tsx`): a metallic ring around the logo and a
+  PRO pill. No looping animation; a glint plays once on the profile page
+  and on hover. Pro status comes from `getProProfileIds` (`src/lib/pro.ts`).
 
 The admin panel has its own warm palette and is not tokenized yet.
 

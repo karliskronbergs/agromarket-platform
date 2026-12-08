@@ -43,6 +43,7 @@ import {
   nearestSnapPoint,
 } from "@/lib/motion";
 import { AttributeIconRow, type AttributeInfo } from "@/components/attribute-badges";
+import { ProAvatar } from "@/components/pro-avatar";
 import { Spinner } from "@/components/spinner";
 import type { LocalizedCategoryRow } from "@/lib/categories";
 import { getAnimalGroupForCategory } from "@/lib/livestock";
@@ -76,6 +77,7 @@ export type MapPoint = {
   // Set when this row stands for a seller's shelf of listings (see
   // catalog-units.ts): links to the shelf on their profile.
   groupCount?: number;
+  pro?: boolean; // a Pro business (profiles mode): coral ring + PRO mark
 };
 
 type Category = LocalizedCategoryRow;
@@ -1061,16 +1063,16 @@ function ResultCard({
       style={{ background: rowBg }}
     >
       {mode === "profiles" ? (
-        <div className="relative h-[46px] w-[46px] flex-shrink-0">
-          <div className={`relative h-full w-full overflow-hidden rounded-full ${p.imageUrl ? "bg-white" : "bg-avatar"}`}>
-            {p.imageUrl ? (
-              <Image src={p.imageUrl} alt={p.title} fill sizes="46px" className="object-cover" />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-sm font-semibold text-brand">
-                {initialsFor(p.title)}
-              </div>
-            )}
-          </div>
+        <ProAvatar
+          src={p.imageUrl ?? null}
+          alt={p.title}
+          fallback={<span className="text-sm">{initialsFor(p.title)}</span>}
+          sizes="46px"
+          pro={!!p.pro}
+          ring={3}
+          badge="sm"
+          className="h-[46px] w-[46px]"
+        >
           {p.adminBadge ? (
             <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#dc2626]">
               <IconShield className="h-2.5 w-2.5 text-white" />
@@ -1080,7 +1082,7 @@ function ResultCard({
               <IconCheck className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full text-action ring-2 ring-white" />
             )
           )}
-        </div>
+        </ProAvatar>
       ) : (
         <div className="relative isolate h-[84px] w-[84px] flex-shrink-0">
           {/* A group: two sheets peeking out below say "several". */}

@@ -10,6 +10,7 @@ import { pickMessages } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
 import { buildCategoryTree, getSelfAndDescendantIds, type CategoryRow, type LocalizedCategoryRow } from "@/lib/categories";
 import { ProfileCard } from "@/components/profile-card";
+import { getProProfileIds } from "@/lib/pro";
 import { getActiveRegions } from "@/lib/regions";
 import { catalogHref, categoryMapPath, type CategoryIdentity } from "@/lib/categories";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -229,6 +230,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
     badgeText?: string;
     verified?: boolean;
     adminBadge?: boolean;
+    pro?: boolean;
     // A seller's shelf shown as one card (see catalog-units.ts).
     group?: GroupCardData;
   };
@@ -274,6 +276,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
     const pg = paginate(allProfiles ?? [], requestedPage, PER_PAGE);
     if (pg.outOfRange) notFound();
     pager = pg;
+    const proProfileIds = await getProProfileIds(supabase, pg.items.map((p) => p.id));
 
     items = pg.items.map((p) => ({
       id: p.id,
@@ -283,6 +286,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
       imageUrl: p.avatar_url,
       verified: !!p.verified,
       adminBadge: !!p.admin_badge,
+      pro: proProfileIds.has(p.id),
     }));
   } else {
     let countsQuery = supabase
@@ -358,22 +362,20 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
     const rowById = new Map(rows.map((r) => [r.id, r]));
     const groupUnits = pg.items.filter((u) => u.kind === "group");
     const imageIds = pg.items.flatMap((u) => (u.kind === "group" ? u.listingIds : [u.id]));
-    const groupProfileIds = [...new Set(groupUnits.map((u) => u.profileId))];
-    const [{ data: imageRows }, { data: proRows }] = await Promise.all([
+    const [{ data: imageRows }, proIds] = await Promise.all([
       imageIds.length > 0
         ? supabase.from("listing_images").select("listing_id, url, sort_order").in("listing_id", imageIds)
         : Promise.resolve({ data: [] as { listing_id: string; url: string; sort_order: number }[] }),
-      // Own query: a missing is_pro column mustn't break the catalog.
-      groupProfileIds.length > 0
-        ? supabase.from("profiles").select("id, is_pro").in("id", groupProfileIds)
-        : Promise.resolve({ data: [] as { id: string; is_pro: boolean }[] }),
+      getProProfileIds(
+        supabase,
+        groupUnits.map((u) => u.profileId),
+      ),
     ]);
     const firstImage = new Map<string, { url: string; sort_order: number }>();
     for (const img of imageRows ?? []) {
       const cur = firstImage.get(img.listing_id);
       if (!cur || img.sort_order < cur.sort_order) firstImage.set(img.listing_id, img);
     }
-    const proIds = new Set((proRows ?? []).filter((p) => p.is_pro).map((p) => p.id));
 
     const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
     const priceTextOf = (r: Row) =>

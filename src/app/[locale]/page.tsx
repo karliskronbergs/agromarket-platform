@@ -10,6 +10,7 @@ import { HomeMapPreview } from "@/components/home-map-preview";
 import { LatestListingsShelf, type QuickLookListing } from "@/components/latest-listings";
 import { RememberListContext } from "@/components/remember-list-context";
 import { pageMetadata } from "@/lib/metadata";
+import { getProProfileIds } from "@/lib/pro";
 import { buildCatalogUnits, describeGroup, type CatalogUnit } from "@/lib/catalog-units";
 import { priceUnitSuffix } from "@/lib/format";
 import { buildOrganizationJsonLd, buildWebSiteJsonLd, safeJsonLd } from "@/lib/structured-data";
@@ -94,10 +95,7 @@ export default async function Home({
   const groupProfileIds = [
     ...new Set(latestUnits.flatMap((u) => (u.kind === "group" ? [latestById.get(u.listingIds[0])!.profile_id] : []))),
   ];
-  const { data: proRows } = groupProfileIds.length
-    ? await supabase.from("profiles").select("id, is_pro").in("id", groupProfileIds)
-    : { data: [] as { id: string; is_pro: boolean }[] };
-  const proIds = new Set((proRows ?? []).filter((p) => p.is_pro).map((p) => p.id));
+  const proIds = await getProProfileIds(supabase, groupProfileIds);
 
   const listingProfileIds = Array.from(
     new Set(shownListings.map((l) => (Array.isArray(l.profiles) ? l.profiles[0] : l.profiles)?.id)),

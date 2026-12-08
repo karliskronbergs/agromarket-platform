@@ -40,6 +40,11 @@
   --color-danger-soft: #fdf3f2;
   --color-danger-line: #f0d4d1;
 
+  /* pro (coral): the Pro business mark only -- ring + PRO badge */
+  --color-pro: #ff6b5b;
+  --color-pro-light: #ffc2b8;
+  --color-pro-dark: #c63c30;
+
   --shadow-card-hover: 0 10px 24px rgba(29, 35, 41, 0.08);
   --shadow-floating-card: 0 6px 20px rgba(29, 35, 41, 0.12);
   --shadow-floating-button: 0 8px 20px rgba(29, 35, 41, 0.25);
@@ -71,6 +76,9 @@
   --color-danger: var(--color-danger);
   --color-danger-soft: var(--color-danger-soft);
   --color-danger-line: var(--color-danger-line);
+  --color-pro: var(--color-pro);
+  --color-pro-light: var(--color-pro-light);
+  --color-pro-dark: var(--color-pro-dark);
   --shadow-card-hover: var(--shadow-card-hover);
   --shadow-floating-card: var(--shadow-floating-card);
   --shadow-floating-button: var(--shadow-floating-button);
@@ -114,4 +122,71 @@ body {
   [role="button"]:active {
     transform: scale(0.97);
   }
+}
+
+/* Pro business mark (src/components/pro-avatar.tsx): a metallic coral ring
+   around the logo and a PRO pill. Shiny from its light/dark coral stops, not
+   from motion: a glint runs once when the profile page opens
+   (.pro-avatar--intro) and once on hover, never in a loop. */
+@property --pro-glint {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.pro-ring {
+  background: conic-gradient(
+    from 210deg,
+    var(--color-pro-dark),
+    var(--color-pro) 18%,
+    var(--color-pro-light) 30%,
+    var(--color-pro) 42%,
+    var(--color-pro-dark) 58%,
+    var(--color-pro) 72%,
+    var(--color-pro-light) 84%,
+    var(--color-pro-dark)
+  );
+}
+.pro-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(from var(--pro-glint), transparent 0 80%, rgb(255 255 255 / 0.85) 86%, transparent 92%);
+  -webkit-mask: radial-gradient(circle, transparent calc(50% - var(--pro-rw) - 1px), #000 calc(50% - var(--pro-rw)));
+  mask: radial-gradient(circle, transparent calc(50% - var(--pro-rw) - 1px), #000 calc(50% - var(--pro-rw)));
+  opacity: 0;
+  pointer-events: none;
+}
+.pro-pill {
+  background: linear-gradient(160deg, var(--color-pro-light) 0%, var(--color-pro) 45%, var(--color-pro-dark) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 2px 6px rgb(255 107 91 / 0.35);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+}
+.pro-pill::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  left: -60%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.7), transparent);
+  pointer-events: none;
+}
+@keyframes pro-glint {
+  0% { --pro-glint: 0deg; opacity: 1; }
+  85% { opacity: 1; }
+  100% { --pro-glint: 360deg; opacity: 0; }
+}
+@keyframes pro-glint-hover {
+  0% { --pro-glint: 0deg; opacity: 1; }
+  85% { opacity: 1; }
+  100% { --pro-glint: 360deg; opacity: 0; }
+}
+@keyframes pro-sweep { from { left: -60%; } to { left: 130%; } }
+@keyframes pro-sweep-hover { from { left: -60%; } to { left: 130%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pro-avatar--intro .pro-ring::after { animation: pro-glint 1.6s ease-out 0.4s 1 both; }
+  .pro-avatar--intro .pro-pill::after { animation: pro-sweep 1.6s ease-in-out 1.2s 1 both; }
+  .pro-avatar:hover .pro-ring::after { animation: pro-glint-hover 1.2s ease-out 1 both; }
+  .pro-avatar:hover .pro-pill::after { animation: pro-sweep-hover 1s ease-in-out 1 both; }
 }

@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveRegions } from "@/lib/regions";
 import { ProfileCard } from "@/components/profile-card";
+import { getProProfileIds } from "@/lib/pro";
 import { pageMetadata } from "@/lib/metadata";
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/structured-data";
 
@@ -60,6 +61,8 @@ export default async function RegionPage({ params }: { params: Promise<{ locale:
       (b.view_count ?? 0) + (b.listing_view_count ?? 0) - ((a.view_count ?? 0) + (a.listing_view_count ?? 0)),
   );
 
+  const proIds = await getProProfileIds(supabase, sorted.map((p) => p.id));
+
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: tNav("tabHome"), url: `${SITE_URL}/${locale}` },
     { name: region.name, url: `${SITE_URL}/${locale}/uznemumi/${region.slug}` },
@@ -93,6 +96,7 @@ export default async function RegionPage({ params }: { params: Promise<{ locale:
                 imageUrl: p.avatar_url,
                 verified: !!p.verified,
                 adminBadge: !!p.admin_badge,
+                pro: proIds.has(p.id),
               }}
             />
           ))}

@@ -21,6 +21,7 @@ import { buildProfileLocalBusinessJsonLd, buildBreadcrumbJsonLd, safeJsonLd } fr
 import { pageMetadata } from "@/lib/metadata";
 import { shareVersion } from "@/lib/share-version";
 import { ProfileListingCard, type ProfileListingCardData } from "@/components/profile-listing-card";
+import { ProAvatar } from "@/components/pro-avatar";
 import { ProListingShelves, type ShelfSection } from "@/components/pro-listing-shelves";
 import { groupListingsIntoSections } from "@/lib/listing-sections";
 
@@ -288,17 +289,18 @@ export default async function PublicProfilePage({
             )}
           </div>
           <div className="flex flex-col gap-4 px-4 pb-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6 sm:px-7 sm:pb-7">
-            <div
-              className={`relative -mt-[42px] h-[84px] w-[84px] flex-shrink-0 overflow-hidden rounded-full border-4 border-white sm:-mt-[52px] sm:h-[104px] sm:w-[104px] ${profile.avatar_url ? "bg-white" : "bg-avatar"}`}
-            >
-              {profile.avatar_url ? (
-                <Image src={profile.avatar_url} alt={profile.business_name} fill sizes="104px" className="object-cover" />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-[26px] font-semibold text-brand sm:text-[32px]">
-                  {initials}
-                </div>
-              )}
-            </div>
+            <ProAvatar
+              src={profile.avatar_url}
+              alt={profile.business_name}
+              fallback={<span className="text-[26px] sm:text-[32px]">{initials}</span>}
+              sizes="104px"
+              pro={isPro}
+              ring={6}
+              badge="lg"
+              intro
+              className="-mt-[42px] h-[84px] w-[84px] sm:-mt-[52px] sm:h-[104px] sm:w-[104px]"
+              faceClassName={isPro ? "border-[3px] border-white" : "border-4 border-white"}
+            />
 
             <div className="flex min-w-0 flex-1 flex-col gap-2 sm:min-w-[260px] sm:pt-4">
               <div className="flex flex-wrap items-center gap-2.5">

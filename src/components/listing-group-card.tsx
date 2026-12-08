@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { ProAvatar, ProPill } from "@/components/pro-avatar";
 
 // One seller's shelf (e.g. 24 "Zālāju maisījumi pļaušanai") shown as a
 // single card in listing grids: catalog, home page. Built by
@@ -61,21 +62,20 @@ export function ListingGroupCard({
           <div className="text-[13px] font-semibold text-action-ink">{g.offersText}</div>
           <div className="text-base font-semibold text-ink">{g.priceText}</div>
           <div className="mt-auto flex min-w-0 items-center gap-2 pt-2 text-[13px] text-ink">
-            {g.sellerAvatar ? (
-              <Image
+            {g.sellerAvatar && (
+              <ProAvatar
                 src={g.sellerAvatar}
                 alt=""
-                width={22}
-                height={22}
-                className="h-[22px] w-[22px] flex-none rounded-full border border-line bg-white object-contain"
+                fallback={null}
+                sizes="24px"
+                pro={g.isPro}
+                ring={2}
+                className="h-6 w-6"
+                faceClassName={g.isPro ? "" : "border border-line"}
               />
-            ) : null}
-            <span className="truncate">{g.sellerName}</span>
-            {g.isPro && (
-              <span className="flex-none rounded bg-brand px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                Pro
-              </span>
             )}
+            <span className="truncate">{g.sellerName}</span>
+            {g.isPro && <ProPill />}
           </div>
           <div className="text-[13px] font-semibold text-action">{g.seeAllText}</div>
         </div>
