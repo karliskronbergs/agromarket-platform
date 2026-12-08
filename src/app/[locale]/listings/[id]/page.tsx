@@ -9,7 +9,9 @@ import { MobileActionBar } from "@/components/mobile-action-bar";
 import { ContactReveal } from "@/components/contact-reveal";
 import { MiniMap } from "@/components/mini-map";
 import { DirectionsLinks } from "@/components/directions-links";
-import { IconCheck, IconShield, IconLeaf } from "@/components/icons";
+import { IconShield, IconLeaf } from "@/components/icons";
+import { ProPill, VerifiedPill } from "@/components/pro-avatar";
+import { getProProfileIds } from "@/lib/pro";
 import { formatRelativeDays, priceUnitSuffix } from "@/lib/format";
 import { getAnimalGroupForCategory, breedLabel } from "@/lib/livestock";
 import { buildCategoryTree, categoryMapPath, findCategoryPath } from "@/lib/categories";
@@ -90,6 +92,7 @@ export default async function ListingDetailPage({
 }) {
   const { locale, id } = await params;
   const t = await getTranslations("Listing");
+  const tProfile = await getTranslations("Profile");
   const tNav = await getTranslations("Nav");
   const tReport = await getTranslations("Report");
   const tContact = await getTranslations("Contact");
@@ -130,6 +133,7 @@ export default async function ListingDetailPage({
   ]);
 
   const profile = Array.isArray(listing.profiles) ? listing.profiles[0] : listing.profiles;
+  const sellerIsPro = profile ? (await getProProfileIds(supabase, [profile.id])).has(profile.id) : false;
   const { data: maskedPhone } = profile
     ? await supabase.rpc("masked_profile_phone", { p_profile_id: profile.id })
     : { data: null };
@@ -289,11 +293,11 @@ export default async function ListingDetailPage({
                 href={`/profiles/${profile.slug}`}
                 className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 transition sm:gap-3.5 sm:rounded-[18px] sm:p-[18px] sm:hover:border-action"
               >
-                <SellerAvatar profile={profile} size={48} />
+                <SellerAvatar profile={profile} size={48} pro={sellerIsPro} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span className="truncate text-[15px] font-semibold text-ink">{profile.business_name}</span>
-                    {profile.verified && <VerifiedDot />}
+                    {sellerIsPro ? <ProPill /> : profile.verified && <VerifiedPill title={tProfile("verifiedShort")} />}
                   </div>
                   {categoryLabel && <div className="mt-0.5 text-[13px] text-muted">{categoryLabel}</div>}
                 </div>
@@ -497,10 +501,6 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function VerifiedDot() {
-  return <IconCheck className="h-[15px] w-[15px] flex-shrink-0 text-action" />;
-}
-
 type SellerLite = {
   avatar_url: string | null;
   business_name: string;
@@ -508,7 +508,7 @@ type SellerLite = {
   admin_badge: boolean | null;
 };
 
-function SellerAvatar({ profile, size }: { profile: SellerLite; size: number }) {
+function SellerAvatar({ profile, size, pro = false }: { profile: SellerLite; size: number; pro?: boolean }) {
   return (
     <div
       className={`relative flex-shrink-0 overflow-hidden rounded-full ${profile.avatar_url ? "bg-white" : "bg-avatar"}`}
@@ -521,7 +521,7 @@ function SellerAvatar({ profile, size }: { profile: SellerLite; size: number }) 
           {initialsFor(profile.business_name)}
         </div>
       )}
-      {profile.admin_badge && (
+      {!pro && profile.admin_badge && (
         <IconShield className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-white text-red-600" />
       )}
     </div>
