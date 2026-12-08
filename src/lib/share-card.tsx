@@ -129,7 +129,7 @@ export type ShareCardProps = {
 const CHIP: Record<"sell" | "buy" | "pro", { bg: string; fg: string }> = {
   sell: { bg: "#e6efe6", fg: "#2f5538" },
   buy: { bg: "#f5ecd9", fg: "#7a5516" },
-  pro: { bg: "#ff6b5b", fg: "#ffffff" }, // coral, the Pro mark colour
+  pro: { bg: "#e8604f", fg: "#ffffff" }, // coral, the Pro mark colour (--color-pro)
 };
 
 function Stripe({ stripe }: { stripe: ShareCardProps["stripe"] }) {

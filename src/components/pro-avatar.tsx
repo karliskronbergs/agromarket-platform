@@ -2,7 +2,9 @@ import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 
 // A business logo, round. For Pro businesses it gets the coral metallic
-// ring and, where there's room, a PRO pill in the corner (styles:
+// ring and, on the profile page only, a PRO pill in the corner (lists put a
+// flat ProPill next to the name instead -- a tiny corner pill is unreadable).
+// Styles:
 // .pro-ring / .pro-pill in globals.css). Size it with `className` (h/w);
 // `ring` is the ring width in px. `intro` plays the glint once on mount
 // (profile page header only -- lists stay still).
@@ -57,7 +59,7 @@ export function ProAvatar({
       className={`pro-avatar relative flex-shrink-0 rounded-full ${intro ? "pro-avatar--intro" : ""} ${className}`}
       style={{ "--pro-rw": `${ring}px` } as CSSProperties}
     >
-      <div className="pro-ring absolute inset-0 rounded-full shadow-[0_4px_14px_rgba(255,107,91,0.35)]" />
+      <div className="pro-ring absolute inset-0 rounded-full shadow-[0_2px_8px_rgba(178,62,47,0.22)]" />
       {face}
       {pill && (
         <span

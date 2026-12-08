@@ -41,9 +41,9 @@
   --color-danger-line: #f0d4d1;
 
   /* pro (coral): the Pro business mark only -- ring + PRO badge */
-  --color-pro: #ff6b5b;
-  --color-pro-light: #ffc2b8;
-  --color-pro-dark: #c63c30;
+  --color-pro: #e8604f;
+  --color-pro-light: #ffb8ab;
+  --color-pro-dark: #b23e2f;
 
   --shadow-card-hover: 0 10px 24px rgba(29, 35, 41, 0.08);
   --shadow-floating-card: 0 6px 20px rgba(29, 35, 41, 0.12);
@@ -157,10 +157,9 @@ body {
   opacity: 0;
   pointer-events: none;
 }
+/* flat on purpose: no gloss, no shadows (the ring carries the shine) */
 .pro-pill {
-  background: linear-gradient(160deg, var(--color-pro-light) 0%, var(--color-pro) 45%, var(--color-pro-dark) 100%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 2px 6px rgb(255 107 91 / 0.35);
-  text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+  background: var(--color-pro);
 }
 .pro-pill::after {
   content: "";

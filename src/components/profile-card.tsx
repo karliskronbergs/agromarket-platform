@@ -1,6 +1,6 @@
 import { Link } from "@/i18n/navigation";
 import { IconCheck, IconShield } from "@/components/icons";
-import { ProAvatar } from "@/components/pro-avatar";
+import { ProAvatar, ProPill } from "@/components/pro-avatar";
 
 export type ProfileCardData = {
   id: string;
@@ -28,7 +28,6 @@ export function ProfileCard({ p }: { p: ProfileCardData }) {
         sizes="48px"
         pro={!!p.pro}
         ring={3}
-        badge="sm"
         className="h-12 w-12"
       >
         {p.adminBadge && <IconShield className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-white text-red-600" />}
@@ -37,6 +36,7 @@ export function ProfileCard({ p }: { p: ProfileCardData }) {
         <div className="flex items-center gap-1.5">
           <span className="truncate text-[15px] font-semibold text-ink">{p.title}</span>
           {p.verified && <IconCheck className="h-[15px] w-[15px] flex-shrink-0 text-action" />}
+          {p.pro && <ProPill />}
         </div>
         {p.subtitle && <div className="truncate text-[13px] text-muted">{p.subtitle}</div>}
       </div>

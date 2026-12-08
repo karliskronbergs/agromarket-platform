@@ -1084,7 +1084,6 @@ function ResultCard({
           sizes="46px"
           pro={!!p.pro}
           ring={3}
-          badge="sm"
           className="h-[46px] w-[46px]"
         >
           {p.adminBadge ? (
@@ -1128,6 +1127,7 @@ function ResultCard({
           <>
             <div className="flex items-center gap-1.5">
               <span className="truncate text-[15px] font-semibold tracking-[-0.005em] text-ink">{p.title}</span>
+              {p.pro && <ProPill />}
               {p.verified && (
                 <span title={verifiedLabel} className="flex-shrink-0">
                   <IconCheck className="h-[15px] w-[15px] text-action" />
