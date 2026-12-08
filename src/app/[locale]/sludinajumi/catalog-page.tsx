@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { buildCatalogUnits, describeGroup, pageNumbers, paginate, shouldGroupListings } from "@/lib/catalog-units";
 import { ListingGroupCard, type GroupCardData } from "@/components/listing-group-card";
+import { SellerLine } from "@/components/seller-line";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, getMessages } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -231,6 +232,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
     verified?: boolean;
     adminBadge?: boolean;
     pro?: boolean;
+    seller?: { name: string; avatar: string | null; pro: boolean; verified: boolean };
     // A seller's shelf shown as one card (see catalog-units.ts).
     group?: GroupCardData;
   };
@@ -360,16 +362,14 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
     pager = pg;
 
     const rowById = new Map(rows.map((r) => [r.id, r]));
-    const groupUnits = pg.items.filter((u) => u.kind === "group");
     const imageIds = pg.items.flatMap((u) => (u.kind === "group" ? u.listingIds : [u.id]));
     const [{ data: imageRows }, proIds] = await Promise.all([
       imageIds.length > 0
         ? supabase.from("listing_images").select("listing_id, url, sort_order").in("listing_id", imageIds)
         : Promise.resolve({ data: [] as { listing_id: string; url: string; sort_order: number }[] }),
-      getProProfileIds(
-        supabase,
-        groupUnits.map((u) => u.profileId),
-      ),
+      getProProfileIds(supabase, [
+        ...new Set(pg.items.map((u) => (u.kind === "group" ? u.profileId : rowById.get(u.id)!.profile_id))),
+      ]),
     ]);
     const firstImage = new Map<string, { url: string; sort_order: number }>();
     for (const img of imageRows ?? []) {
@@ -400,6 +400,14 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
           imageUrl: firstImage.get(l.id)?.url ?? null,
           priceText: priceTextOf(l),
           badgeText: category ? (locale === "lv" ? category.name_lv : category.name_en) : undefined,
+          seller: profile?.business_name
+            ? {
+                name: profile.business_name,
+                avatar: profile.avatar_url ?? null,
+                pro: proIds.has(l.profile_id),
+                verified: !!profile.verified,
+              }
+            : undefined,
         };
       }
       const profile = one(rowById.get(u.listingIds[0])!.profiles);
@@ -605,7 +613,16 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
                 {l.badgeText && <div className="text-xs text-muted">{l.badgeText}</div>}
                 <div className="line-clamp-2 text-[15px] font-medium leading-snug text-ink">{l.title}</div>
                 {l.priceText && <div className="text-base font-semibold text-ink">{l.priceText}</div>}
-                {l.subtitle && <div className="mt-auto truncate text-xs text-muted">{l.subtitle}</div>}
+                {l.seller && (
+                  <SellerLine
+                    name={l.seller.name}
+                    avatar={l.seller.avatar}
+                    pro={l.seller.pro}
+                    verified={l.seller.verified}
+                    className="mt-auto pt-2"
+                  />
+                )}
+                {l.subtitle && <div className={`truncate text-xs text-muted ${l.seller ? "" : "mt-auto"}`}>{l.subtitle}</div>}
               </div>
             </Link>
             ),

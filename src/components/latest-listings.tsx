@@ -11,6 +11,7 @@ import { IconClose, IconStar } from "@/components/icons";
 import { ATTRIBUTE_ICONS } from "@/components/attribute-badges";
 import { ListingGroupCard, type GroupCardData } from "@/components/listing-group-card";
 import { ProPill, VerifiedPill } from "@/components/pro-avatar";
+import { SellerLine } from "@/components/seller-line";
 
 const STRIPE_BG = {
   backgroundImage: "repeating-linear-gradient(135deg, #eceee9 0px, #eceee9 10px, #e4e7e1 10px, #e4e7e1 20px)",
@@ -151,7 +152,16 @@ export function LatestListingsShelf({
               <div className="flex flex-1 flex-col gap-1 p-3">
                 <div className="line-clamp-2 text-sm font-medium leading-tight text-ink">{l.title}</div>
                 <div className="text-base font-semibold text-ink">{priceDisplay(l, locale, labels)}</div>
-                <div className="mt-auto text-xs text-muted">{l.address ?? ""}</div>
+                {l.sellerName && (
+                  <SellerLine
+                    name={l.sellerName}
+                    avatar={l.sellerAvatarUrl}
+                    pro={l.sellerPro}
+                    verified={l.sellerVerified}
+                    className="mt-auto pt-1.5"
+                  />
+                )}
+                <div className={`text-xs text-muted ${l.sellerName ? "" : "mt-auto"}`}>{l.address ?? ""}</div>
               </div>
             </Link>
             ),
@@ -197,7 +207,16 @@ export function LatestListingsShelf({
                 <div className="text-xs text-muted">{l.categoryName ?? ""}</div>
                 <div className="line-clamp-2 text-base font-medium leading-snug text-ink">{l.title}</div>
                 <div className="mt-0.5 text-lg font-semibold text-ink">{priceDisplay(l, locale, labels)}</div>
-                <div className="mt-auto flex justify-between gap-2 border-t border-line-soft pt-2.5 text-[13px] text-muted">
+                {l.sellerName && (
+                  <SellerLine
+                    name={l.sellerName}
+                    avatar={l.sellerAvatarUrl}
+                    pro={l.sellerPro}
+                    verified={l.sellerVerified}
+                    className="mt-auto pt-1"
+                  />
+                )}
+                <div className={`flex justify-between gap-2 border-t border-line-soft pt-2.5 text-[13px] text-muted ${l.sellerName ? "mt-1.5" : "mt-auto"}`}>
                   <span className="truncate">{l.address ?? ""}</span>
                   <span className="flex-shrink-0">{formatRelativeDays(l.createdAt, locale)}</span>
                 </div>
