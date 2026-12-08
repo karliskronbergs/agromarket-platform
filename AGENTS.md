@@ -140,9 +140,9 @@ colour family has one job:
 - **pro** (coral): the Pro business mark only, via `ProAvatar` / `ProPill`
   (`src/components/pro-avatar.tsx`): a metallic ring around the logo on the
   profile page header only; everywhere else just the PRO pill by the name.
-- **verified** (lighter green, not action): `VerifiedPill` / `AdminPill`,
-  same pill shape as PRO, after the name, never on the logo. A Pro profile
-  shows only the PRO pill. No looping animation; a glint plays once on the profile page
+- **verified** (lighter green, not action): `VerifiedPill`, same pill shape
+  as PRO, after the name (never on the logo). The admin shield stays on the
+  logo corner. A Pro profile shows only the PRO pill. No looping animation; a glint plays once on the profile page
   and on hover. Pro status comes from `getProProfileIds` (`src/lib/pro.ts`).
 
 The admin panel has its own warm palette and is not tokenized yet.
