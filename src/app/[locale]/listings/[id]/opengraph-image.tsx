@@ -31,7 +31,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
 
   const category = one(listing?.categories ?? null);
   const profile = one(listing?.profiles ?? null);
-  const [photo, avatar] = await Promise.all([sharePhoto(images?.[0]?.url), shareLogo(profile?.avatar_url, 150, 56)]);
+  const [photo, avatar] = await Promise.all([sharePhoto(images?.[0]?.url), shareLogo(profile?.avatar_url, 170, 72)]);
   const isSell = listing?.listing_type !== "buy";
   const unit = `${priceUnitSuffix(listing?.price_unit ?? null, locale)}${listing?.price_plus_vat ? ` ${t("plusVat")}` : ""}`.trim();
 

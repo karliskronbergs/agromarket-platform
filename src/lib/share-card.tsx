@@ -17,6 +17,9 @@ import sharp from "sharp";
 // baseline); a 1200x630 PNG displayed but looked grainy after Facebook's
 // recompression. Photos and logos are resized with sharp first
 // (Satori's own scaling is rough), which keeps them clean.
+// Facebook shows every link picture as a 500x261 JPEG (quality 75), so
+// nothing here may be smaller than ~30px at 1200 wide (~13px after that
+// shrink) or it turns to mush; the type sizes below are set for that.
 // Bump SHARE_DESIGN in share-version.ts when the look changes.
 
 const S = 1.5; // drawing scale; layout sizes below are in 1200x630 units
@@ -145,16 +148,16 @@ function Stripe({ stripe }: { stripe: ShareCardProps["stripe"] }) {
       <div style={{ display: "flex", flexDirection: "column", gap: px(4), flexShrink: 1 }}>
         <div
           style={{
-            fontSize: px(large ? (stripe.name.length > 22 ? 38 : 46) : 28),
+            fontSize: px(large ? (stripe.name.length > 22 ? 42 : 50) : 38),
             fontWeight: 600,
             lineHeight: 1.1,
             letterSpacing: px(large ? -1 : -0.5),
             color: BRAND,
           }}
         >
-          {clip(stripe.name, large ? 48 : 34)}
+          {clip(stripe.name, large ? 40 : 24)}
         </div>
-        {stripe.sub && <div style={{ fontSize: px(21), color: "#5d6670" }}>{clip(stripe.sub, 40)}</div>}
+        {stripe.sub && <div style={{ fontSize: px(30), color: "#5d6670" }}>{clip(stripe.sub, 26)}</div>}
       </div>
     </div>
   );
@@ -186,9 +189,9 @@ export function ShareCard(p: ShareCardProps) {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           {p.siteLogoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- Satori needs a plain <img>
-            <img src={p.siteLogoUrl} height={px(30)} style={{ objectFit: "contain" }} alt="" />
+            <img src={p.siteLogoUrl} height={px(42)} style={{ objectFit: "contain" }} alt="" />
           ) : (
-            <div style={{ fontSize: px(26), fontWeight: 600 }}>lauks24.lv</div>
+            <div style={{ fontSize: px(36), fontWeight: 600 }}>lauks24.lv</div>
           )}
           {p.chip && (
             <div
@@ -197,8 +200,8 @@ export function ShareCard(p: ShareCardProps) {
                 background: CHIP[p.chip.tone].bg,
                 color: CHIP[p.chip.tone].fg,
                 borderRadius: 999,
-                padding: `${px(6)}px ${px(18)}px`,
-                fontSize: px(22),
+                padding: `${px(8)}px ${px(24)}px`,
+                fontSize: px(32),
                 fontWeight: 600,
               }}
             >
@@ -208,7 +211,7 @@ export function ShareCard(p: ShareCardProps) {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: px(14) }}>
-          {p.eyebrow && <div style={{ fontSize: px(24), color: MUTED_ON_PANEL }}>{clip(p.eyebrow, 40)}</div>}
+          {p.eyebrow && <div style={{ fontSize: px(32), color: MUTED_ON_PANEL }}>{clip(p.eyebrow, 30)}</div>}
           {p.title && (
             <div
               style={{
@@ -223,10 +226,10 @@ export function ShareCard(p: ShareCardProps) {
           )}
           {p.price && (
             <div style={{ display: "flex", alignItems: "baseline", gap: px(12), marginTop: px(6) }}>
-              <div style={{ fontSize: px(p.price.length > 10 ? 36 : 64), fontWeight: 600, letterSpacing: px(-1.5) }}>
+              <div style={{ fontSize: px(p.price.length > 10 ? 40 : 72), fontWeight: 600, letterSpacing: px(-1.5) }}>
                 {p.price}
               </div>
-              {p.priceNote && <div style={{ fontSize: px(28), color: MUTED_ON_PANEL }}>{p.priceNote}</div>}
+              {p.priceNote && <div style={{ fontSize: px(36), color: MUTED_ON_PANEL }}>{p.priceNote}</div>}
             </div>
           )}
           {large && <Stripe stripe={p.stripe} />}
@@ -235,8 +238,8 @@ export function ShareCard(p: ShareCardProps) {
         {large ? (
           <div style={{ display: "flex", flexDirection: "column", gap: px(10) }}>
             {(p.lines ?? []).filter(Boolean).map((line, i) => (
-              <div key={i} style={{ display: "flex", fontSize: px(26), color: i === 0 ? "#ffffff" : MUTED_ON_PANEL }}>
-                {clip(line, 42)}
+              <div key={i} style={{ display: "flex", fontSize: px(36), fontWeight: 600, color: i === 0 ? "#ffffff" : MUTED_ON_PANEL }}>
+                {clip(line, 26)}
               </div>
             ))}
           </div>

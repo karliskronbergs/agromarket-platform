@@ -35,7 +35,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
     : [{ data: null }, { count: 0 }, { data: null }];
 
   const cat = categories?.[0]?.categories as unknown as { name_lv: string; name_en: string } | null | undefined;
-  const [cover, logo] = await Promise.all([sharePhoto(profile?.cover_url), shareLogo(profile?.avatar_url, 210, 96)]);
+  const [cover, logo] = await Promise.all([sharePhoto(profile?.cover_url), shareLogo(profile?.avatar_url, 230, 110)]);
 
   return shareImageResponse(
     <ShareCard
