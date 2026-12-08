@@ -307,13 +307,13 @@ export default async function PublicProfilePage({
                 <h1 className="m-0 text-2xl font-semibold tracking-[-0.01em] text-ink sm:text-[30px]">
                   {profile.business_name}
                 </h1>
-                {profile.verified && (
+                {!isPro && profile.verified && (
                   <span className="flex items-center gap-1.5 rounded-full bg-action-soft px-2.5 py-1 text-[13px] font-medium text-action-ink sm:px-2.5">
                     <IconCheck className="h-3.5 w-3.5 flex-shrink-0 text-action" />
                     {tProfile("verifiedShort")}
                   </span>
                 )}
-                {profile.admin_badge && (
+                {!isPro && profile.admin_badge && (
                   <span className="flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-[13px] font-medium text-red-600">
                     <IconShield className="h-3.5 w-3.5" />
                     {tProfile("adminBadge")}

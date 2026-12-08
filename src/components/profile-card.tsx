@@ -29,12 +29,12 @@ export function ProfileCard({ p }: { p: ProfileCardData }) {
         pro={false}
         className="h-12 w-12"
       >
-        {p.adminBadge && <IconShield className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-white text-red-600" />}
+        {!p.pro && p.adminBadge && <IconShield className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-white text-red-600" />}
       </ProAvatar>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="truncate text-[15px] font-semibold text-ink">{p.title}</span>
-          {p.verified && <IconCheck className="h-[15px] w-[15px] flex-shrink-0 text-action" />}
+          {!p.pro && p.verified && <IconCheck className="h-[15px] w-[15px] flex-shrink-0 text-action" />}
           {p.pro && <ProPill />}
         </div>
         {p.subtitle && <div className="truncate text-[13px] text-muted">{p.subtitle}</div>}

@@ -1111,7 +1111,7 @@ function ResultCard({
           pro={false}
           className="h-[46px] w-[46px]"
         >
-          {p.adminBadge ? (
+          {p.pro ? null : p.adminBadge ? (
             <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#dc2626]">
               <IconShield className="h-2.5 w-2.5 text-white" />
             </span>
@@ -1153,7 +1153,7 @@ function ResultCard({
             <div className="flex items-center gap-1.5">
               <span className="truncate text-[15px] font-semibold tracking-[-0.005em] text-ink">{p.title}</span>
               {p.pro && <ProPill />}
-              {p.verified && (
+              {!p.pro && p.verified && (
                 <span title={verifiedLabel} className="flex-shrink-0">
                   <IconCheck className="h-[15px] w-[15px] text-action" />
                 </span>
