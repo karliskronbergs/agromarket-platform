@@ -43,7 +43,7 @@ import {
   nearestSnapPoint,
 } from "@/lib/motion";
 import { AttributeIconRow, type AttributeInfo } from "@/components/attribute-badges";
-import { ProAvatar } from "@/components/pro-avatar";
+import { ProAvatar, ProPill } from "@/components/pro-avatar";
 import { Spinner } from "@/components/spinner";
 import type { LocalizedCategoryRow } from "@/lib/categories";
 import { getAnimalGroupForCategory } from "@/lib/livestock";
@@ -892,6 +892,18 @@ export function MapView({
                   <IconClose className="h-3 w-3" />
                 </button>
                 <Link href={selectedPoint.href} className="flex items-center gap-2.5 rounded-2xl bg-white p-2.5">
+                  {mode === "profiles" && selectedPoint.pro ? (
+                    <ProAvatar
+                      src={selectedPoint.imageUrl ?? null}
+                      alt={selectedPoint.title}
+                      fallback={<span className="text-sm">{initialsFor(selectedPoint.title)}</span>}
+                      sizes="44px"
+                      pro
+                      ring={3}
+                      badge={false}
+                      className="h-11 w-11"
+                    />
+                  ) : (
                   <div
                     style={{
                       backgroundImage:
@@ -915,11 +927,13 @@ export function MapView({
                       </div>
                     ) : null}
                   </div>
+                  )}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <span className="truncate text-[13px] font-semibold leading-[1.25] text-ink">
                         {selectedPoint.title}
                       </span>
+                      {mode === "profiles" && selectedPoint.pro && <ProPill className="text-[9px]" />}
                       {selectedPoint.reservation && (
                         <span className="flex-shrink-0 rounded-full bg-accent px-[7px] py-[1px] text-[10px] font-semibold text-white">
                           {labels.reservation}
