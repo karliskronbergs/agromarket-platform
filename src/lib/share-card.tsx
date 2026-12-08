@@ -12,17 +12,17 @@ import sharp from "sharp";
 // (Satori): inline styles only, every <div> with more than one child needs
 // display:flex.
 //
-// Sent as a PNG straight from next/og at 1.5x (1800x945): Facebook read the
-// tags but showed no picture for a 2400x1260 JPEG (progressive or
-// baseline); a 1200x630 PNG displayed but looked grainy after Facebook's
-// recompression. Photos and logos are resized with sharp first
+// Sent as an exactly 1200x630 PNG (sRGB, lightly sharpened after
+// rendering so edges survive Facebook's shrink): Facebook read the tags but
+// showed no picture for a 2400x1260 JPEG (progressive or baseline), and a
+// bigger PNG (1800x945) only made it downscale more. Photos and logos are resized with sharp first
 // (Satori's own scaling is rough), which keeps them clean.
 // Facebook shows every link picture as a 500x261 JPEG (quality 75), so
 // nothing here may be smaller than ~30px at 1200 wide (~13px after that
 // shrink) or it turns to mush; the type sizes below are set for that.
 // Bump SHARE_DESIGN in share-version.ts when the look changes.
 
-const S = 1.5; // drawing scale; layout sizes below are in 1200x630 units
+const S = 1; // drawing scale; layout sizes below are in 1200x630 units
 const px = (n: number) => Math.round(n * S);
 export const SHARE_SIZE = { width: px(1200), height: px(630) };
 const PHOTO_W = px(640);
@@ -96,9 +96,17 @@ export async function shareLogo(url: string | null | undefined, maxW: number, ma
   }
 }
 
-// Renders the card as a PNG response.
+// Renders the card, sharpens it lightly and returns it as an sRGB PNG.
 export async function shareImageResponse(card: ReactElement): Promise<Response> {
-  return new ImageResponse(card, { ...SHARE_SIZE, fonts: await shareFonts() });
+  const png = Buffer.from(await new ImageResponse(card, { ...SHARE_SIZE, fonts: await shareFonts() }).arrayBuffer());
+  const out = await sharp(png)
+    .sharpen({ sigma: 0.6, m1: 0.5, m2: 1.5 })
+    .withIccProfile("srgb")
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+  return new Response(new Uint8Array(out), {
+    headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=600, s-maxage=600" },
+  });
 }
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
