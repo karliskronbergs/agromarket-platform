@@ -47,7 +47,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         chip={proRow?.is_pro ? { text: "Pro", tone: "pro" } : null}
         eyebrow={cat ? (locale === "lv" ? cat.name_lv : cat.name_en) : null}
         title={profile?.business_name ?? "lauks24.lv"}
-        avatar={cover ? avatar : null}
+        badge={cover ? avatar : null}
         lines={[
           profile?.region_name ?? profile?.address ?? "",
           count ? t("listingsCount", { count }) : "",

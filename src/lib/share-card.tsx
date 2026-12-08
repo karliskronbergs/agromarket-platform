@@ -50,7 +50,8 @@ export type ShareCardProps = {
   price?: string | null; // "€2800", big
   priceNote?: string | null; // "/kg +PVN", small next to it
   lines: string[]; // location, seller, counts
-  avatar?: string | null; // round logo before the first line
+  avatar?: string | null; // small round logo before the first line
+  badge?: string | null; // big round logo above the title (profiles)
 };
 
 const CHIP: Record<"sell" | "buy" | "pro", { bg: string; fg: string }> = {
@@ -104,6 +105,23 @@ export function ShareCard(p: ShareCardProps) {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          {p.badge && (
+            // eslint-disable-next-line @next/next/no-img-element -- Satori needs a plain <img>
+            <img
+              src={p.badge}
+              width={180}
+              height={180}
+              style={{
+                borderRadius: 999,
+                background: "#ffffff",
+                objectFit: "contain",
+                border: "4px solid #ffffff",
+                marginBottom: 10,
+                boxShadow: "0 8px 24px rgba(0,0,0,0.25)",
+              }}
+              alt=""
+            />
+          )}
           {p.eyebrow && <div style={{ fontSize: 24, color: "#c7d1d9" }}>{clip(p.eyebrow, 40)}</div>}
           <div style={{ fontSize: p.title.length > 40 ? 44 : 54, fontWeight: 600, lineHeight: 1.12, letterSpacing: -1 }}>
             {clip(p.title, 80)}
