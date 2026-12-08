@@ -5,22 +5,29 @@ import { ImageResponse } from "next/og";
 import sharp from "sharp";
 
 // Shared share image (og:image) for listings and profiles: the photo on the
-// left, the facts on a brand-blue panel on the right. Facebook usually hides
-// a link's description line, so what matters (price, place, seller) is drawn
-// into the picture itself. Rendered by next/og (Satori): inline styles only,
-// every <div> with more than one child needs display:flex.
+// left, the facts on a brand-blue panel on the right, and the business on a
+// white stripe across the panel (its logo uncropped + name in brand blue).
+// Facebook usually hides a link's description line, so what matters (price,
+// place, seller) is drawn into the picture itself. Rendered by next/og
+// (Satori): inline styles only, every <div> with more than one child needs
+// display:flex.
 //
 // Sent as a PNG straight from next/og at 1.5x (1800x945): Facebook read the
 // tags but showed no picture for a 2400x1260 JPEG (progressive or
 // baseline); a 1200x630 PNG displayed but looked grainy after Facebook's
 // recompression. Photos and logos are resized with sharp first
-// (Satori's own scaling is rough), which keeps the photo clean.
+// (Satori's own scaling is rough), which keeps them clean.
+// Bump SHARE_DESIGN in share-version.ts when the look changes.
 
 const S = 1.5; // drawing scale; layout sizes below are in 1200x630 units
-export const SHARE_SIZE = { width: Math.round(1200 * S), height: Math.round(630 * S) };
-const PHOTO_W = Math.round(640 * S);
-const BADGE = Math.round(180 * S);
-const SMALL_AVATAR = Math.round(44 * S);
+const px = (n: number) => Math.round(n * S);
+export const SHARE_SIZE = { width: px(1200), height: px(630) };
+const PHOTO_W = px(640);
+const PAD_X = 56;
+
+const BRAND = "#3b5166";
+const PANEL = "#2f4254";
+const MUTED_ON_PANEL = "#c7d1d9";
 
 export async function shareFonts() {
   const [regular, semibold] = await Promise.all([
@@ -53,27 +60,34 @@ export async function sharePhoto(url: string | null | undefined): Promise<string
   const buf = await fetchStorageImage(url);
   if (!buf) return null;
   try {
-    const out = await sharp(buf).rotate().resize(PHOTO_W, SHARE_SIZE.height, { fit: "cover" }).jpeg({ quality: 88 }).toBuffer();
+    const out = await sharp(buf).rotate().resize(PHOTO_W, SHARE_SIZE.height, { fit: "cover" }).jpeg({ quality: 90 }).toBuffer();
     return dataUrl(out, "image/jpeg");
   } catch {
     return null;
   }
 }
 
-// A business logo as a square filling its circle: centre-cropped like the
-// site's own round avatars (older uploads aren't square), on white.
-export async function shareAvatar(url: string | null | undefined, big: boolean): Promise<string | null> {
+export type ShareLogo = { src: string; width: number; height: number };
+
+// A business logo for the white stripe: whole (not cropped), with any plain
+// margin around it trimmed off (older uploads are e.g. a logo on a white
+// A4-shaped page), fitted into a box of maxW x maxH (1x units).
+export async function shareLogo(url: string | null | undefined, maxW: number, maxH: number): Promise<ShareLogo | null> {
   const buf = await fetchStorageImage(url);
   if (!buf) return null;
-  const px = big ? BADGE : SMALL_AVATAR;
   try {
-    const out = await sharp(buf)
-      .rotate()
-      .resize(px, px, { fit: "cover" })
-      .flatten({ background: "#ffffff" })
-      .jpeg({ quality: 92 })
-      .toBuffer();
-    return dataUrl(out, "image/jpeg");
+    const base = sharp(buf).rotate().flatten({ background: "#ffffff" });
+    let trimmed: Buffer;
+    try {
+      trimmed = await base.clone().trim({ threshold: 20 }).toBuffer();
+    } catch {
+      trimmed = await base.clone().toBuffer();
+    }
+    const { data, info } = await sharp(trimmed)
+      .resize(px(maxW), px(maxH), { fit: "inside", withoutEnlargement: false })
+      .png()
+      .toBuffer({ resolveWithObject: true });
+    return { src: dataUrl(data, "image/png"), width: info.width, height: info.height };
   } catch {
     return null;
   }
@@ -88,27 +102,69 @@ const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trim
 
 export type ShareCardProps = {
   photo: string | null;
-  logoUrl: string | null;
+  siteLogoUrl: string | null;
   chip?: { text: string; tone: "sell" | "buy" | "pro" } | null;
-  eyebrow?: string | null; // category
-  title: string;
+  eyebrow?: string | null; // category, above the title
+  title?: string | null; // the listing's title (profiles put their name in the stripe)
   price?: string | null; // "€2800", big
   priceNote?: string | null; // "/kg +PVN", small next to it
-  lines: string[]; // location, seller, counts
-  avatar?: string | null; // small round logo before the first line (shareAvatar(url, false))
-  badge?: string | null; // big round logo above the title (shareAvatar(url, true))
+  // The business: a white stripe with its logo and name in brand blue.
+  // "large" is the profile's centrepiece; "small" sits at the bottom of a
+  // listing.
+  stripe: { logo: ShareLogo | null; name: string; sub?: string | null; size: "large" | "small" };
+  lines?: string[]; // under the stripe (profiles: region, listing count)
 };
 
 const CHIP: Record<"sell" | "buy" | "pro", { bg: string; fg: string }> = {
   sell: { bg: "#e6efe6", fg: "#2f5538" },
   buy: { bg: "#f5ecd9", fg: "#7a5516" },
-  pro: { bg: "#ffffff", fg: "#3b5166" },
+  pro: { bg: "#ffffff", fg: BRAND },
 };
+
+function Stripe({ stripe }: { stripe: ShareCardProps["stripe"] }) {
+  const large = stripe.size === "large";
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: px(22),
+        background: "#ffffff",
+        // full panel width: bleeds over the panel's side padding
+        marginLeft: px(-PAD_X),
+        marginRight: px(-PAD_X),
+        // the small (listing) stripe sits flush on the bottom edge
+        marginBottom: large ? 0 : px(-52),
+        padding: large ? `${px(22)}px ${px(PAD_X)}px` : `${px(20)}px ${px(PAD_X)}px ${px(30)}px`,
+      }}
+    >
+      {stripe.logo && (
+        // eslint-disable-next-line @next/next/no-img-element -- Satori needs a plain <img>
+        <img src={stripe.logo.src} width={stripe.logo.width} height={stripe.logo.height} alt="" />
+      )}
+      <div style={{ display: "flex", flexDirection: "column", gap: px(4), flexShrink: 1 }}>
+        <div
+          style={{
+            fontSize: px(large ? (stripe.name.length > 22 ? 38 : 46) : 28),
+            fontWeight: 600,
+            lineHeight: 1.1,
+            letterSpacing: px(large ? -1 : -0.5),
+            color: BRAND,
+          }}
+        >
+          {clip(stripe.name, large ? 48 : 34)}
+        </div>
+        {stripe.sub && <div style={{ fontSize: px(21), color: "#5d6670" }}>{clip(stripe.sub, 40)}</div>}
+      </div>
+    </div>
+  );
+}
 
 export function ShareCard(p: ShareCardProps) {
   const panelWidth = p.photo ? SHARE_SIZE.width - PHOTO_W : SHARE_SIZE.width;
+  const large = p.stripe.size === "large";
   return (
-    <div style={{ width: "100%", height: "100%", display: "flex", fontFamily: "Lexend", background: "#2f4254" }}>
+    <div style={{ width: "100%", height: "100%", display: "flex", fontFamily: "Lexend", background: PANEL }}>
       {p.photo && (
         // eslint-disable-next-line @next/next/no-img-element -- Satori needs a plain <img>
         <img src={p.photo} width={PHOTO_W} height={SHARE_SIZE.height} alt="" />
@@ -120,19 +176,19 @@ export function ShareCard(p: ShareCardProps) {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: `${52 * S}px ${56 * S}px`,
+          padding: `${px(52)}px ${px(PAD_X)}px`,
           // Flat, not a gradient: Facebook recompresses previews hard, and a
           // gradient turns blotchy and smears the text edges with it.
-          background: "#2f4254",
+          background: PANEL,
           color: "#ffffff",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          {p.logoUrl ? (
+          {p.siteLogoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- Satori needs a plain <img>
-            <img src={p.logoUrl} height={30 * S} style={{ objectFit: "contain" }} alt="" />
+            <img src={p.siteLogoUrl} height={px(30)} style={{ objectFit: "contain" }} alt="" />
           ) : (
-            <div style={{ fontSize: 26 * S, fontWeight: 600 }}>lauks24.lv</div>
+            <div style={{ fontSize: px(26), fontWeight: 600 }}>lauks24.lv</div>
           )}
           {p.chip && (
             <div
@@ -141,8 +197,8 @@ export function ShareCard(p: ShareCardProps) {
                 background: CHIP[p.chip.tone].bg,
                 color: CHIP[p.chip.tone].fg,
                 borderRadius: 999,
-                padding: `${6 * S}px ${18 * S}px`,
-                fontSize: 22 * S,
+                padding: `${px(6)}px ${px(18)}px`,
+                fontSize: px(22),
                 fontWeight: 600,
               }}
             >
@@ -151,69 +207,42 @@ export function ShareCard(p: ShareCardProps) {
           )}
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 * S }}>
-          {p.badge && (
-            // eslint-disable-next-line @next/next/no-img-element -- Satori needs a plain <img>
-            <img
-              src={p.badge}
-              width={BADGE}
-              height={BADGE}
-              style={{
-                borderRadius: 999,
-                border: `${4 * S}px solid #ffffff`,
-                marginBottom: 10 * S,
-                boxShadow: `0 ${8 * S}px ${24 * S}px rgba(0,0,0,0.25)`,
-              }}
-              alt=""
-            />
-          )}
-          {p.eyebrow && <div style={{ fontSize: 24 * S, color: "#c7d1d9" }}>{clip(p.eyebrow, 40)}</div>}
-          <div
-            style={{
-              fontSize: (p.title.length > 40 ? 44 : 54) * S,
-              fontWeight: 600,
-              lineHeight: 1.12,
-              letterSpacing: -1 * S,
-            }}
-          >
-            {clip(p.title, 80)}
-          </div>
-          {p.price && (
-            <div style={{ display: "flex", alignItems: "baseline", gap: 12 * S, marginTop: 6 * S }}>
-              <div style={{ fontSize: (p.price.length > 10 ? 36 : 64) * S, fontWeight: 600, letterSpacing: -1.5 * S }}>
-                {p.price}
-              </div>
-              {p.priceNote && <div style={{ fontSize: 28 * S, color: "#c7d1d9" }}>{p.priceNote}</div>}
-            </div>
-          )}
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 * S }}>
-          {p.lines.filter(Boolean).map((line, i) => (
+        <div style={{ display: "flex", flexDirection: "column", gap: px(14) }}>
+          {p.eyebrow && <div style={{ fontSize: px(24), color: MUTED_ON_PANEL }}>{clip(p.eyebrow, 40)}</div>}
+          {p.title && (
             <div
-              key={i}
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 14 * S,
-                fontSize: 26 * S,
-                color: i === 0 ? "#ffffff" : "#c7d1d9",
+                fontSize: px(p.title.length > 40 ? 44 : 54),
+                fontWeight: 600,
+                lineHeight: 1.12,
+                letterSpacing: px(-1),
               }}
             >
-              {i === 0 && p.avatar && (
-                // eslint-disable-next-line @next/next/no-img-element -- Satori needs a plain <img>
-                <img
-                  src={p.avatar}
-                  width={SMALL_AVATAR}
-                  height={SMALL_AVATAR}
-                  style={{ borderRadius: 999, border: `${2 * S}px solid #ffffff` }}
-                  alt=""
-                />
-              )}
-              <div style={{ display: "flex" }}>{clip(line, 42)}</div>
+              {clip(p.title, 80)}
             </div>
-          ))}
+          )}
+          {p.price && (
+            <div style={{ display: "flex", alignItems: "baseline", gap: px(12), marginTop: px(6) }}>
+              <div style={{ fontSize: px(p.price.length > 10 ? 36 : 64), fontWeight: 600, letterSpacing: px(-1.5) }}>
+                {p.price}
+              </div>
+              {p.priceNote && <div style={{ fontSize: px(28), color: MUTED_ON_PANEL }}>{p.priceNote}</div>}
+            </div>
+          )}
+          {large && <Stripe stripe={p.stripe} />}
         </div>
+
+        {large ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: px(10) }}>
+            {(p.lines ?? []).filter(Boolean).map((line, i) => (
+              <div key={i} style={{ display: "flex", fontSize: px(26), color: i === 0 ? "#ffffff" : MUTED_ON_PANEL }}>
+                {clip(line, 42)}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <Stripe stripe={p.stripe} />
+        )}
       </div>
     </div>
   );

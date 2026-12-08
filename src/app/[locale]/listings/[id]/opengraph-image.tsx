@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { priceUnitSuffix } from "@/lib/format";
-import { SHARE_SIZE, ShareCard, shareAvatar, shareImageResponse, sharePhoto } from "@/lib/share-card";
+import { SHARE_SIZE, ShareCard, shareImageResponse, shareLogo, sharePhoto } from "@/lib/share-card";
 
 // The picture Facebook/WhatsApp show for a shared listing: its photo plus
 // title, price, place and seller (see src/lib/share-card.tsx).
@@ -31,21 +31,25 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
 
   const category = one(listing?.categories ?? null);
   const profile = one(listing?.profiles ?? null);
-  const [photo, avatar] = await Promise.all([sharePhoto(images?.[0]?.url), shareAvatar(profile?.avatar_url, false)]);
+  const [photo, avatar] = await Promise.all([sharePhoto(images?.[0]?.url), shareLogo(profile?.avatar_url, 150, 56)]);
   const isSell = listing?.listing_type !== "buy";
   const unit = `${priceUnitSuffix(listing?.price_unit ?? null, locale)}${listing?.price_plus_vat ? ` ${t("plusVat")}` : ""}`.trim();
 
   return shareImageResponse(
     <ShareCard
       photo={photo}
-      logoUrl={logoSetting?.value ?? null}
+      siteLogoUrl={logoSetting?.value ?? null}
       chip={listing ? { text: isSell ? t("sell") : t("buy"), tone: isSell ? "sell" : "buy" } : null}
       eyebrow={category ? (locale === "lv" ? category.name_lv : category.name_en) : null}
       title={listing?.title ?? "lauks24.lv"}
       price={listing ? (listing.price != null ? `€${listing.price}` : t("priceOnRequest")) : null}
       priceNote={listing?.price != null ? unit : null}
-      avatar={avatar}
-      lines={[profile?.business_name ?? "", profile?.region_name ?? profile?.address ?? ""]}
+      stripe={{
+        logo: avatar,
+        name: profile?.business_name ?? "",
+        sub: profile?.region_name ?? profile?.address ?? null,
+        size: "small",
+      }}
     />,
   );
 }
