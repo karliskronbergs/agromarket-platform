@@ -10,16 +10,17 @@ import sharp from "sharp";
 // into the picture itself. Rendered by next/og (Satori): inline styles only,
 // every <div> with more than one child needs display:flex.
 //
-// Sent as a 1200x630 PNG straight from next/og: Facebook read the tags but
-// showed no picture for our 2400x1260 JPEG (progressive or baseline), while
-// this format displayed. Photos and logos are resized with sharp first
+// Sent as a PNG straight from next/og at 1.5x (1800x945): Facebook read the
+// tags but showed no picture for a 2400x1260 JPEG (progressive or
+// baseline); a 1200x630 PNG displayed but looked grainy after Facebook's
+// recompression. Photos and logos are resized with sharp first
 // (Satori's own scaling is rough), which keeps the photo clean.
 
-const S = 1; // drawing scale (kept so the layout can be scaled again)
-export const SHARE_SIZE = { width: 1200 * S, height: 630 * S };
-const PHOTO_W = 640 * S;
-const BADGE = 180 * S;
-const SMALL_AVATAR = 44 * S;
+const S = 1.5; // drawing scale; layout sizes below are in 1200x630 units
+export const SHARE_SIZE = { width: Math.round(1200 * S), height: Math.round(630 * S) };
+const PHOTO_W = Math.round(640 * S);
+const BADGE = Math.round(180 * S);
+const SMALL_AVATAR = Math.round(44 * S);
 
 export async function shareFonts() {
   const [regular, semibold] = await Promise.all([
