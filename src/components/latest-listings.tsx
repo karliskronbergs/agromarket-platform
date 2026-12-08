@@ -10,6 +10,7 @@ import { springDefault, fadeTransition, usePrefersReducedMotion, useMediaQuery }
 import { IconClose, IconStar } from "@/components/icons";
 import { ATTRIBUTE_ICONS } from "@/components/attribute-badges";
 import { ListingGroupCard, type GroupCardData } from "@/components/listing-group-card";
+import { ProPill, VerifiedPill } from "@/components/pro-avatar";
 
 const STRIPE_BG = {
   backgroundImage: "repeating-linear-gradient(135deg, #eceee9 0px, #eceee9 10px, #e4e7e1 10px, #e4e7e1 20px)",
@@ -30,6 +31,8 @@ export type QuickLookListing = {
   createdAt: string;
   sellerName: string | null;
   sellerAvatarUrl: string | null;
+  sellerPro?: boolean;
+  sellerVerified?: boolean;
   badgeName: string | null;
   // Icon key (e.g. "leaf", "medal") from ATTRIBUTE_ICONS, resolved to a
   // component and rendered here rather than passed in already-rendered --
@@ -329,7 +332,10 @@ function QuickLookSheet({
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[15px] font-semibold text-ink">{listing.sellerName}</div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate text-[15px] font-semibold text-ink">{listing.sellerName}</span>
+                          {listing.sellerPro ? <ProPill /> : listing.sellerVerified && <VerifiedPill />}
+                        </div>
                         <div className="text-[13px] text-muted">
                           {[listing.address, formatRelativeDays(listing.createdAt, locale)].filter(Boolean).join(" · ")}
                         </div>

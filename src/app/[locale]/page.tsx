@@ -55,7 +55,7 @@ export default async function Home({
       supabase
         .from("listings")
         .select(
-          "id, title, description, price, price_unit, price_plus_vat, listing_type, category_id, availability, organic_certified, breed, created_at, profile_id, profiles(id, slug, address, business_name, avatar_url), categories(name_lv, name_en), listing_images(url, sort_order)",
+          "id, title, description, price, price_unit, price_plus_vat, listing_type, category_id, availability, organic_certified, breed, created_at, profile_id, profiles(id, slug, address, business_name, avatar_url, verified), categories(name_lv, name_en), listing_images(url, sort_order)",
         )
         .eq("status", "active")
         .gt("expires_at", new Date().toISOString())
@@ -95,7 +95,10 @@ export default async function Home({
   const groupProfileIds = [
     ...new Set(latestUnits.flatMap((u) => (u.kind === "group" ? [latestById.get(u.listingIds[0])!.profile_id] : []))),
   ];
-  const proIds = await getProProfileIds(supabase, groupProfileIds);
+  // Pro status for group sellers and for the quick-look seller box.
+  const proIds = await getProProfileIds(supabase, [
+    ...new Set([...groupProfileIds, ...shownListings.map((l) => l.profile_id)]),
+  ]);
 
   const listingProfileIds = Array.from(
     new Set(shownListings.map((l) => (Array.isArray(l.profiles) ? l.profiles[0] : l.profiles)?.id)),
@@ -140,6 +143,8 @@ export default async function Home({
       createdAt: l.created_at,
       sellerName: profile?.business_name ?? null,
       sellerAvatarUrl: profile?.avatar_url ?? null,
+      sellerPro: proIds.has(l.profile_id),
+      sellerVerified: !!profile?.verified,
       badgeName: badge ? (locale === "lv" ? badge.name_lv : badge.name_en) : null,
       // The icon *key*, not a rendered element -- resolving it to a component
       // and rendering client-side keeps icons.tsx's SVG path data out of the
@@ -169,6 +174,7 @@ export default async function Home({
         slug: profile?.slug ?? "",
         name: profile?.business_name ?? "",
         avatar: profile?.avatar_url ?? null,
+        verified: !!profile?.verified,
         isPro: proIds.has(first.profile_id),
       },
       text: {
@@ -193,6 +199,8 @@ export default async function Home({
       createdAt: first.created_at,
       sellerName: group.sellerName,
       sellerAvatarUrl: group.sellerAvatar,
+      sellerPro: group.isPro,
+      sellerVerified: group.verified,
       badgeName: null,
       badgeIcon: null,
       group,

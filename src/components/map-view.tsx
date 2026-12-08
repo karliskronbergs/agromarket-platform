@@ -8,7 +8,7 @@ import { AnimatePresence, motion, useMotionValue, animate, type PanInfo } from "
 import { useRouter } from "@/i18n/navigation";
 import type { Map as LeafletMap, CircleMarker } from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { IconClose, IconPlus } from "@/components/icons";
+import { IconClose, IconPlus, IconShield } from "@/components/icons";
 import { CategoryFilterBar } from "@/components/category-filter-bar";
 import type { LivestockFilters } from "@/components/livestock-filter-panel";
 import type { EquipmentFilters } from "@/components/equipment-filter-panel";
@@ -43,7 +43,7 @@ import {
   nearestSnapPoint,
 } from "@/lib/motion";
 import { AttributeIconRow, type AttributeInfo } from "@/components/attribute-badges";
-import { AdminPill, ProAvatar, ProPill, VerifiedPill } from "@/components/pro-avatar";
+import { ProAvatar, ProPill, VerifiedPill } from "@/components/pro-avatar";
 import { Spinner } from "@/components/spinner";
 import type { LocalizedCategoryRow } from "@/lib/categories";
 import { getAnimalGroupForCategory } from "@/lib/livestock";
@@ -965,7 +965,6 @@ export function MapView({
                         ) : (
                           <>
                             {selectedPoint.verified && <VerifiedPill title={labels.verifiedShort} />}
-                            {selectedPoint.adminBadge && <AdminPill />}
                           </>
                         ))}
                       {selectedPoint.reservation && (
@@ -1118,7 +1117,13 @@ function ResultCard({
           sizes="46px"
           pro={false}
           className="h-[46px] w-[46px]"
-        />
+        >
+          {!p.pro && p.adminBadge && (
+            <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#dc2626]">
+              <IconShield className="h-2.5 w-2.5 text-white" />
+            </span>
+          )}
+        </ProAvatar>
       ) : (
         <div className="relative isolate h-[84px] w-[84px] flex-shrink-0">
           {/* A group: two sheets peeking out below say "several". */}
@@ -1155,7 +1160,6 @@ function ResultCard({
               ) : (
                 <>
                   {p.verified && <VerifiedPill title={verifiedLabel} />}
-                  {p.adminBadge && <AdminPill />}
                 </>
               )}
             </div>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { ProAvatar, ProPill } from "@/components/pro-avatar";
+import { ProAvatar, ProPill, VerifiedPill } from "@/components/pro-avatar";
 
 // One seller's shelf (e.g. 24 "Zālāju maisījumi pļaušanai") shown as a
 // single card in listing grids: catalog, home page. Built by
@@ -17,6 +17,7 @@ export type GroupCardData = {
   sellerName: string;
   sellerAvatar: string | null;
   isPro: boolean;
+  verified?: boolean;
 };
 
 // A photo collage over two offset sheets reads as "several"; the link opens
@@ -74,7 +75,7 @@ export function ListingGroupCard({
               />
             )}
             <span className="truncate">{g.sellerName}</span>
-            {g.isPro && <ProPill />}
+            {g.isPro ? <ProPill /> : g.verified && <VerifiedPill />}
           </div>
           <div className="text-[13px] font-semibold text-action">{g.seeAllText}</div>
         </div>

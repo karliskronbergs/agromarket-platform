@@ -305,7 +305,7 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
     let query = supabase
       .from("listings")
       .select(
-        "id, title, price, price_unit, price_plus_vat, breed, age_months, quantity, condition, manufacturer, model, organic_certified, availability, category_id, lat, lng, created_at, profile_id, profiles!inner(id, slug, business_name, avatar_url, lat, lng, address), categories(name_lv, name_en), listing_images(url, sort_order)",
+        "id, title, price, price_unit, price_plus_vat, breed, age_months, quantity, condition, manufacturer, model, organic_certified, availability, category_id, lat, lng, created_at, profile_id, profiles!inner(id, slug, business_name, avatar_url, lat, lng, address, verified), categories(name_lv, name_en), listing_images(url, sort_order)",
       )
       .eq("status", "active")
       .eq("listing_type", mode)
@@ -391,6 +391,7 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
             slug: profile?.slug ?? "",
             name: profile?.business_name ?? "",
             avatar: profile?.avatar_url ?? null,
+            verified: !!profile?.verified,
             isPro: proIds.has(u.profileId),
           },
           text: {

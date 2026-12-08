@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
-import { AdminPill, ProAvatar, ProPill, VerifiedPill } from "@/components/pro-avatar";
+import { IconShield } from "@/components/icons";
+import { ProAvatar, ProPill, VerifiedPill } from "@/components/pro-avatar";
 
 export type ProfileCardData = {
   id: string;
@@ -27,7 +28,9 @@ export function ProfileCard({ p }: { p: ProfileCardData }) {
         sizes="48px"
         pro={false}
         className="h-12 w-12"
-      />
+      >
+        {!p.pro && p.adminBadge && <IconShield className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-white text-red-600" />}
+      </ProAvatar>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="truncate text-[15px] font-semibold text-ink">{p.title}</span>
@@ -36,7 +39,6 @@ export function ProfileCard({ p }: { p: ProfileCardData }) {
           ) : (
             <>
               {p.verified && <VerifiedPill />}
-              {p.adminBadge && <AdminPill />}
             </>
           )}
         </div>

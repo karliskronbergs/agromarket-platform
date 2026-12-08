@@ -314,7 +314,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
       let query = supabase
         .from("listings")
         .select(
-          "id, title, price, price_unit, price_plus_vat, created_at, profile_id, category_id, profiles!inner(address, region_code, slug, business_name, avatar_url), categories(slug, name_lv, name_en)",
+          "id, title, price, price_unit, price_plus_vat, created_at, profile_id, category_id, profiles!inner(address, region_code, slug, business_name, avatar_url, verified), categories(slug, name_lv, name_en)",
         )
         .eq("status", "active")
         .eq("listing_type", mode)
@@ -413,6 +413,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
           slug: profile?.slug ?? "",
           name: profile?.business_name ?? "",
           avatar: profile?.avatar_url ?? null,
+          verified: !!profile?.verified,
           isPro: proIds.has(u.profileId),
         },
         text: {

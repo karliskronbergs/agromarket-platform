@@ -93,7 +93,7 @@ export function describeGroup<R extends { price: number | string | null }>(
     image: (id: string) => string | null | undefined;
     priceText: (row: R) => string;
     category: { slug: string | null; name: string } | undefined;
-    seller: { slug: string; name: string; avatar: string | null; isPro: boolean };
+    seller: { slug: string; name: string; avatar: string | null; isPro: boolean; verified?: boolean };
     text: { from: string; priceOnRequest: string; offers: (n: number) => string; seeAll: (n: number) => string };
   },
 ): GroupCardData {
@@ -115,5 +115,6 @@ export function describeGroup<R extends { price: number | string | null }>(
     sellerName: ctx.seller.name,
     sellerAvatar: ctx.seller.avatar,
     isPro: ctx.seller.isPro,
+    verified: !!ctx.seller.verified,
   };
 }
