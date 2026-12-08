@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { buildCatalogUnits, pageNumbers, paginate } from "@/lib/catalog-units";
+import { buildCatalogUnits, describeGroup, pageNumbers, paginate, shouldGroupListings } from "@/lib/catalog-units";
+import { ListingGroupCard, type GroupCardData } from "@/components/listing-group-card";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, getMessages } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -229,15 +230,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
     verified?: boolean;
     adminBadge?: boolean;
     // A seller's shelf shown as one card (see catalog-units.ts).
-    group?: {
-      images: string[];
-      count: number;
-      offersText: string;
-      seeAllText: string;
-      sellerName: string;
-      sellerAvatar: string | null;
-      isPro: boolean;
-    };
+    group?: GroupCardData;
   };
 
   let items: Item[] = [];
@@ -355,15 +348,16 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
     const narrowed = [q, breed, ageMin, ageMax, quantityMin, priceMin, priceMax, condition, manufacturer, model, titleSearch, organic].some(
       Boolean,
     );
-    const focusIsLeaf = !!effectiveCategoryId && !(allCategories ?? []).some((c) => c.parent_id === effectiveCategoryId);
-    const units = buildCatalogUnits(rows, allCategories ?? [], { group: !narrowed && !focusIsLeaf });
+    const units = buildCatalogUnits(rows, allCategories ?? [], {
+      group: shouldGroupListings(allCategories ?? [], effectiveCategoryId, narrowed),
+    });
     const pg = paginate(units, requestedPage, PER_PAGE);
     if (pg.outOfRange) notFound();
     pager = pg;
 
     const rowById = new Map(rows.map((r) => [r.id, r]));
     const groupUnits = pg.items.filter((u) => u.kind === "group");
-    const imageIds = pg.items.flatMap((u) => (u.kind === "group" ? u.listingIds.slice(0, 3) : [u.id]));
+    const imageIds = pg.items.flatMap((u) => (u.kind === "group" ? u.listingIds : [u.id]));
     const groupProfileIds = [...new Set(groupUnits.map((u) => u.profileId))];
     const [{ data: imageRows }, { data: proRows }] = await Promise.all([
       imageIds.length > 0
@@ -406,32 +400,27 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
           badgeText: category ? (locale === "lv" ? category.name_lv : category.name_en) : undefined,
         };
       }
-      const groupRows = u.listingIds.map((id) => rowById.get(id)!);
-      const profile = one(groupRows[0].profiles);
-      const cheapest = groupRows
-        .filter((r) => r.price != null)
-        .sort((a, b) => Number(a.price) - Number(b.price))[0];
-      const shelfSlug = categoryById.get(u.categoryId)?.slug;
-      return {
-        id: `group-${u.profileId}-${u.categoryId}`,
-        href: `/profiles/${profile?.slug}${shelfSlug ? `?plaukts=${shelfSlug}` : ""}`,
-        title: categoryName(u.categoryId),
-        subtitle: null,
-        imageUrl: null,
-        priceText: cheapest ? `${t("groupFrom")} ${priceTextOf(cheapest)}` : tListing("priceOnRequest"),
-        group: {
-          images: u.listingIds
-            .slice(0, 3)
-            .map((id) => firstImage.get(id)?.url)
-            .filter((x): x is string => !!x),
-          count: u.listingIds.length,
-          offersText: t("groupOffers", { count: u.listingIds.length }),
-          seeAllText: t("groupSeeAll", { count: u.listingIds.length }),
-          sellerName: profile?.business_name ?? "",
-          sellerAvatar: profile?.avatar_url ?? null,
+      const profile = one(rowById.get(u.listingIds[0])!.profiles);
+      const cat = categoryById.get(u.categoryId);
+      const group = describeGroup(u, {
+        row: (id) => rowById.get(id)!,
+        image: (id) => firstImage.get(id)?.url,
+        priceText: priceTextOf,
+        category: cat && { slug: cat.slug, name: categoryName(u.categoryId) },
+        seller: {
+          slug: profile?.slug ?? "",
+          name: profile?.business_name ?? "",
+          avatar: profile?.avatar_url ?? null,
           isPro: proIds.has(u.profileId),
         },
-      };
+        text: {
+          from: t("groupFrom"),
+          priceOnRequest: tListing("priceOnRequest"),
+          offers: (count) => t("groupOffers", { count }),
+          seeAll: (count) => t("groupSeeAll", { count }),
+        },
+      });
+      return { id: group.id, href: group.href, title: group.title, subtitle: null, imageUrl: null, group };
     });
   }
 
@@ -599,7 +588,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(230px,1fr))]">
           {items.map((l) =>
             l.group ? (
-              <GroupCard key={l.id} item={l} group={l.group} />
+              <ListingGroupCard key={l.id} g={l.group} />
             ) : (
             <Link
               key={l.id}
@@ -660,76 +649,3 @@ const pagerClass = (current: boolean) =>
   `min-w-10 rounded-full border px-3 py-2 text-center text-sm font-medium tabular-nums transition ${
     current ? "border-action bg-action text-white" : "border-line bg-white text-ink hover:border-action"
   }`;
-
-// One seller's shelf (e.g. 24 "Zālāju maisījumi pļaušanai") as a single
-// card: a photo collage over two offset sheets reads as "several", and the
-// link opens that shelf on the seller's profile.
-function GroupCard({
-  item,
-  group,
-}: {
-  item: { href: string; title: string; priceText?: string };
-  group: {
-    images: string[];
-    count: number;
-    offersText: string;
-    seeAllText: string;
-    sellerName: string;
-    sellerAvatar: string | null;
-    isPro: boolean;
-  };
-}) {
-  const [main, second, third] = group.images;
-  return (
-    <div className="relative isolate mb-2.5 flex">
-      <div aria-hidden className="absolute inset-x-6 -bottom-2.5 top-4 -z-10 rounded-2xl border border-line bg-white" />
-      <div aria-hidden className="absolute inset-x-3 -bottom-[5px] top-2 -z-10 rounded-2xl border border-line bg-white" />
-      <Link
-        href={item.href}
-        className="flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:shadow-[0_10px_24px_rgba(29,35,41,0.08)]"
-      >
-        <div className="grid h-[150px] grid-cols-[1.4fr_1fr] grid-rows-2 gap-0.5 bg-white">
-          <div className="relative row-span-2 bg-subtle">
-            {main && <Image src={main} alt="" fill sizes="160px" className="object-cover" />}
-          </div>
-          <div className="relative bg-subtle">
-            {second && <Image src={second} alt="" fill sizes="110px" className="object-cover" />}
-          </div>
-          <div className="relative bg-subtle">
-            {third && <Image src={third} alt="" fill sizes="110px" className="object-cover" />}
-            {/* The rest of the group behind the third photo; a group of 3
-                has nothing behind it, so no "+1". */}
-            {group.count > 3 && (
-              <span className="absolute inset-0 grid place-items-center bg-ink/55 text-[15px] font-semibold text-white">
-                +{group.count - 2}
-              </span>
-            )}
-          </div>
-        </div>
-        <div className="flex flex-1 flex-col gap-1 p-3.5">
-          <div className="line-clamp-2 text-[15px] font-medium leading-snug text-ink">{item.title}</div>
-          <div className="text-[13px] font-semibold text-action-ink">{group.offersText}</div>
-          {item.priceText && <div className="text-base font-semibold text-ink">{item.priceText}</div>}
-          <div className="mt-auto flex min-w-0 items-center gap-2 pt-2 text-[13px] text-ink">
-            {group.sellerAvatar ? (
-              <Image
-                src={group.sellerAvatar}
-                alt=""
-                width={22}
-                height={22}
-                className="h-[22px] w-[22px] flex-none rounded-full border border-line bg-white object-contain"
-              />
-            ) : null}
-            <span className="truncate">{group.sellerName}</span>
-            {group.isPro && (
-              <span className="flex-none rounded bg-brand px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                Pro
-              </span>
-            )}
-          </div>
-          <div className="text-[13px] font-semibold text-action">{group.seeAllText}</div>
-        </div>
-      </Link>
-    </div>
-  );
-}

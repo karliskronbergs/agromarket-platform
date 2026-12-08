@@ -1,5 +1,6 @@
 import type { CategoryIdentity } from "@/lib/categories";
 import { groupListingsIntoSections } from "@/lib/listing-sections";
+import type { GroupCardData } from "@/components/listing-group-card";
 
 export type CatalogRow = { id: string; profile_id: string; category_id: string | null };
 
@@ -70,4 +71,49 @@ export function pageNumbers(page: number, pageCount: number, around = 1): (numbe
     out.push(p);
   });
   return out;
+}
+
+// Grouping is for browsing. Once the buyer narrows things down (a search,
+// an attribute filter, or a category with no subcategories) every listing
+// is its own card again.
+export function shouldGroupListings(
+  categories: CategoryIdentity[],
+  focusCategoryId: string | null | undefined,
+  narrowed: boolean,
+): boolean {
+  if (narrowed) return false;
+  return !focusCategoryId || categories.some((c) => c.parent_id === focusCategoryId);
+}
+
+// The card for one group: cheapest price, first photos, seller.
+export function describeGroup<R extends { price: number | string | null }>(
+  unit: Extract<CatalogUnit, { kind: "group" }>,
+  ctx: {
+    row: (id: string) => R;
+    image: (id: string) => string | null | undefined;
+    priceText: (row: R) => string;
+    category: { slug: string | null; name: string } | undefined;
+    seller: { slug: string; name: string; avatar: string | null; isPro: boolean };
+    text: { from: string; priceOnRequest: string; offers: (n: number) => string; seeAll: (n: number) => string };
+  },
+): GroupCardData {
+  const rows = unit.listingIds.map(ctx.row);
+  const cheapest = rows.filter((r) => r.price != null).sort((a, b) => Number(a.price) - Number(b.price))[0];
+  const n = unit.listingIds.length;
+  return {
+    id: `group-${unit.profileId}-${unit.categoryId}`,
+    href: `/profiles/${ctx.seller.slug}${ctx.category?.slug ? `?plaukts=${ctx.category.slug}` : ""}`,
+    title: ctx.category?.name ?? "",
+    priceText: cheapest ? `${ctx.text.from} ${ctx.priceText(cheapest)}` : ctx.text.priceOnRequest,
+    images: unit.listingIds
+      .map(ctx.image)
+      .filter((x): x is string => !!x)
+      .slice(0, 3),
+    count: n,
+    offersText: ctx.text.offers(n),
+    seeAllText: ctx.text.seeAll(n),
+    sellerName: ctx.seller.name,
+    sellerAvatar: ctx.seller.avatar,
+    isPro: ctx.seller.isPro,
+  };
 }

@@ -10,6 +10,8 @@ import { HomeMapPreview } from "@/components/home-map-preview";
 import { LatestListingsShelf, type QuickLookListing } from "@/components/latest-listings";
 import { RememberListContext } from "@/components/remember-list-context";
 import { pageMetadata } from "@/lib/metadata";
+import { buildCatalogUnits, describeGroup, type CatalogUnit } from "@/lib/catalog-units";
+import { priceUnitSuffix } from "@/lib/format";
 import { buildOrganizationJsonLd, buildWebSiteJsonLd, safeJsonLd } from "@/lib/structured-data";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +35,7 @@ export default async function Home({
   const t = await getTranslations("Home");
   const tListing = await getTranslations("Listing");
   const tMap = await getTranslations("Map");
+  const tCatalog = await getTranslations("Catalog");
   const supabase = await createClient();
 
   const [{ data: allCategories }, { data: mapProfiles }, { data: latestListings }, { data: logoSetting }] =
@@ -51,12 +54,14 @@ export default async function Home({
       supabase
         .from("listings")
         .select(
-          "id, title, description, price, price_unit, price_plus_vat, listing_type, category_id, availability, organic_certified, breed, created_at, profiles(id, address, business_name, avatar_url), categories(name_lv, name_en), listing_images(url, sort_order)",
+          "id, title, description, price, price_unit, price_plus_vat, listing_type, category_id, availability, organic_certified, breed, created_at, profile_id, profiles(id, slug, address, business_name, avatar_url), categories(name_lv, name_en), listing_images(url, sort_order)",
         )
         .eq("status", "active")
         .gt("expires_at", new Date().toISOString())
         .order("created_at", { ascending: false })
-        .limit(4),
+        .order("id")
+        // Enough to fill 4 cards after a big shop's listings are grouped.
+        .limit(200),
       supabase.from("site_settings").select("value").eq("key", "logo_url").maybeSingle(),
     ]);
 
@@ -66,8 +71,36 @@ export default async function Home({
   const categoryTree = buildCategoryTree<CategoryRow>(allCategories ?? []);
   const topCategories = categoryTree.slice(0, 5);
 
+  // Same grouping as the catalog: a seller's shelf of 3+ is one card
+  // (sell and wanted listings never share a card).
+  const latestById = new Map((latestListings ?? []).map((l) => [l.id, l]));
+  const latestUnits = buildCatalogUnits(
+    (latestListings ?? []).map((l) => ({ id: l.id, profile_id: `${l.profile_id}:${l.listing_type}`, category_id: l.category_id })),
+    allCategories ?? [],
+    { group: true },
+  )
+    // At most 2 cards per seller, so one big shop can't fill the section.
+    .filter(
+      (
+        (seen) => (u: CatalogUnit) => {
+          const pid = latestById.get(u.kind === "group" ? u.listingIds[0] : u.id)!.profile_id;
+          seen.set(pid, (seen.get(pid) ?? 0) + 1);
+          return seen.get(pid)! <= 2;
+        }
+      )(new Map<string, number>()),
+    )
+    .slice(0, 4);
+  const shownListings = latestUnits.flatMap((u) => (u.kind === "listing" ? [latestById.get(u.id)!] : []));
+  const groupProfileIds = [
+    ...new Set(latestUnits.flatMap((u) => (u.kind === "group" ? [latestById.get(u.listingIds[0])!.profile_id] : []))),
+  ];
+  const { data: proRows } = groupProfileIds.length
+    ? await supabase.from("profiles").select("id, is_pro").in("id", groupProfileIds)
+    : { data: [] as { id: string; is_pro: boolean }[] };
+  const proIds = new Set((proRows ?? []).filter((p) => p.is_pro).map((p) => p.id));
+
   const listingProfileIds = Array.from(
-    new Set((latestListings ?? []).map((l) => (Array.isArray(l.profiles) ? l.profiles[0] : l.profiles)?.id)),
+    new Set(shownListings.map((l) => (Array.isArray(l.profiles) ? l.profiles[0] : l.profiles)?.id)),
   ).filter((id): id is string => !!id);
   const attributesByProfile = await getAttributesByProfileIds(supabase, listingProfileIds);
 
@@ -76,7 +109,7 @@ export default async function Home({
     .map((p) => ({ lat: p.lat as number, lng: p.lng as number }));
 
   const listingAttributeFilter = makeListingAttributeFilter(allCategories ?? []);
-  const listingCards = (latestListings ?? []).map((l) => {
+  const listingCards = shownListings.map((l) => {
     const profile = Array.isArray(l.profiles) ? l.profiles[0] : l.profiles;
     const category = Array.isArray(l.categories) ? l.categories[0] : l.categories;
     const images = (l.listing_images ?? []) as { url: string; sort_order: number }[];
@@ -92,7 +125,8 @@ export default async function Home({
     return { listing: l, profile, category, firstImage, isSell, badge };
   });
 
-  const quickLookListings: QuickLookListing[] = listingCards.map(
+  const cardById = new Map(
+    listingCards.map(
     ({ listing: l, profile, category, firstImage, isSell, badge }) => ({
       id: l.id,
       title: l.title,
@@ -115,7 +149,57 @@ export default async function Home({
       // listing, instead of living once in the client bundle).
       badgeIcon: badge?.icon ?? null,
     }),
+  ).map((c) => [c.id, c] as const),
   );
+  const firstImageOf = (l: (typeof shownListings)[number]) =>
+    [...((l.listing_images ?? []) as { url: string; sort_order: number }[])].sort((a, b) => a.sort_order - b.sort_order)[0]?.url;
+  const categoryById = new Map((allCategories ?? []).map((c) => [c.id, c]));
+  const quickLookListings: QuickLookListing[] = latestUnits.map((u) => {
+    if (u.kind === "listing") return cardById.get(u.id)!;
+    const first = latestById.get(u.listingIds[0])!;
+    const profile = Array.isArray(first.profiles) ? first.profiles[0] : first.profiles;
+    const cat = categoryById.get(u.categoryId);
+    const group = describeGroup(u, {
+      row: (id) => latestById.get(id)!,
+      image: (id) => firstImageOf(latestById.get(id)!),
+      priceText: (r) =>
+        r.price != null
+          ? `€${r.price}${priceUnitSuffix(r.price_unit, locale)}${r.price_plus_vat ? ` ${tListing("plusVat")}` : ""}`
+          : tListing("priceOnRequest"),
+      category: cat && { slug: cat.slug, name: locale === "lv" ? cat.name_lv : cat.name_en },
+      seller: {
+        slug: profile?.slug ?? "",
+        name: profile?.business_name ?? "",
+        avatar: profile?.avatar_url ?? null,
+        isPro: proIds.has(first.profile_id),
+      },
+      text: {
+        from: tCatalog("groupFrom"),
+        priceOnRequest: tListing("priceOnRequest"),
+        offers: (count) => tCatalog("groupOffers", { count }),
+        seeAll: (count) => tCatalog("groupSeeAll", { count }),
+      },
+    });
+    return {
+      id: group.id,
+      title: group.title,
+      description: null,
+      price: null,
+      priceUnit: null,
+      plusVat: false,
+      categoryName: group.title,
+      isSell: first.listing_type === "sell",
+      reservation: false,
+      imageUrl: group.images[0] ?? null,
+      address: profile?.address ?? null,
+      createdAt: first.created_at,
+      sellerName: group.sellerName,
+      sellerAvatarUrl: group.sellerAvatar,
+      badgeName: null,
+      badgeIcon: null,
+      group,
+    };
+  });
 
   const quickLookLabels = {
     sell: tListing("sell"),
@@ -236,7 +320,7 @@ export default async function Home({
           </section>
         )}
 
-        {listingCards.length > 0 && (
+        {quickLookListings.length > 0 && (
           <section className="flex flex-col gap-3 pt-7">
             <div className="flex items-baseline justify-between px-4">
               <span className="text-lg font-semibold text-ink">{t("latestListings")}</span>
@@ -326,7 +410,7 @@ export default async function Home({
         )}
 
         {/* Latest listings */}
-        {listingCards.length > 0 && (
+        {quickLookListings.length > 0 && (
           <section className="mx-auto max-w-[1328px] px-6 pb-6 pt-14">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <h2 className="m-0 text-[28px] font-semibold tracking-[-0.01em] text-ink">

@@ -13,6 +13,7 @@ import { getAttributesByProfileIds, makeListingAttributeFilter } from "@/lib/att
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { MapView, type MapMode, type MapPoint } from "@/components/map-view";
 import { pageMetadata } from "@/lib/metadata";
+import { buildCatalogUnits, describeGroup, shouldGroupListings } from "@/lib/catalog-units";
 import { pickMessages } from "@/lib/messages";
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/structured-data";
 
@@ -299,7 +300,7 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
     let query = supabase
       .from("listings")
       .select(
-        "id, title, price, price_unit, price_plus_vat, breed, age_months, quantity, condition, manufacturer, model, organic_certified, availability, category_id, lat, lng, created_at, profiles!inner(id, lat, lng, address), categories(name_lv, name_en), listing_images(url, sort_order)",
+        "id, title, price, price_unit, price_plus_vat, breed, age_months, quantity, condition, manufacturer, model, organic_certified, availability, category_id, lat, lng, created_at, profile_id, profiles!inner(id, slug, business_name, avatar_url, lat, lng, address), categories(name_lv, name_en), listing_images(url, sort_order)",
       )
       .eq("status", "active")
       .eq("listing_type", mode)
@@ -325,6 +326,9 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
     else if (sort === "price-desc") query = query.order("price", { ascending: false, nullsFirst: false });
     else if (sort === "age-asc") query = query.order("age_months", { ascending: true, nullsFirst: false });
     else if (sort === "age-desc") query = query.order("age_months", { ascending: false, nullsFirst: false });
+    // Newest first otherwise (and as the tie-break), which is also where a
+    // group of listings sits in the list: at its newest one.
+    query = query.order("created_at", { ascending: false }).order("id");
 
     const { data } = await query;
 
@@ -338,7 +342,77 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
     const attributesByProfile = await getAttributesByProfileIds(supabase, listingProfileIds);
     const listingAttributeFilter = makeListingAttributeFilter(categories ?? []);
 
-    points = (data ?? [])
+    // Same grouping as the catalog: a seller's shelf of 3+ listings is one
+    // row (and one pin) linking to that shelf on their profile.
+    const rows = data ?? [];
+    const rowById = new Map(rows.map((r) => [r.id as string, r]));
+    const narrowed = [breed, ageMin, ageMax, quantityMin, priceMin, priceMax, condition, manufacturer, model, titleSearch, q, organic].some(
+      Boolean,
+    );
+    const units = buildCatalogUnits(
+      rows.map((r) => ({ id: r.id as string, profile_id: r.profile_id as string, category_id: r.category_id as string | null })),
+      categories ?? [],
+      { group: shouldGroupListings(categories ?? [], focusCategory, narrowed) },
+    );
+    const groupProfileIds = [...new Set(units.flatMap((u) => (u.kind === "group" ? [u.profileId] : [])))];
+    const { data: proRows } = groupProfileIds.length
+      ? await supabase.from("profiles").select("id, is_pro").in("id", groupProfileIds)
+      : { data: [] as { id: string; is_pro: boolean }[] };
+    const proIds = new Set((proRows ?? []).filter((p) => p.is_pro).map((p) => p.id));
+    const tCatalog = await getTranslations("Catalog");
+    const categoryById = new Map((categories ?? []).map((c) => [c.id, c]));
+    const firstImageOf = (l: (typeof rows)[number]) =>
+      [...((l.listing_images ?? []) as { url: string; sort_order: number }[])].sort((a, b) => a.sort_order - b.sort_order)[0]?.url;
+    const priceTextOf = (l: (typeof rows)[number]) =>
+      l.price != null
+        ? `€${l.price}${priceUnitSuffix(l.price_unit, locale)}${l.price_plus_vat ? ` ${tListing("plusVat")}` : ""}`
+        : tListing("priceOnRequest");
+
+    points = units
+      .map((u): MapPoint | null => {
+        if (u.kind === "listing") return null;
+        const first = rowById.get(u.listingIds[0])!;
+        const profile = Array.isArray(first.profiles) ? first.profiles[0] : first.profiles;
+        const lat = (first.lat as number | null) ?? profile?.lat ?? null;
+        const lng = (first.lng as number | null) ?? profile?.lng ?? null;
+        if (lat == null || lng == null) return null;
+        const cat = categoryById.get(u.categoryId);
+        const g = describeGroup(u, {
+          row: (id) => rowById.get(id)!,
+          image: (id) => firstImageOf(rowById.get(id)!),
+          priceText: priceTextOf,
+          category: cat && { slug: cat.slug, name: locale === "lv" ? cat.name_lv : cat.name_en },
+          seller: {
+            slug: profile?.slug ?? "",
+            name: profile?.business_name ?? "",
+            avatar: profile?.avatar_url ?? null,
+            isPro: proIds.has(u.profileId),
+          },
+          text: {
+            from: tCatalog("groupFrom"),
+            priceOnRequest: tListing("priceOnRequest"),
+            offers: (count) => tCatalog("groupOffers", { count }),
+            seeAll: (count) => tCatalog("groupSeeAll", { count }),
+          },
+        });
+        return {
+          id: g.id,
+          title: g.title,
+          subtitle: [g.sellerName, profile?.address].filter(Boolean).join(" · "),
+          price: g.priceText,
+          lat,
+          lng,
+          href: `/${locale}${g.href}`,
+          badge: g.offersText,
+          imageUrl: g.images[0],
+          groupCount: g.count,
+          attributes: [],
+        };
+      })
+      .filter((p): p is MapPoint => p !== null);
+    const groupPointByUnit = new Map(points.map((p) => [p.id, p]));
+    const listingPoints = new Map(
+      (data ?? [])
       .map((l) => {
         const profile = Array.isArray(l.profiles) ? l.profiles[0] : l.profiles;
         const cat = Array.isArray(l.categories) ? l.categories[0] : l.categories;
@@ -374,7 +448,15 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
             : [],
         };
       })
-      .filter((p) => p.lat != null && p.lng != null) as MapPoint[];
+      .filter((p) => p.lat != null && p.lng != null)
+      .map((p) => [p.id, p as MapPoint] as const),
+    );
+    // Back in list order: listings and groups interleaved as units say.
+    points = units
+      .map((u) =>
+        u.kind === "listing" ? listingPoints.get(u.id) : groupPointByUnit.get(`group-${u.profileId}-${u.categoryId}`),
+      )
+      .filter((p): p is MapPoint => !!p);
   }
 
   const messages = await getMessages();
@@ -480,7 +562,7 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
             resultLabel:
               mode === "profiles"
                 ? t("resultCountProfiles", { count: points.length })
-                : t("resultCountListings", { count: points.length }),
+                : t("resultCountListings", { count: points.reduce((n, p) => n + (p.groupCount ?? 1), 0) }),
             noResultsTitle: t("noResultsTitle"),
             noResultsBody: t("noResultsBody"),
             addListingCta: t("addListingCta"),

@@ -73,6 +73,9 @@ export type MapPoint = {
   adminBadge?: boolean;
   reservation?: boolean;
   attributes?: AttributeInfo[];
+  // Set when this row stands for a seller's shelf of listings (see
+  // catalog-units.ts): links to the shelf on their profile.
+  groupCount?: number;
 };
 
 type Category = LocalizedCategoryRow;
@@ -1079,15 +1082,29 @@ function ResultCard({
           )}
         </div>
       ) : (
-        <div
-          style={{
-            backgroundImage: p.imageUrl
-              ? undefined
-              : "repeating-linear-gradient(135deg, #eceee9 0px, #eceee9 8px, #e4e7e1 8px, #e4e7e1 16px)",
-          }}
-          className="relative h-[84px] w-[84px] flex-shrink-0 overflow-hidden rounded-xl"
-        >
-          {p.imageUrl && <Image src={p.imageUrl} alt={p.title} fill sizes="84px" className="object-cover" />}
+        <div className="relative isolate h-[84px] w-[84px] flex-shrink-0">
+          {/* A group: two sheets peeking out below say "several". */}
+          {p.groupCount && (
+            <>
+              <div aria-hidden className="absolute inset-x-3 -bottom-[7px] top-3 -z-10 rounded-xl border border-line bg-white" />
+              <div aria-hidden className="absolute inset-x-1.5 -bottom-1 top-1.5 -z-10 rounded-xl border border-line bg-white" />
+            </>
+          )}
+          <div
+            style={{
+              backgroundImage: p.imageUrl
+                ? undefined
+                : "repeating-linear-gradient(135deg, #eceee9 0px, #eceee9 8px, #e4e7e1 8px, #e4e7e1 16px)",
+            }}
+            className="relative h-full w-full overflow-hidden rounded-xl"
+          >
+            {p.imageUrl && <Image src={p.imageUrl} alt={p.title} fill sizes="84px" className="object-cover" />}
+            {p.groupCount && (
+              <span className="absolute bottom-1 right-1 rounded-md bg-ink/70 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-white">
+                +{p.groupCount - 1}
+              </span>
+            )}
+          </div>
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
@@ -1106,7 +1123,7 @@ function ResultCard({
           </>
         ) : (
           <>
-            <div className="flex items-center gap-1.5 text-xs text-muted">
+            <div className={`flex items-center gap-1.5 text-xs ${p.groupCount ? "font-semibold text-action-ink" : "text-muted"}`}>
               <span className="truncate">{p.badge ?? ""}</span>
               {p.reservation && (
                 <span className="flex-shrink-0 rounded-full bg-accent px-2 py-[2px] text-[11px] font-semibold text-white">

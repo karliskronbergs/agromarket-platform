@@ -9,6 +9,7 @@ import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { springDefault, fadeTransition, usePrefersReducedMotion, useMediaQuery } from "@/lib/motion";
 import { IconClose, IconStar } from "@/components/icons";
 import { ATTRIBUTE_ICONS } from "@/components/attribute-badges";
+import { ListingGroupCard, type GroupCardData } from "@/components/listing-group-card";
 
 const STRIPE_BG = {
   backgroundImage: "repeating-linear-gradient(135deg, #eceee9 0px, #eceee9 10px, #e4e7e1 10px, #e4e7e1 20px)",
@@ -34,6 +35,9 @@ export type QuickLookListing = {
   // component and rendered here rather than passed in already-rendered --
   // see the comment on this field's source in page.tsx.
   badgeIcon: string | null;
+  // Set when this card stands for a seller's whole shelf (no quick look;
+  // it links to that shelf on their profile).
+  group?: GroupCardData;
 };
 
 type Labels = {
@@ -109,7 +113,10 @@ export function LatestListingsShelf({
     <>
       {variant === "mobile" ? (
         <div className="flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {listings.map((l) => (
+          {listings.map((l) =>
+            l.group ? (
+              <ListingGroupCard key={l.id} g={l.group} className="flex-shrink-0 basis-[220px]" imageHeight="h-[130px]" />
+            ) : (
             <Link
               key={l.id}
               href={`/listings/${l.id}`}
@@ -144,11 +151,15 @@ export function LatestListingsShelf({
                 <div className="mt-auto text-xs text-muted">{l.address ?? ""}</div>
               </div>
             </Link>
-          ))}
+            ),
+          )}
         </div>
       ) : (
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
-          {listings.map((l) => (
+          {listings.map((l) =>
+            l.group ? (
+              <ListingGroupCard key={l.id} g={l.group} imageHeight="h-[170px]" />
+            ) : (
             <Link
               key={l.id}
               href={`/listings/${l.id}`}
@@ -189,7 +200,8 @@ export function LatestListingsShelf({
                 </div>
               </div>
             </Link>
-          ))}
+            ),
+          )}
         </div>
       )}
 
