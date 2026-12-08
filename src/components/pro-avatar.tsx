@@ -1,9 +1,10 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 
-// A business logo, round. For Pro businesses it gets the coral metallic
-// ring and, on the profile page only, a PRO pill in the corner (lists put a
-// flat ProPill next to the name instead -- a tiny corner pill is unreadable).
+// A business logo, round. With `pro` it gets the coral metallic ring and a
+// PRO pill in the corner -- used on the profile page header only. Lists, cards
+// and the map pass pro={false} (plain logo) and put a flat ProPill next to
+// the name instead.
 // Styles:
 // .pro-ring / .pro-pill in globals.css). Size it with `className` (h/w);
 // `ring` is the ring width in px. `intro` plays the glint once on mount

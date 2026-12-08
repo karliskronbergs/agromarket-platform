@@ -26,8 +26,7 @@ export function ProfileCard({ p }: { p: ProfileCardData }) {
         alt={p.title}
         fallback={<span className="text-sm">{p.title.slice(0, 1).toUpperCase()}</span>}
         sizes="48px"
-        pro={!!p.pro}
-        ring={2}
+        pro={false}
         className="h-12 w-12"
       >
         {p.adminBadge && <IconShield className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-white text-red-600" />}

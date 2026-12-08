@@ -68,10 +68,9 @@ export function ListingGroupCard({
                 alt=""
                 fallback={null}
                 sizes="24px"
-                pro={g.isPro}
-                ring={1.5}
+                pro={false}
                 className="h-6 w-6"
-                faceClassName={g.isPro ? "" : "border border-line"}
+                faceClassName="border border-line"
               />
             )}
             <span className="truncate">{g.sellerName}</span>
