@@ -359,9 +359,10 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
       categories ?? [],
       { group: shouldGroupListings(categories ?? [], focusCategory, narrowed) },
     );
+    // Pro sellers: coral pins and the Pro mark on group rows.
     const proIds = await getProProfileIds(
       supabase,
-      units.flatMap((u) => (u.kind === "group" ? [u.profileId] : [])),
+      rows.map((r) => r.profile_id as string),
     );
     const tCatalog = await getTranslations("Catalog");
     const categoryById = new Map((categories ?? []).map((c) => [c.id, c]));
@@ -410,6 +411,7 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
           badge: g.offersText,
           imageUrl: g.images[0],
           groupCount: g.count,
+          pro: proIds.has(u.profileId),
           attributes: [],
         };
       })
@@ -442,6 +444,7 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
           badge: cat ? (locale === "lv" ? cat.name_lv : cat.name_en) : undefined,
           imageUrl: firstImage?.url,
           reservation: mode === "sell" && l.availability === "reservation",
+          pro: !!profile?.id && proIds.has(profile.id),
           attributes: profile?.id
             ? listingAttributeFilter(attributesByProfile.get(profile.id) ?? [], {
                 listingType: mode,

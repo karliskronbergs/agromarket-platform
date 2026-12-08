@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -84,6 +84,32 @@ type Category = LocalizedCategoryRow;
 
 const PIN = "#3f6e4a";
 const PIN_SELECTED = "#3b5166";
+// Pro businesses' pins: coral with a metallic highlight, an SVG radial
+// gradient (ensureProPinGradients) in the --color-pro tokens.
+const PRO_PIN = "url(#pro-pin)";
+const PRO_PIN_SELECTED = "url(#pro-pin-selected)";
+
+function ensureProPinGradients(map: import("leaflet").Map) {
+  const svg = map.getPane("overlayPane")?.querySelector("svg");
+  if (!svg || svg.querySelector("#pro-pin")) return;
+  const stops = (list: [string, string][]) =>
+    list.map(([offset, color]) => `<stop offset="${offset}" style="stop-color:${color}"/>`).join("");
+  const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+  // highlight up-left, deep coral at the far edge: reads as a shiny bead
+  defs.innerHTML =
+    `<radialGradient id="pro-pin" cx="35%" cy="30%" r="75%">${stops([
+      ["0%", "#ffffff"],
+      ["18%", "var(--color-pro-light)"],
+      ["55%", "var(--color-pro)"],
+      ["100%", "var(--color-pro-dark)"],
+    ])}</radialGradient>` +
+    `<radialGradient id="pro-pin-selected" cx="35%" cy="30%" r="75%">${stops([
+      ["0%", "var(--color-pro-light)"],
+      ["40%", "var(--color-pro)"],
+      ["100%", "var(--color-pro-dark)"],
+    ])}</radialGradient>`;
+  svg.prepend(defs);
+}
 const LATVIA_CENTER: [number, number] = [56.9, 24.6];
 
 // Multiple listings/profiles at the same address (common -- one farm, many
@@ -216,6 +242,7 @@ export function MapView({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const leafletMapRef = useRef<LeafletMap | null>(null);
   const markersRef = useRef<Record<string, CircleMarker>>({});
+  const proPointIds = useMemo(() => new Set(points.filter((p) => p.pro).map((p) => p.id)), [points]);
   const cardRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const prevPointIdsRef = useRef<string>("");
   const selectedRef = useRef<string | null>(null);
@@ -488,7 +515,7 @@ export function MapView({
           radius: 8,
           color: "#fff",
           weight: 3,
-          fillColor: PIN,
+          fillColor: point.pro ? PRO_PIN : PIN,
           fillOpacity: 1,
           // Path layers bubble mouse events to the map by default, which
           // would fire the map's own "click closes the pin card" handler
@@ -514,6 +541,9 @@ export function MapView({
         });
         markersRef.current[point.id] = marker;
       });
+      ensureProPinGradients(map);
+      // Pro pins drawn on top of their neighbours
+      points.forEach((p) => p.pro && markersRef.current[p.id]?.bringToFront());
 
       const ids = points
         .map((p) => p.id)
@@ -592,7 +622,11 @@ export function MapView({
     selectedRef.current = selected;
     for (const [id, marker] of Object.entries(markersRef.current)) {
       const isSel = id === selected;
-      marker.setStyle({ radius: isSel ? 11 : 8, fillColor: isSel ? PIN_SELECTED : PIN });
+      const pro = proPointIds.has(id);
+      marker.setStyle({
+        radius: isSel ? 11 : 8,
+        fillColor: pro ? (isSel ? PRO_PIN_SELECTED : PRO_PIN) : isSel ? PIN_SELECTED : PIN,
+      });
       if (isSel) marker.bringToFront();
     }
 
@@ -605,7 +639,7 @@ export function MapView({
     } else {
       setPopupPos(null);
     }
-  }, [selected]);
+  }, [selected, proPointIds]);
 
   useEffect(() => {
     return () => {
