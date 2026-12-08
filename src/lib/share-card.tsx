@@ -124,7 +124,9 @@ export function ShareCard(p: ShareCardProps) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: `${52 * S}px ${56 * S}px`,
-          background: "linear-gradient(160deg, #3b5166 0%, #2c3e4d 60%, #212e38 100%)",
+          // Flat, not a gradient: Facebook recompresses previews hard, and a
+          // gradient turns blotchy and smears the text edges with it.
+          background: "#2f4254",
           color: "#ffffff",
         }}
       >
