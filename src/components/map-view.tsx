@@ -84,25 +84,19 @@ type Category = LocalizedCategoryRow;
 
 const PIN = "#3f6e4a";
 const PIN_SELECTED = "#3b5166";
-// Pro businesses' pins: coral with a metallic highlight, an SVG radial
-// gradient (ensureProPinGradients) in the --color-pro tokens.
-const PRO_PIN = "url(#pro-pin)";
+// Pro businesses' pins: flat coral (--color-pro); the selected one gets a
+// metallic highlight, an SVG radial gradient (ensureProPinGradients).
+const PRO_PIN = "#e8604f";
 const PRO_PIN_SELECTED = "url(#pro-pin-selected)";
 
 function ensureProPinGradients(map: import("leaflet").Map) {
   const svg = map.getPane("overlayPane")?.querySelector("svg");
-  if (!svg || svg.querySelector("#pro-pin")) return;
+  if (!svg || svg.querySelector("#pro-pin-selected")) return;
   const stops = (list: [string, string][]) =>
     list.map(([offset, color]) => `<stop offset="${offset}" style="stop-color:${color}"/>`).join("");
   const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
   // highlight up-left, deep coral at the far edge: reads as a shiny bead
   defs.innerHTML =
-    `<radialGradient id="pro-pin" cx="35%" cy="30%" r="75%">${stops([
-      ["0%", "#ffffff"],
-      ["18%", "var(--color-pro-light)"],
-      ["55%", "var(--color-pro)"],
-      ["100%", "var(--color-pro-dark)"],
-    ])}</radialGradient>` +
     `<radialGradient id="pro-pin-selected" cx="35%" cy="30%" r="75%">${stops([
       ["0%", "var(--color-pro-light)"],
       ["40%", "var(--color-pro)"],
