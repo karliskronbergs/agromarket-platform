@@ -14,7 +14,7 @@ export function ProAvatar({
   fallback,
   sizes,
   pro,
-  ring = 3,
+  ring = 2,
   badge = false,
   intro = false,
   className = "",

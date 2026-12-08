@@ -69,7 +69,7 @@ export function ListingGroupCard({
                 fallback={null}
                 sizes="24px"
                 pro={g.isPro}
-                ring={2}
+                ring={1.5}
                 className="h-6 w-6"
                 faceClassName={g.isPro ? "" : "border border-line"}
               />

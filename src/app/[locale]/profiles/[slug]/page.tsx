@@ -295,7 +295,7 @@ export default async function PublicProfilePage({
               fallback={<span className="text-[26px] sm:text-[32px]">{initials}</span>}
               sizes="104px"
               pro={isPro}
-              ring={6}
+              ring={4}
               badge="lg"
               intro
               className="-mt-[42px] h-[84px] w-[84px] sm:-mt-[52px] sm:h-[104px] sm:w-[104px]"

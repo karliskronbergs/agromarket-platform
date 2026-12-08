@@ -927,7 +927,7 @@ export function MapView({
                       fallback={<span className="text-sm">{initialsFor(selectedPoint.title)}</span>}
                       sizes="44px"
                       pro
-                      ring={3}
+                      ring={2}
                       badge={false}
                       className="h-11 w-11"
                     />
@@ -1111,7 +1111,7 @@ function ResultCard({
           fallback={<span className="text-sm">{initialsFor(p.title)}</span>}
           sizes="46px"
           pro={!!p.pro}
-          ring={3}
+          ring={2}
           className="h-[46px] w-[46px]"
         >
           {p.adminBadge ? (
