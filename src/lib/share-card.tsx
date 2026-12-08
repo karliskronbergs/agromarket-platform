@@ -10,12 +10,12 @@ import sharp from "sharp";
 // into the picture itself. Rendered by next/og (Satori): inline styles only,
 // every <div> with more than one child needs display:flex.
 //
-// Drawn at 2x (2400x1260) and sent as a high-quality JPEG: Facebook and
-// phone screens show it larger than 1200px wide and recompress it, which
-// made a 1x picture look grainy. Photos and logos are resized with sharp
-// first (Satori's own scaling is rough).
+// Sent as a 1200x630 PNG straight from next/og: Facebook read the tags but
+// showed no picture for our 2400x1260 JPEG (progressive or baseline), while
+// this format displayed. Photos and logos are resized with sharp first
+// (Satori's own scaling is rough), which keeps the photo clean.
 
-const S = 2; // drawing scale
+const S = 1; // drawing scale (kept so the layout can be scaled again)
 export const SHARE_SIZE = { width: 1200 * S, height: 630 * S };
 const PHOTO_W = 640 * S;
 const BADGE = 180 * S;
@@ -78,15 +78,9 @@ export async function shareAvatar(url: string | null | undefined, big: boolean):
   }
 }
 
-// Renders the card and returns it as a JPEG response.
+// Renders the card as a PNG response.
 export async function shareImageResponse(card: ReactElement): Promise<Response> {
-  const png = Buffer.from(await new ImageResponse(card, { ...SHARE_SIZE, fonts: await shareFonts() }).arrayBuffer());
-  // Baseline (not progressive) JPEG: Facebook would read the tags but show
-  // no picture for the progressive one.
-  const jpg = await sharp(png).jpeg({ quality: 88, progressive: false, chromaSubsampling: "4:4:4" }).toBuffer();
-  return new Response(new Uint8Array(jpg), {
-    headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=600, s-maxage=600" },
-  });
+  return new ImageResponse(card, { ...SHARE_SIZE, fonts: await shareFonts() });
 }
 
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);

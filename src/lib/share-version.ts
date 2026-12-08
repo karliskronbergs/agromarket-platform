@@ -2,7 +2,7 @@
 // again (not even on "Scrape Again"), so the og:image URL carries a short
 // fingerprint of everything drawn in it: any change -> new URL -> fresh
 // picture. Bump SHARE_DESIGN when src/lib/share-card.tsx changes.
-const SHARE_DESIGN = 4;
+const SHARE_DESIGN = 5;
 
 export function shareVersion(parts: unknown[]): string {
   const text = JSON.stringify([SHARE_DESIGN, ...parts]);

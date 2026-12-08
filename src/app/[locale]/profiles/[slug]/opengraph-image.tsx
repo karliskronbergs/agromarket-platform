@@ -7,7 +7,7 @@ import { SHARE_SIZE, ShareCard, shareAvatar, shareImageResponse, sharePhoto } fr
 // listings it has (see src/lib/share-card.tsx).
 export const dynamic = "force-dynamic";
 export const size = SHARE_SIZE;
-export const contentType = "image/jpeg";
+export const contentType = "image/png";
 export const alt = "lauks24.lv";
 
 export default async function Image({ params }: { params: Promise<{ locale: string; slug: string }> }) {

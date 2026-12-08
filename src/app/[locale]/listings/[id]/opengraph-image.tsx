@@ -7,7 +7,7 @@ import { SHARE_SIZE, ShareCard, shareAvatar, shareImageResponse, sharePhoto } fr
 // title, price, place and seller (see src/lib/share-card.tsx).
 export const dynamic = "force-dynamic";
 export const size = SHARE_SIZE;
-export const contentType = "image/jpeg";
+export const contentType = "image/png";
 export const alt = "lauks24.lv";
 
 const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);

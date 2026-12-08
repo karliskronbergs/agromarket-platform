@@ -76,8 +76,8 @@ export async function generateMetadata({
           listing.profiles,
           firstImage?.[0]?.url,
         ])}`,
-        width: 2400,
-        height: 1260,
+        width: 1200,
+        height: 630,
       },
     ],
   });
