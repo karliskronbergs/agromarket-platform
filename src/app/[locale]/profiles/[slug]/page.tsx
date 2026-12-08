@@ -19,6 +19,7 @@ import { ContactReveal } from "@/components/contact-reveal";
 import { BackBar } from "@/components/back-bar";
 import { buildProfileLocalBusinessJsonLd, buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/structured-data";
 import { pageMetadata } from "@/lib/metadata";
+import { shareVersion } from "@/lib/share-version";
 import { ProfileListingCard, type ProfileListingCardData } from "@/components/profile-listing-card";
 import { ProListingShelves, type ShelfSection } from "@/components/pro-listing-shelves";
 import { groupListingsIntoSections } from "@/lib/listing-sections";
@@ -41,7 +42,7 @@ export async function generateMetadata({
   const supabase = await createClient();
   const { data: profile } = await supabase
     .from("profiles")
-    .select("business_name, description, avatar_url, cover_url")
+    .select("business_name, description, avatar_url, cover_url, region_name, address")
     .eq("slug", slug)
     .maybeSingle();
 
@@ -52,7 +53,19 @@ export async function generateMetadata({
     title: profile.business_name,
     description: profile.description ?? undefined,
     // Cover + logo, name, region and listing count in one picture (./opengraph-image.tsx).
-    images: [{ url: `/${locale}/profiles/${slug}/opengraph-image`, width: 2400, height: 1260 }],
+    // ?v= changes whenever the name, logo, cover or region changes (see share-version.ts).
+    images: [
+      {
+        url: `/${locale}/profiles/${slug}/opengraph-image?v=${shareVersion([
+          profile.business_name,
+          profile.avatar_url,
+          profile.cover_url,
+          profile.region_name ?? profile.address,
+        ])}`,
+        width: 2400,
+        height: 1260,
+      },
+    ],
     ogType: "profile",
   });
 }

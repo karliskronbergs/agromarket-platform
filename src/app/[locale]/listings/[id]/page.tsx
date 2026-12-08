@@ -21,6 +21,7 @@ import { AttributeBadges, type AttributeInfo } from "@/components/attribute-badg
 import { getAttributesByProfileIds, makeListingAttributeFilter } from "@/lib/attributes";
 import { buildListingProductJsonLd, buildBreadcrumbJsonLd, safeJsonLd } from "@/lib/structured-data";
 import { pageMetadata } from "@/lib/metadata";
+import { shareVersion } from "@/lib/share-version";
 
 export const dynamic = "force-dynamic";
 
@@ -42,11 +43,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, id } = await params;
   const supabase = await createClient();
-  const { data: listing } = await supabase
-    .from("listings")
-    .select("title, description, listing_type, price")
-    .eq("id", id)
-    .maybeSingle();
+  const [{ data: listing }, { data: firstImage }] = await Promise.all([
+    supabase
+      .from("listings")
+      .select(
+        "title, description, listing_type, price, price_unit, price_plus_vat, category_id, profiles(business_name, avatar_url, region_name)",
+      )
+      .eq("id", id)
+      .maybeSingle(),
+    supabase.from("listing_images").select("url").eq("listing_id", id).order("sort_order").limit(1),
+  ]);
 
   if (!listing) return {};
   const title =
@@ -57,7 +63,23 @@ export async function generateMetadata({
     title,
     description: listing.description ?? undefined,
     // Photo + title, price, place and seller in one picture (./opengraph-image.tsx).
-    images: [{ url: `/${locale}/listings/${id}/opengraph-image`, width: 2400, height: 1260 }],
+    // ?v= changes whenever anything drawn in it changes (see share-version.ts).
+    images: [
+      {
+        url: `/${locale}/listings/${id}/opengraph-image?v=${shareVersion([
+          listing.title,
+          listing.listing_type,
+          listing.price,
+          listing.price_unit,
+          listing.price_plus_vat,
+          listing.category_id,
+          listing.profiles,
+          firstImage?.[0]?.url,
+        ])}`,
+        width: 2400,
+        height: 1260,
+      },
+    ],
   });
 }
 
