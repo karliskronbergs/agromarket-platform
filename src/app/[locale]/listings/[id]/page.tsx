@@ -42,10 +42,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, id } = await params;
   const supabase = await createClient();
-  const [{ data: listing }, { data: images }] = await Promise.all([
-    supabase.from("listings").select("title, description, listing_type, price").eq("id", id).maybeSingle(),
-    supabase.from("listing_images").select("url").eq("listing_id", id).order("sort_order"),
-  ]);
+  const { data: listing } = await supabase
+    .from("listings")
+    .select("title, description, listing_type, price")
+    .eq("id", id)
+    .maybeSingle();
 
   if (!listing) return {};
   const title =
@@ -55,7 +56,8 @@ export async function generateMetadata({
     pathAndQuery: `/listings/${id}`,
     title,
     description: listing.description ?? undefined,
-    images: (images ?? []).map((img) => img.url),
+    // Photo + title, price, place and seller in one picture (./opengraph-image.tsx).
+    images: [{ url: `/${locale}/listings/${id}/opengraph-image`, width: 1200, height: 630 }],
   });
 }
 

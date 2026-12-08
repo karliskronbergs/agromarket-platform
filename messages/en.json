@@ -499,5 +499,8 @@
     "importOutOfStock": "Out of stock",
     "importCategory": "Category",
     "importPickCategory": "Pick a category…"
+  },
+  "Share": {
+    "listingsCount": "{count, plural, one {# listing} other {# listings}}"
   }
 }

@@ -499,5 +499,8 @@
     "importOutOfStock": "Nav noliktavā",
     "importCategory": "Kategorija",
     "importPickCategory": "Izvēlies kategoriju…"
+  },
+  "Share": {
+    "listingsCount": "{count, plural, zero {# sludinājumi} one {# sludinājums} other {# sludinājumi}}"
   }
 }

@@ -62,12 +62,14 @@ export function pageMetadata({
   pathAndQuery: string;
   title: string;
   description?: string;
-  images?: string[];
+  // A generated share image (an opengraph-image route) is passed with its
+  // size, so Facebook can show it on the very first share.
+  images?: (string | { url: string; width: number; height: number })[];
   ogType?: "website" | "profile";
 }): Metadata {
   const url = canonicalUrl(locale, pathAndQuery);
   const imageUrls = images && images.length > 0 ? images : [defaultOgImage(locale)];
-  const ogImages = imageUrls.map((imageUrl) => ({ url: imageUrl, alt: title }));
+  const ogImages = imageUrls.map((image) => (typeof image === "string" ? { url: image, alt: title } : { ...image, alt: title }));
   const shortDescription = truncateDescription(description);
   return {
     title,

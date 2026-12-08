@@ -51,7 +51,8 @@ export async function generateMetadata({
     pathAndQuery: `/profiles/${slug}`,
     title: profile.business_name,
     description: profile.description ?? undefined,
-    images: [profile.cover_url, profile.avatar_url].filter((u): u is string => !!u),
+    // Cover + logo, name, region and listing count in one picture (./opengraph-image.tsx).
+    images: [{ url: `/${locale}/profiles/${slug}/opengraph-image`, width: 1200, height: 630 }],
     ogType: "profile",
   });
 }
