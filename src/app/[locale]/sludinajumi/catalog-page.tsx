@@ -231,6 +231,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
     // A seller's shelf shown as one card (see catalog-units.ts).
     group?: {
       images: string[];
+      count: number;
       offersText: string;
       seeAllText: string;
       sellerName: string;
@@ -423,6 +424,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
             .slice(0, 3)
             .map((id) => firstImage.get(id)?.url)
             .filter((x): x is string => !!x),
+          count: u.listingIds.length,
           offersText: t("groupOffers", { count: u.listingIds.length }),
           seeAllText: t("groupSeeAll", { count: u.listingIds.length }),
           sellerName: profile?.business_name ?? "",
@@ -669,6 +671,7 @@ function GroupCard({
   item: { href: string; title: string; priceText?: string };
   group: {
     images: string[];
+    count: number;
     offersText: string;
     seeAllText: string;
     sellerName: string;
@@ -694,6 +697,13 @@ function GroupCard({
           </div>
           <div className="relative bg-subtle">
             {third && <Image src={third} alt="" fill sizes="110px" className="object-cover" />}
+            {/* The rest of the group behind the third photo; a group of 3
+                has nothing behind it, so no "+1". */}
+            {group.count > 3 && (
+              <span className="absolute inset-0 grid place-items-center bg-ink/55 text-[15px] font-semibold text-white">
+                +{group.count - 2}
+              </span>
+            )}
           </div>
         </div>
         <div className="flex flex-1 flex-col gap-1 p-3.5">
