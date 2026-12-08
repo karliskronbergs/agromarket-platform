@@ -81,6 +81,12 @@ installed but used ad hoc for manual visual verification (screenshot a local
   Once a description is edited on lauks24.lv (`description_edited`),
   re-imports leave it alone. Only admins can write `is_pro` / `external_*`
   (triggers in 0050).
+- **Catalog grouping** ("Visi sludinājumi"): a seller's listings are put on
+  the same shelves as their Pro profile (`groupListingsIntoSections`), and
+  any shelf of 4+ becomes one group card linking to
+  `/profiles/<slug>?plaukts=<category-slug>` (`src/lib/catalog-units.ts`).
+  Grouping is off for searches, attribute filters and leaf categories. The
+  catalog paginates by cards (48 per page, `?page=N`).
 
 ## Sharp edges hit in production (don't reintroduce these)
 

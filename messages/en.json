@@ -265,7 +265,14 @@
     "noResults": "No results here yet.",
     "regionTitle": "Agricultural businesses in {region}",
     "regionDescription": "{count, plural, one {# agricultural business} other {# agricultural businesses}} in {region} — contacts, listings and location on the map.",
-    "otherRegions": "Other regions"
+    "otherRegions": "Other regions",
+    "groupOffers": "{count, plural, one {# offer} other {# offers}}",
+    "groupFrom": "from",
+    "groupSeeAll": "See all {count} →",
+    "pagination": "Pages",
+    "prevPage": "← Previous",
+    "nextPage": "Next →",
+    "pageTitle": "{title} — page {page}"
   },
   "Map": {
     "modeProfiles": "Businesses",

@@ -265,7 +265,14 @@
     "noResults": "Šeit vēl nav rezultātu.",
     "regionTitle": "Lauksaimniecības uzņēmumi: {region}",
     "regionDescription": "{count, plural, zero {# lauksaimniecības uzņēmumi} one {# lauksaimniecības uzņēmums} other {# lauksaimniecības uzņēmumi}} reģionā {region} — kontakti, sludinājumi un atrašanās vieta kartē.",
-    "otherRegions": "Citi reģioni"
+    "otherRegions": "Citi reģioni",
+    "groupOffers": "{count, plural, zero {# piedāvājumi} one {# piedāvājums} other {# piedāvājumi}}",
+    "groupFrom": "no",
+    "groupSeeAll": "Skatīt visus {count} →",
+    "pagination": "Lapas",
+    "prevPage": "← Iepriekšējā",
+    "nextPage": "Nākamā →",
+    "pageTitle": "{title} — {page}. lapa"
   },
   "Map": {
     "modeProfiles": "Uzņēmumi",

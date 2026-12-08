@@ -35,8 +35,16 @@ const fold = (s: string) =>
 // (opens the whole category as a grid); phones swipe through the shelf.
 // Every listing is in the server HTML (rows only hide extra cards with
 // CSS), so search engines still see them all.
-export function ProListingShelves({ sections, labels }: { sections: ShelfSection[]; labels: ProShelvesLabels }) {
-  const [active, setActive] = useState<string | null>(null);
+export function ProListingShelves({
+  sections,
+  labels,
+  initialActive = null,
+}: {
+  sections: ShelfSection[];
+  labels: ProShelvesLabels;
+  initialActive?: string | null;
+}) {
+  const [active, setActive] = useState<string | null>(initialActive);
   const [query, setQuery] = useState("");
   // Remounts the search box (it keeps its own text) when a chip clears the search.
   const [searchKey, setSearchKey] = useState(0);

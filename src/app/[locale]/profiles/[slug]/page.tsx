@@ -58,10 +58,14 @@ export async function generateMetadata({
 
 export default async function PublicProfilePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; slug: string }>;
+  searchParams: Promise<{ plaukts?: string }>;
 }) {
   const { locale, slug } = await params;
+  // ?plaukts=<category-slug>: opens that shelf (links from the catalog group cards).
+  const { plaukts } = await searchParams;
   const t = await getTranslations("Listing");
   const tProfile = await getTranslations("Profile");
   const tReport = await getTranslations("Report");
@@ -153,10 +157,11 @@ export default async function PublicProfilePage({
   });
 
   let shelves: ShelfSection[] | null = null;
+  let initialShelf: string | null = null;
   if (isPro && cards.length > 0) {
     const { data: allCategories } = await supabase
       .from("categories")
-      .select("id, parent_id, name_lv, name_en")
+      .select("id, slug, parent_id, name_lv, name_en")
       .order("sort_order")
       .order("name_lv");
     const catById = new Map((allCategories ?? []).map((c) => [c.id, c]));
@@ -172,6 +177,8 @@ export default async function PublicProfilePage({
         listings: sec.listingIds.map((id) => cardById.get(id)!),
       };
     });
+    const wanted = plaukts ? (allCategories ?? []).find((c) => c.slug === plaukts)?.id : undefined;
+    if (wanted && shelves.some((s) => s.id === wanted)) initialShelf = wanted;
   }
 
   const listingsTabContent =
@@ -180,6 +187,7 @@ export default async function PublicProfilePage({
     ) : shelves && shelves.length > 0 ? (
       <ProListingShelves
         sections={shelves}
+        initialActive={initialShelf}
         labels={{
           ...cardLabels,
           all: t("proAll"),
