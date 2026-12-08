@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
+import { IconCheckmark, IconShield } from "@/components/icons";
 
 // A business logo, round. With `pro` it gets the coral metallic ring and a
 // PRO pill in the corner -- used on the profile page header only. Lists, cards
@@ -76,6 +77,30 @@ export function ProAvatar({
         </span>
       )}
     </div>
+  );
+}
+
+// Verified / admin marks for text lines: same pill shape as ProPill, placed
+// after the name (never on the logo). Verified is a lighter green than the
+// action buttons on purpose. Pro profiles show only ProPill, not these.
+export function VerifiedPill({ title, className = "" }: { title?: string; className?: string }) {
+  return (
+    <span
+      title={title}
+      className={`inline-flex h-[14px] flex-none items-center rounded-full bg-verified px-1.5 text-white ${className}`}
+    >
+      <IconCheckmark className="h-2.5 w-2.5" />
+    </span>
+  );
+}
+export function AdminPill({ title, className = "" }: { title?: string; className?: string }) {
+  return (
+    <span
+      title={title}
+      className={`inline-flex h-[14px] flex-none items-center rounded-full bg-danger-mark px-1.5 text-white ${className}`}
+    >
+      <IconShield className="h-2.5 w-2.5" />
+    </span>
   );
 }
 

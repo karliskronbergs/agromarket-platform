@@ -41,6 +41,8 @@
   --color-danger-line: #f0d4d1;
 
   /* pro (coral): the Pro business mark only -- ring + PRO badge */
+  --color-verified: #5c9e6c; /* verified pill: lighter than action on purpose */
+  --color-danger-mark: #dc2626; /* admin pill */
   --color-pro: #e8604f;
   --color-pro-light: #ffb8ab;
   --color-pro-dark: #b23e2f;
@@ -76,6 +78,8 @@
   --color-danger: var(--color-danger);
   --color-danger-soft: var(--color-danger-soft);
   --color-danger-line: var(--color-danger-line);
+  --color-verified: var(--color-verified);
+  --color-danger-mark: var(--color-danger-mark);
   --color-pro: var(--color-pro);
   --color-pro-light: var(--color-pro-light);
   --color-pro-dark: var(--color-pro-dark);

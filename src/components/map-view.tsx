@@ -8,7 +8,7 @@ import { AnimatePresence, motion, useMotionValue, animate, type PanInfo } from "
 import { useRouter } from "@/i18n/navigation";
 import type { Map as LeafletMap, CircleMarker } from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { IconCheck, IconClose, IconShield, IconPlus } from "@/components/icons";
+import { IconClose, IconPlus } from "@/components/icons";
 import { CategoryFilterBar } from "@/components/category-filter-bar";
 import type { LivestockFilters } from "@/components/livestock-filter-panel";
 import type { EquipmentFilters } from "@/components/equipment-filter-panel";
@@ -43,7 +43,7 @@ import {
   nearestSnapPoint,
 } from "@/lib/motion";
 import { AttributeIconRow, type AttributeInfo } from "@/components/attribute-badges";
-import { ProAvatar, ProPill } from "@/components/pro-avatar";
+import { AdminPill, ProAvatar, ProPill, VerifiedPill } from "@/components/pro-avatar";
 import { Spinner } from "@/components/spinner";
 import type { LocalizedCategoryRow } from "@/lib/categories";
 import { getAnimalGroupForCategory } from "@/lib/livestock";
@@ -959,7 +959,15 @@ export function MapView({
                       <span className="truncate text-[13px] font-semibold leading-[1.25] text-ink">
                         {selectedPoint.title}
                       </span>
-                      {mode === "profiles" && selectedPoint.pro && <ProPill className="text-[9px]" />}
+                      {mode === "profiles" &&
+                        (selectedPoint.pro ? (
+                          <ProPill className="text-[9px]" />
+                        ) : (
+                          <>
+                            {selectedPoint.verified && <VerifiedPill title={labels.verifiedShort} />}
+                            {selectedPoint.adminBadge && <AdminPill />}
+                          </>
+                        ))}
                       {selectedPoint.reservation && (
                         <span className="flex-shrink-0 rounded-full bg-accent px-[7px] py-[1px] text-[10px] font-semibold text-white">
                           {labels.reservation}
@@ -1110,17 +1118,7 @@ function ResultCard({
           sizes="46px"
           pro={false}
           className="h-[46px] w-[46px]"
-        >
-          {p.pro ? null : p.adminBadge ? (
-            <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#dc2626]">
-              <IconShield className="h-2.5 w-2.5 text-white" />
-            </span>
-          ) : (
-            p.verified && (
-              <IconCheck className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full text-action ring-2 ring-white" />
-            )
-          )}
-        </ProAvatar>
+        />
       ) : (
         <div className="relative isolate h-[84px] w-[84px] flex-shrink-0">
           {/* A group: two sheets peeking out below say "several". */}
@@ -1152,11 +1150,13 @@ function ResultCard({
           <>
             <div className="flex items-center gap-1.5">
               <span className="truncate text-[15px] font-semibold tracking-[-0.005em] text-ink">{p.title}</span>
-              {p.pro && <ProPill />}
-              {!p.pro && p.verified && (
-                <span title={verifiedLabel} className="flex-shrink-0">
-                  <IconCheck className="h-[15px] w-[15px] text-action" />
-                </span>
+              {p.pro ? (
+                <ProPill />
+              ) : (
+                <>
+                  {p.verified && <VerifiedPill title={verifiedLabel} />}
+                  {p.adminBadge && <AdminPill />}
+                </>
               )}
             </div>
             {p.badge && <span className="truncate text-[13px] font-medium text-action-ink">{p.badge}</span>}

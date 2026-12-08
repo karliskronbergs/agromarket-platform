@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { MessageSellerButton } from "@/components/message-seller-button";
-import { IconPin, IconPhone, IconMail, IconCheck, IconShield, IconGlobe } from "@/components/icons";
+import { IconPin, IconPhone, IconMail, IconCheckmark, IconShield, IconGlobe } from "@/components/icons";
 import { websiteLink } from "@/lib/website";
 import { MiniMap } from "@/components/mini-map";
 import { DirectionsLinks } from "@/components/directions-links";
@@ -308,8 +308,8 @@ export default async function PublicProfilePage({
                   {profile.business_name}
                 </h1>
                 {!isPro && profile.verified && (
-                  <span className="flex items-center gap-1.5 rounded-full bg-action-soft px-2.5 py-1 text-[13px] font-medium text-action-ink sm:px-2.5">
-                    <IconCheck className="h-3.5 w-3.5 flex-shrink-0 text-action" />
+                  <span className="flex items-center gap-1.5 rounded-full bg-verified px-2.5 py-1 text-[13px] font-semibold text-white">
+                    <IconCheckmark className="h-3.5 w-3.5 flex-shrink-0" />
                     {tProfile("verifiedShort")}
                   </span>
                 )}
