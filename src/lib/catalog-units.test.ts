@@ -21,12 +21,14 @@ describe("buildCatalogUnits", () => {
     expect(units.map((u) => (u.kind === "group" ? `G:${u.categoryId}:${u.listingIds.length}` : u.id))).toEqual([
       "G:mow:6",
       "G:stiebr:4",
-      "shop-rutki-0", // Krustzieži (3) is a shelf, but too small for a group card
-      "shop-sinepes-0",
-      "shop-sinepes-1",
-      "farm-cattle-0",
+      "G:cruc:3", // 1 Rutki + 2 Sinepes roll up into Krustzieži
+      "farm-cattle-0", // 2 listings: too few for a group
       "farm-cattle-1",
     ]);
+  });
+  it("keeps a seller with only a couple of listings as plain cards", () => {
+    const units = buildCatalogUnits(rows(2, "farm", "cattle"), tree, { group: true });
+    expect(units.map((u) => u.kind)).toEqual(["listing", "listing"]);
   });
   it("places each card at its newest listing", () => {
     const input = [...rows(1, "farm", "cattle"), ...rows(5, "shop", "mow"), ...rows(1, "farm2", "cattle")];

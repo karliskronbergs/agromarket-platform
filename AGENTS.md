@@ -83,7 +83,7 @@ installed but used ad hoc for manual visual verification (screenshot a local
   (triggers in 0050).
 - **Catalog grouping** ("Visi sludinājumi"): a seller's listings are put on
   the same shelves as their Pro profile (`groupListingsIntoSections`), and
-  any shelf of 4+ becomes one group card linking to
+  any shelf of 3+ becomes one group card linking to
   `/profiles/<slug>?plaukts=<category-slug>` (`src/lib/catalog-units.ts`).
   Grouping is off for searches, attribute filters and leaf categories. The
   catalog paginates by cards (48 per page, `?page=N`).

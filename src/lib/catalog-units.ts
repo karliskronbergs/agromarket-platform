@@ -9,7 +9,7 @@ export type CatalogUnit =
 
 // A seller's listings in one category become a single group card in the
 // catalog once there are at least this many (smaller sets stay as cards).
-export const GROUP_MIN = 4;
+export const GROUP_MIN = 3; // same as the smallest profile shelf
 
 // "Visi sludinājumi" cards. With `group` on, each seller's listings are put
 // on the same shelves as their Pro profile page (groupListingsIntoSections)
