@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { buildCatalogUnits, describeGroup, pageNumbers, paginate, shouldGroupListings } from "@/lib/catalog-units";
 import { ListingGroupCard, type GroupCardData } from "@/components/listing-group-card";
 import { SellerLine } from "@/components/seller-line";
+import { fetchAllByIds } from "@/lib/supabase/fetch-all";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, getMessages } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -363,10 +364,18 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
 
     const rowById = new Map(rows.map((r) => [r.id, r]));
     const imageIds = pg.items.flatMap((u) => (u.kind === "group" ? u.listingIds : [u.id]));
-    const [{ data: imageRows }, proIds] = await Promise.all([
-      imageIds.length > 0
-        ? supabase.from("listing_images").select("listing_id, url, sort_order").in("listing_id", imageIds)
-        : Promise.resolve({ data: [] as { listing_id: string; url: string; sort_order: number }[] }),
+    // A page's group cards can hold hundreds of listings: look up in chunks.
+    const [imageRows, proIds] = await Promise.all([
+      fetchAllByIds(imageIds, (chunk, from, to) =>
+        supabase
+          .from("listing_images")
+          .select("listing_id, url, sort_order")
+          .in("listing_id", chunk)
+          .order("listing_id")
+          .order("sort_order")
+          .order("id")
+          .range(from, to),
+      ),
       getProProfileIds(supabase, [
         ...new Set(pg.items.map((u) => (u.kind === "group" ? u.profileId : rowById.get(u.id)!.profile_id))),
       ]),

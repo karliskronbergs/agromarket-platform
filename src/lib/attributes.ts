@@ -5,6 +5,7 @@ import type { CategoryIdentity } from "@/lib/categories";
 import { getSeedsCategoryIds } from "@/lib/seeds";
 import { getEquipmentCategoryIds } from "@/lib/equipment";
 import { getMachineryCategoryIds } from "@/lib/machinery";
+import { fetchAllByIds } from "@/lib/supabase/fetch-all";
 
 // profile_attribute_links are business-level trust badges ("organic-
 // certified", "pedigree farm", ...). They belong on the profile page; on a
@@ -59,12 +60,17 @@ export async function getAttributesByProfileIds(
   const map = new Map<string, AttributeInfo[]>();
   if (profileIds.length === 0) return map;
 
-  const { data } = await supabase
-    .from("profile_attribute_links")
-    .select("profile_id, attributes(icon, name_lv, name_en)")
-    .in("profile_id", profileIds);
+  const data = await fetchAllByIds(profileIds, (chunk, from, to) =>
+    supabase
+      .from("profile_attribute_links")
+      .select("profile_id, attributes(icon, name_lv, name_en)")
+      .in("profile_id", chunk)
+      .order("profile_id")
+      .order("attribute_id")
+      .range(from, to),
+  );
 
-  for (const row of data ?? []) {
+  for (const row of data) {
     const attr = row.attributes as unknown as AttributeInfo | null;
     if (!attr) continue;
     const list = map.get(row.profile_id) ?? [];

@@ -15,7 +15,7 @@ import { MapView, type MapMode, type MapPoint } from "@/components/map-view";
 import { pageMetadata } from "@/lib/metadata";
 import { getProProfileIds } from "@/lib/pro";
 import { buildCatalogUnits, describeGroup, shouldGroupListings } from "@/lib/catalog-units";
-import { fetchAllRows } from "@/lib/supabase/fetch-all";
+import { fetchAllByIds, fetchAllRows } from "@/lib/supabase/fetch-all";
 import { pickMessages } from "@/lib/messages";
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/structured-data";
 
@@ -273,12 +273,19 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
     });
 
     const profileIds = (data ?? []).map((p) => p.id);
-    const { data: profileCategories } = profileIds.length
-      ? await supabase
+    // No .order() on purpose: the badge is a profile's first category in
+    // insertion order, as before. Chunks of 100 profiles stay far under
+    // 1000 rows, so no chunk needs a second (order-dependent) page.
+    const profileCategories = await fetchAllByIds(
+      profileIds,
+      (chunk, from, to) =>
+        supabase
           .from("profile_categories")
           .select("profile_id, categories(name_lv, name_en)")
-          .in("profile_id", profileIds)
-      : { data: [] as { profile_id: string; categories: { name_lv: string; name_en: string } | null }[] };
+          .in("profile_id", chunk)
+          .range(from, to),
+      { chunkSize: 100 },
+    );
 
     const badgeByProfile = new Map<string, string>();
     for (const pc of profileCategories ?? []) {

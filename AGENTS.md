@@ -107,7 +107,9 @@ installed but used ad hoc for manual visual verification (screenshot a local
 - **Supabase returns at most 1000 rows per request, silently.** A query
   that loads "everything" (the map, the catalog) must page with
   `fetchAllRows` (`src/lib/supabase/fetch-all.ts`) and a stable order, or
-  results past row 1000 just vanish.
+  results past row 1000 just vanish. Likewise a `.in("id", ids)` over an
+  unbounded id list goes in the URL and breaks at a few thousand ids: use
+  `fetchAllByIds` (chunks of 150, paged).
 - **React bubbles synthetic events by component tree, not DOM tree.** A
   `createPortal`-ed child's native events (e.g. `wheel`) still reach an
   ancestor's handler in the component tree even though the DOM node lives
