@@ -104,6 +104,10 @@ installed but used ad hoc for manual visual verification (screenshot a local
   just that column. When a new DB column might not exist yet in every
   environment, fetch it in an independent query from the rest, or the
   already-working fields silently break too.
+- **Supabase returns at most 1000 rows per request, silently.** A query
+  that loads "everything" (the map, the catalog) must page with
+  `fetchAllRows` (`src/lib/supabase/fetch-all.ts`) and a stable order, or
+  results past row 1000 just vanish.
 - **React bubbles synthetic events by component tree, not DOM tree.** A
   `createPortal`-ed child's native events (e.g. `wheel`) still reach an
   ancestor's handler in the component tree even though the DOM node lives
