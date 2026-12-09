@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { pinIcon } from "@/lib/map-pins";
 
 const LATVIA_CENTER: [number, number] = [56.9, 24.6];
 
@@ -30,14 +31,10 @@ export function HomeMapPreview({ points }: { points: { lat: number; lng: number 
 
       L.tileLayer("/api/tiles/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
 
+      // Same pin look as the big map; no clusters here (a static preview).
+      const icon = pinIcon(L, { pro: false, selected: false });
       points.forEach((p) => {
-        L.circleMarker([p.lat, p.lng], {
-          radius: 8,
-          fillColor: "#3f6e4a",
-          fillOpacity: 1,
-          color: "#ffffff",
-          weight: 3,
-        }).addTo(map);
+        L.marker([p.lat, p.lng], { icon, interactive: false, keyboard: false }).addTo(map);
       });
 
       if (points.length > 0) {
@@ -54,5 +51,5 @@ export function HomeMapPreview({ points }: { points: { lat: number; lng: number 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <div ref={containerRef} className="absolute inset-0" />;
+  return <div ref={containerRef} className="map-muted absolute inset-0" />;
 }

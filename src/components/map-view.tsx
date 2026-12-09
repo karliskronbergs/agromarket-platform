@@ -6,8 +6,10 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useMotionValue, animate, type PanInfo } from "motion/react";
 import { useRouter } from "@/i18n/navigation";
-import type { Map as LeafletMap, CircleMarker } from "leaflet";
+import type { Map as LeafletMap, Marker, MarkerClusterGroup } from "leaflet";
 import "leaflet/dist/leaflet.css";
+import "leaflet.markercluster/dist/MarkerCluster.css";
+import { clusterIcon, pinIcon } from "@/lib/map-pins";
 import { IconClose, IconPlus, IconShield } from "@/components/icons";
 import { CategoryFilterBar } from "@/components/category-filter-bar";
 import type { LivestockFilters } from "@/components/livestock-filter-panel";
@@ -82,64 +84,7 @@ export type MapPoint = {
 
 type Category = LocalizedCategoryRow;
 
-const PIN = "#3f6e4a";
-const PIN_SELECTED = "#3b5166";
-// Pro businesses' pins: flat coral (--color-pro); the selected one gets a
-// metallic highlight, an SVG radial gradient (ensureProPinGradients).
-const PRO_PIN = "#e8604f";
-const PRO_PIN_SELECTED = "url(#pro-pin-selected)";
-
-function ensureProPinGradients(map: import("leaflet").Map) {
-  const svg = map.getPane("overlayPane")?.querySelector("svg");
-  if (!svg || svg.querySelector("#pro-pin-selected")) return;
-  const stops = (list: [string, string][]) =>
-    list.map(([offset, color]) => `<stop offset="${offset}" style="stop-color:${color}"/>`).join("");
-  const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
-  // highlight up-left, deep coral at the far edge: reads as a shiny bead
-  defs.innerHTML =
-    `<radialGradient id="pro-pin-selected" cx="35%" cy="30%" r="75%">${stops([
-      ["0%", "var(--color-pro-light)"],
-      ["40%", "var(--color-pro)"],
-      ["100%", "var(--color-pro-dark)"],
-    ])}</radialGradient>`;
-  svg.prepend(defs);
-}
 const LATVIA_CENTER: [number, number] = [56.9, 24.6];
-
-// Multiple listings/profiles at the same address (common -- one farm, many
-// listings) share exact coordinates, so their pins would stack into what
-// looks like a single marker. Spread each group of exact duplicates into a
-// small ring around their shared point (~25m radius, invisible at any zoom
-// level that matters but enough that each pin is its own clickable target).
-// Deterministic by point id order, not random, so re-renders don't jiggle.
-function jitterOverlappingPoints(points: MapPoint[]): Map<string, { lat: number; lng: number }> {
-  const groups = new Map<string, MapPoint[]>();
-  for (const p of points) {
-    const key = `${p.lat.toFixed(6)},${p.lng.toFixed(6)}`;
-    const group = groups.get(key);
-    if (group) group.push(p);
-    else groups.set(key, [p]);
-  }
-
-  const RADIUS_METERS = 25;
-  const METERS_PER_DEGREE_LAT = 111_320;
-  const result = new Map<string, { lat: number; lng: number }>();
-  for (const group of groups.values()) {
-    if (group.length === 1) {
-      result.set(group[0].id, { lat: group[0].lat, lng: group[0].lng });
-      continue;
-    }
-    const metersPerDegreeLng = METERS_PER_DEGREE_LAT * Math.cos((group[0].lat * Math.PI) / 180);
-    group.forEach((p, i) => {
-      const angle = (2 * Math.PI * i) / group.length;
-      result.set(p.id, {
-        lat: p.lat + (RADIUS_METERS * Math.sin(angle)) / METERS_PER_DEGREE_LAT,
-        lng: p.lng + (RADIUS_METERS * Math.cos(angle)) / metersPerDegreeLng,
-      });
-    });
-  }
-  return result;
-}
 
 function initialsFor(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -235,7 +180,8 @@ export function MapView({
 }) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const leafletMapRef = useRef<LeafletMap | null>(null);
-  const markersRef = useRef<Record<string, CircleMarker>>({});
+  const markersRef = useRef<Record<string, Marker>>({});
+  const clusterRef = useRef<MarkerClusterGroup | null>(null);
   const proPointIds = useMemo(() => new Set(points.filter((p) => p.pro).map((p) => p.id)), [points]);
   const cardRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const prevPointIdsRef = useRef<string>("");
@@ -464,7 +410,8 @@ export function MapView({
           const id = selectedRef.current;
           const marker = id ? markersRef.current[id] : null;
           if (!m || !marker) return;
-          const pt = m.latLngToContainerPoint(marker.getLatLng());
+          const shown = clusterRef.current?.getVisibleParent(marker) ?? marker;
+          const pt = m.latLngToContainerPoint(shown.getLatLng());
           setPopupPos({ x: pt.x, y: pt.y });
           if (mapContainerRef.current) setContainerWidth(mapContainerRef.current.clientWidth);
         });
@@ -498,24 +445,45 @@ export function MapView({
 
       const map = leafletMapRef.current;
 
-      Object.values(markersRef.current).forEach((marker) => marker.remove());
-      markersRef.current = {};
+      // Pins at the same address, or close together at this zoom, merge into
+      // one numbered bubble (leaflet.markercluster). Tapping it zooms in, or
+      // fans the pins out when they share one spot (one farm, many shelves).
+      // The plugin attaches itself to the global L.
+      (window as unknown as { L: typeof L }).L = L;
+      await import("leaflet.markercluster");
+      if (cancelled) return;
 
-      const displayCoords = jitterOverlappingPoints(points);
+      clusterRef.current?.remove();
+      markersRef.current = {};
+      const proIds = new Set(points.filter((p) => p.pro).map((p) => p.id));
+      const pointIdOf = new Map<Marker, string>();
+      const cluster = L.markerClusterGroup({
+        showCoverageOnHover: false,
+        maxClusterRadius: 40,
+        spiderfyDistanceMultiplier: 1.4,
+        spiderLegPolylineOptions: { weight: 1.5, color: "#5d6670", opacity: 0.5 },
+        iconCreateFunction: (c) => {
+          const children = c.getAllChildMarkers();
+          const allPro = children.every((m) => proIds.has(pointIdOf.get(m) ?? ""));
+          return clusterIcon(L, c.getChildCount(), allPro);
+        },
+      });
+      clusterRef.current = cluster;
 
       points.forEach((point) => {
-        const coord = displayCoords.get(point.id) ?? point;
-        const marker = L.circleMarker([coord.lat, coord.lng], {
-          radius: 8,
-          color: "#fff",
-          weight: 3,
-          fillColor: point.pro ? PRO_PIN : PIN,
-          fillOpacity: 1,
-          // Path layers bubble mouse events to the map by default, which
-          // would fire the map's own "click closes the pin card" handler
-          // right after this marker's click opened it.
+        const coord = point;
+        const marker = L.marker([point.lat, point.lng], {
+          icon: pinIcon(L, { pro: !!point.pro, selected: false }),
+          // Pro pins drawn on top of their neighbours
+          zIndexOffset: point.pro ? 500 : 0,
+          // Markers bubble mouse events to the map by default, which would
+          // fire the map's own "click closes the pin card" handler right
+          // after this marker's click opened it.
           bubblingMouseEvents: false,
-        }).addTo(map);
+          keyboard: false,
+        });
+        pointIdOf.set(marker, point.id);
+        cluster.addLayer(marker);
         marker.on("click", () => {
           setSelected(point.id);
           cardRefs.current[point.id]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -535,9 +503,7 @@ export function MapView({
         });
         markersRef.current[point.id] = marker;
       });
-      ensureProPinGradients(map);
-      // Pro pins drawn on top of their neighbours
-      points.forEach((p) => p.pro && markersRef.current[p.id]?.bringToFront());
+      cluster.addTo(map);
 
       const ids = points
         .map((p) => p.id)
@@ -552,12 +518,7 @@ export function MapView({
         } else {
           markProgrammaticMove();
           if (points.length > 1) {
-            const bounds = L.latLngBounds(
-              points.map((p) => {
-                const c = displayCoords.get(p.id) ?? p;
-                return [c.lat, c.lng] as [number, number];
-              }),
-            );
+            const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number]));
             // Capped lower than the "fits nicely" zoom would otherwise go:
             // a tight, data-specific zoom/bbox is a tile combination almost
             // nobody else requests, so it's cold at the tile server's own
@@ -611,23 +572,29 @@ export function MapView({
     // on every point/selection change would thrash the saved value.
   }, []);
 
-  // Re-style markers (radius/color) when selection changes, without re-fitting bounds.
+  // Re-style pins when selection changes, without re-fitting bounds. Only
+  // the previously and newly selected pins change, so this stays cheap.
+  const prevSelectedRef = useRef<string | null>(null);
   useEffect(() => {
     selectedRef.current = selected;
-    for (const [id, marker] of Object.entries(markersRef.current)) {
-      const isSel = id === selected;
-      const pro = proPointIds.has(id);
-      marker.setStyle({
-        radius: isSel ? 11 : 8,
-        fillColor: pro ? (isSel ? PRO_PIN_SELECTED : PRO_PIN) : isSel ? PIN_SELECTED : PIN,
-      });
-      if (isSel) marker.bringToFront();
-    }
+    (async () => {
+      const L = (await import("leaflet")).default;
+      for (const id of [prevSelectedRef.current, selected]) {
+        const marker = id ? markersRef.current[id] : null;
+        if (!marker) continue;
+        const isSel = id === selected;
+        marker.setIcon(pinIcon(L, { pro: proPointIds.has(id!), selected: isSel }));
+        marker.setZIndexOffset(isSel ? 1000 : proPointIds.has(id!) ? 500 : 0);
+      }
+      prevSelectedRef.current = selected;
+    })();
 
     const map = leafletMapRef.current;
     const marker = selected ? markersRef.current[selected] : null;
     if (map && marker) {
-      const pt = map.latLngToContainerPoint(marker.getLatLng());
+      // A pin hidden inside a cluster bubble: point the card at the bubble.
+      const shown = clusterRef.current?.getVisibleParent(marker) ?? marker;
+      const pt = map.latLngToContainerPoint(shown.getLatLng());
       setPopupPos({ x: pt.x, y: pt.y });
       if (mapContainerRef.current) setContainerWidth(mapContainerRef.current.clientWidth);
     } else {
@@ -892,7 +859,7 @@ export function MapView({
     <div className="relative h-[calc(100dvh-56px)] overflow-hidden sm:h-[calc(100dvh-44px)]">
       {/* Map pane -- always full-bleed, under the floating panel/sheet */}
       <div className="absolute inset-0 bg-map-bg">
-        <div ref={mapContainerRef} className="absolute inset-0" />
+        <div ref={mapContainerRef} className="map-muted absolute inset-0" />
 
           {/* Selected-marker card, shown on click at any screen size */}
           <AnimatePresence>

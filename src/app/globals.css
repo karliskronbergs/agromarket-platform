@@ -193,3 +193,76 @@ body {
   .pro-avatar:hover .pro-ring::after { animation: pro-glint-hover 1.2s ease-out 1 both; }
   .pro-avatar:hover .pro-pill::after { animation: pro-sweep-hover 1s ease-in-out 1 both; }
 }
+
+/* ---- Maps ----
+   The big map and the home preview tone the OpenStreetMap tiles down so the
+   pins carry the colour (the small maps on listing/profile pages don't). */
+.map-muted .leaflet-tile-pane {
+  filter: saturate(0.35) brightness(1.04) contrast(0.92);
+}
+
+/* Pins (src/lib/map-pins.ts): a 20px dot inside a 44px tap area. */
+/* .leaflet-marker-icon sets display:block; the double class wins */
+.leaflet-marker-icon.map-pin-hit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+}
+.map-pin {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border-radius: 9999px;
+  border: 3px solid #fff;
+  background: var(--color-action);
+  box-shadow: 0 1px 2px rgb(29 35 41 / 0.25), 0 3px 8px rgb(29 35 41 / 0.18);
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+.map-pin--pro {
+  background: var(--color-pro);
+}
+.map-pin-hit:hover .map-pin:not(.map-pin--selected) {
+  transform: scale(1.15);
+  box-shadow: 0 2px 3px rgb(29 35 41 / 0.25), 0 6px 14px rgb(29 35 41 / 0.22);
+}
+.map-pin--selected {
+  width: 28px;
+  height: 28px;
+  background: var(--color-brand);
+  box-shadow: 0 0 0 6px rgb(59 81 102 / 0.18), 0 2px 8px rgb(29 35 41 / 0.3);
+}
+.map-pin--pro.map-pin--selected {
+  background: radial-gradient(circle at 35% 30%, var(--color-pro-light) 0%, var(--color-pro) 40%, var(--color-pro-dark) 100%);
+  box-shadow: 0 0 0 6px rgb(232 96 79 / 0.2), 0 2px 8px rgb(29 35 41 / 0.3);
+}
+
+/* Numbered cluster bubbles (leaflet.markercluster) */
+.map-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 9999px;
+  border: 3px solid #fff;
+  background: var(--color-action);
+  color: #fff;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 4px rgb(63 110 74 / 0.2), 0 2px 6px rgb(29 35 41 / 0.25);
+  transition: transform 0.15s ease-out;
+}
+.map-cluster--sm { width: 30px; height: 30px; }
+.map-cluster--md { width: 36px; height: 36px; font-size: 13px; box-shadow: 0 0 0 5px rgb(63 110 74 / 0.2), 0 2px 6px rgb(29 35 41 / 0.25); }
+.map-cluster--lg { width: 42px; height: 42px; font-size: 13px; box-shadow: 0 0 0 6px rgb(63 110 74 / 0.2), 0 2px 6px rgb(29 35 41 / 0.25); }
+.map-cluster--pro { background: var(--color-pro); box-shadow: 0 0 0 5px rgb(232 96 79 / 0.22), 0 2px 6px rgb(29 35 41 / 0.25); }
+.map-pin-hit:hover .map-cluster { transform: scale(1.08); }
+@media (prefers-reduced-motion: reduce) {
+  .map-pin, .map-cluster { transition: none; }
+  .map-pin-hit:hover .map-pin:not(.map-pin--selected), .map-pin-hit:hover .map-cluster { transform: none; }
+}
