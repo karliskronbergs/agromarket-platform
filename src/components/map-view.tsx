@@ -6,7 +6,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useMotionValue, animate, type PanInfo } from "motion/react";
 import { useRouter } from "@/i18n/navigation";
-import type { Map as LeafletMap, Marker, MarkerClusterGroup } from "leaflet";
+import type { Map as LeafletMap, Marker, MarkerCluster, MarkerClusterGroup } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import { clusterIcon, pinIcon } from "@/lib/map-pins";
@@ -85,6 +85,16 @@ export type MapPoint = {
 type Category = LocalizedCategoryRow;
 
 const LATVIA_CENTER: [number, number] = [56.9, 24.6];
+
+// Most pins one address bubble fans out; more go to the side list instead.
+const SPIDER_MAX = 15;
+
+// All within ~50 m of each other: one farm or address, which no zoom level
+// would pull apart.
+function isOneSpot(map: import("leaflet").Map, latlngs: import("leaflet").LatLng[]) {
+  const first = latlngs[0];
+  return latlngs.every((ll) => map.distance(first, ll) < 50);
+}
 
 function initialsFor(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -172,6 +182,8 @@ export function MapView({
     verifiedShort: string;
     reservation: string;
     closePin: string;
+    spotTitle: string; // "Šajā vietā: {count}"
+    spotShowAll: string;
   };
   livestockFilters: LivestockFilters;
   equipmentFilters: EquipmentFilters;
@@ -182,6 +194,12 @@ export function MapView({
   const leafletMapRef = useRef<LeafletMap | null>(null);
   const markersRef = useRef<Record<string, Marker>>({});
   const clusterRef = useRef<MarkerClusterGroup | null>(null);
+  // A big bubble at one address (over SPIDER_MAX pins) narrows the side list
+  // to its pins instead of fanning out. Tied to this point set, so a filter
+  // change (new points) drops it without an effect.
+  const [spot, setSpot] = useState<{ points: MapPoint[]; ids: Set<string> } | null>(null);
+  const spotIds = spot && spot.points === points ? spot.ids : null;
+  const listPoints = spotIds ? points.filter((p) => spotIds.has(p.id)) : points;
   const proPointIds = useMemo(() => new Set(points.filter((p) => p.pro).map((p) => p.id)), [points]);
   const cardRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const prevPointIdsRef = useRef<string>("");
@@ -459,6 +477,9 @@ export function MapView({
       const pointIdOf = new Map<Marker, string>();
       const cluster = L.markerClusterGroup({
         showCoverageOnHover: false,
+        // Tap handling is ours (clusterclick below)
+        zoomToBoundsOnClick: false,
+        spiderfyOnMaxZoom: false,
         maxClusterRadius: 40,
         spiderfyDistanceMultiplier: 1.4,
         spiderLegPolylineOptions: { weight: 1.5, color: "#5d6670", opacity: 0.5 },
@@ -469,6 +490,24 @@ export function MapView({
         },
       });
       clusterRef.current = cluster;
+      // Tap a bubble: pins spread over an area -> zoom in to them; pins at
+      // one address -> fan them out, or, past SPIDER_MAX, show them in the
+      // side list (a spiral of hundreds of pins is useless).
+      cluster.on("clusterclick", (e) => {
+        const c = (e as unknown as { layer: MarkerCluster }).layer;
+        const children = c.getAllChildMarkers();
+        if (!isOneSpot(map, children.map((m) => m.getLatLng()))) {
+          markProgrammaticMove();
+          c.zoomToBounds({ padding: [48, 48] });
+        } else if (children.length <= SPIDER_MAX) {
+          c.spiderfy();
+        } else {
+          setSpot({ points, ids: new Set(children.map((m) => pointIdOf.get(m) ?? "")) });
+          setSelected(null);
+          if (window.innerWidth < 640) snapSheetTo("half");
+          else listRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
 
       points.forEach((point) => {
         const coord = point;
@@ -671,7 +710,20 @@ export function MapView({
       />
     ) : (
       <>
-        {points.map((p) => (
+        {spotIds && (
+          <div className="mx-[10px] mb-1 flex items-center justify-between gap-3 rounded-[12px] bg-subtle px-3.5 py-2.5 text-[14px]">
+            <span className="font-medium text-ink">{labels.spotTitle.replace("{count}", String(listPoints.length))}</span>
+            <button
+              type="button"
+              onClick={() => setSpot(null)}
+              className="flex flex-shrink-0 items-center gap-1 font-medium text-action hover:text-action-hover"
+            >
+              {labels.spotShowAll}
+              <IconClose className="h-3 w-3" />
+            </button>
+          </div>
+        )}
+        {listPoints.map((p) => (
           <ResultCard
             key={p.id}
             p={p}

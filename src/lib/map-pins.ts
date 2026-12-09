@@ -23,13 +23,19 @@ export function clusterSize(count: number): "sm" | "md" | "lg" {
   return count < 10 ? "sm" : count < 50 ? "md" : "lg";
 }
 
+// What the bubble says: the count up to 999, then "1k+", "2k+", ... so it
+// always fits the largest (42px) bubble.
+export function clusterLabel(count: number): string {
+  return count < 1000 ? String(count) : `${Math.floor(count / 1000)}k+`;
+}
+
 export function clusterIcon(L: typeof Leaflet, count: number, pro: boolean) {
   const size = clusterSize(count);
   const cls = ["map-cluster", `map-cluster--${size}`, pro && "map-cluster--pro"].filter(Boolean).join(" ");
   const box = size === "lg" ? 56 : HIT + 4;
   return L.divIcon({
     className: "map-pin-hit",
-    html: `<span class="${cls}">${count}</span>`,
+    html: `<span class="${cls}" title="${count}">${clusterLabel(count)}</span>`,
     iconSize: [box, box],
     iconAnchor: [box / 2, box / 2],
   });

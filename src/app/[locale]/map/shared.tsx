@@ -15,6 +15,7 @@ import { MapView, type MapMode, type MapPoint } from "@/components/map-view";
 import { pageMetadata } from "@/lib/metadata";
 import { getProProfileIds } from "@/lib/pro";
 import { buildCatalogUnits, describeGroup, shouldGroupListings } from "@/lib/catalog-units";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { pickMessages } from "@/lib/messages";
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/structured-data";
 
@@ -239,25 +240,29 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
   }
 
   if (mode === "profiles") {
-    let profilesQuery = categoryIds
-      ? supabase
-          .from("profiles")
-          .select(
-            "id, business_name, slug, address, lat, lng, avatar_url, verified, admin_badge, view_count, listing_view_count, profile_categories!inner(category_id)",
-          )
-          .eq("status", "active")
-          .not("lat", "is", null)
-          .in("profile_categories.category_id", categoryIds)
-      : supabase
-          .from("profiles")
-          .select(
-            "id, business_name, slug, address, lat, lng, avatar_url, verified, admin_badge, view_count, listing_view_count",
-          )
-          .eq("status", "active")
-          .not("lat", "is", null);
-    if (q) profilesQuery = profilesQuery.ilike("business_name", `%${q}%`);
-
-    const { data } = await profilesQuery;
+    // Supabase returns at most 1000 rows per request: read in pages (stable
+    // order by id) so a bigger result isn't silently cut off.
+    const profilesQuery = () => {
+      let query = categoryIds
+        ? supabase
+            .from("profiles")
+            .select(
+              "id, business_name, slug, address, lat, lng, avatar_url, verified, admin_badge, view_count, listing_view_count, profile_categories!inner(category_id)",
+            )
+            .eq("status", "active")
+            .not("lat", "is", null)
+            .in("profile_categories.category_id", categoryIds)
+        : supabase
+            .from("profiles")
+            .select(
+              "id, business_name, slug, address, lat, lng, avatar_url, verified, admin_badge, view_count, listing_view_count",
+            )
+            .eq("status", "active")
+            .not("lat", "is", null);
+      if (q) query = query.ilike("business_name", `%${q}%`);
+      return query.order("id");
+    };
+    const data = await fetchAllRows((from, to) => profilesQuery().range(from, to));
 
     (data ?? []).sort((a, b) => {
       const adminDiff = Number(b.admin_badge) - Number(a.admin_badge);
@@ -302,40 +307,42 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
       attributes: attributesByProfile.get(p.id) ?? [],
     }));
   } else {
-    let query = supabase
-      .from("listings")
-      .select(
-        "id, title, price, price_unit, price_plus_vat, breed, age_months, quantity, condition, manufacturer, model, organic_certified, availability, category_id, lat, lng, created_at, profile_id, profiles!inner(id, slug, business_name, avatar_url, lat, lng, address, verified), categories(name_lv, name_en), listing_images(url, sort_order)",
-      )
-      .eq("status", "active")
-      .eq("listing_type", mode)
-      .eq("profiles.status", "active")
-      .not("lat", "is", null)
-      .gt("expires_at", new Date().toISOString());
+    // Read in pages of 1000 (Supabase's per-request cap), as the catalog does.
+    const listingsQuery = () => {
+      let query = supabase
+        .from("listings")
+        .select(
+          "id, title, price, price_unit, price_plus_vat, breed, age_months, quantity, condition, manufacturer, model, organic_certified, availability, category_id, lat, lng, created_at, profile_id, profiles!inner(id, slug, business_name, avatar_url, lat, lng, address, verified), categories(name_lv, name_en), listing_images(url, sort_order)",
+        )
+        .eq("status", "active")
+        .eq("listing_type", mode)
+        .eq("profiles.status", "active")
+        .not("lat", "is", null)
+        .gt("expires_at", new Date().toISOString());
 
-    if (categoryIds) query = query.in("category_id", categoryIds);
-    if (breed) query = query.eq("breed", breed);
-    if (ageMin) query = query.gte("age_months", Number(ageMin));
-    if (ageMax) query = query.lte("age_months", Number(ageMax));
-    if (quantityMin) query = query.gte("quantity", Number(quantityMin));
-    if (priceMin) query = query.gte("price", Number(priceMin));
-    if (priceMax) query = query.lte("price", Number(priceMax));
-    if (condition) query = query.eq("condition", condition);
-    if (manufacturer) query = query.ilike("manufacturer", `%${manufacturer}%`);
-    if (model) query = query.ilike("model", `%${model}%`);
-    if (titleSearch) query = query.ilike("title", `%${titleSearch}%`);
-    if (q) query = query.ilike("title", `%${q}%`);
-    if (organic) query = query.eq("organic_certified", true);
+      if (categoryIds) query = query.in("category_id", categoryIds);
+      if (breed) query = query.eq("breed", breed);
+      if (ageMin) query = query.gte("age_months", Number(ageMin));
+      if (ageMax) query = query.lte("age_months", Number(ageMax));
+      if (quantityMin) query = query.gte("quantity", Number(quantityMin));
+      if (priceMin) query = query.gte("price", Number(priceMin));
+      if (priceMax) query = query.lte("price", Number(priceMax));
+      if (condition) query = query.eq("condition", condition);
+      if (manufacturer) query = query.ilike("manufacturer", `%${manufacturer}%`);
+      if (model) query = query.ilike("model", `%${model}%`);
+      if (titleSearch) query = query.ilike("title", `%${titleSearch}%`);
+      if (q) query = query.ilike("title", `%${q}%`);
+      if (organic) query = query.eq("organic_certified", true);
 
-    if (sort === "price-asc") query = query.order("price", { ascending: true, nullsFirst: false });
-    else if (sort === "price-desc") query = query.order("price", { ascending: false, nullsFirst: false });
-    else if (sort === "age-asc") query = query.order("age_months", { ascending: true, nullsFirst: false });
-    else if (sort === "age-desc") query = query.order("age_months", { ascending: false, nullsFirst: false });
-    // Newest first otherwise (and as the tie-break), which is also where a
-    // group of listings sits in the list: at its newest one.
-    query = query.order("created_at", { ascending: false }).order("id");
-
-    const { data } = await query;
+      if (sort === "price-asc") query = query.order("price", { ascending: true, nullsFirst: false });
+      else if (sort === "price-desc") query = query.order("price", { ascending: false, nullsFirst: false });
+      else if (sort === "age-asc") query = query.order("age_months", { ascending: true, nullsFirst: false });
+      else if (sort === "age-desc") query = query.order("age_months", { ascending: false, nullsFirst: false });
+      // Newest first otherwise (and as the tie-break), which is also where a
+      // group of listings sits in the list: at its newest one.
+      return query.order("created_at", { ascending: false }).order("id");
+    };
+    const data = await fetchAllRows((from, to) => listingsQuery().range(from, to));
 
     const listingProfileIds = Array.from(
       new Set(
@@ -578,6 +585,9 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
             verifiedShort: tProfile("verifiedShort"),
             reservation: tListing("availabilityReservation"),
             closePin: t("closePin"),
+            // "{count}" is filled in on the client (count known only there)
+            spotTitle: t.raw("spotTitle") as string,
+            spotShowAll: t("spotShowAll"),
           }}
         />
       </NextIntlClientProvider>
