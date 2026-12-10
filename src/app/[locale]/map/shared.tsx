@@ -264,15 +264,37 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
     };
     const data = await fetchAllRows((from, to) => profilesQuery().range(from, to));
 
-    (data ?? []).sort((a, b) => {
+    // Active listings per business ("· 4 sludinājumi" on its row). Only the
+    // profile_id column, so even thousands of listings stay light.
+    const nowIso = new Date().toISOString();
+    const listingRows = await fetchAllByIds(
+      data.map((p) => p.id),
+      (chunk, from, to) =>
+        supabase
+          .from("listings")
+          .select("profile_id")
+          .in("profile_id", chunk)
+          .eq("status", "active")
+          .gt("expires_at", nowIso)
+          .order("id")
+          .range(from, to),
+    );
+    const listingCount = new Map<string, number>();
+    for (const r of listingRows) listingCount.set(r.profile_id, (listingCount.get(r.profile_id) ?? 0) + 1);
+
+    // Admin first, then businesses with live listings, then the rest; by
+    // views within each.
+    data.sort((a, b) => {
       const adminDiff = Number(b.admin_badge) - Number(a.admin_badge);
       if (adminDiff !== 0) return adminDiff;
+      const activeDiff = Number((listingCount.get(b.id) ?? 0) > 0) - Number((listingCount.get(a.id) ?? 0) > 0);
+      if (activeDiff !== 0) return activeDiff;
       const aScore = (a.view_count ?? 0) + (a.listing_view_count ?? 0);
       const bScore = (b.view_count ?? 0) + (b.listing_view_count ?? 0);
       return bScore - aScore;
     });
 
-    const profileIds = (data ?? []).map((p) => p.id);
+    const profileIds = data.map((p) => p.id);
     // No .order() on purpose: the badge is a profile's first category in
     // insertion order, as before. Chunks of 100 profiles stay far under
     // 1000 rows, so no chunk needs a second (order-dependent) page.
@@ -311,6 +333,9 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
       adminBadge: p.admin_badge ?? false,
       pro: proProfileIds.has(p.id),
       badge: badgeByProfile.get(p.id),
+      listingCountText: listingCount.get(p.id)
+        ? t("resultCountListings", { count: listingCount.get(p.id)! })
+        : undefined,
       attributes: attributesByProfile.get(p.id) ?? [],
     }));
   } else {

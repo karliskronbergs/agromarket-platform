@@ -72,6 +72,7 @@ export type MapPoint = {
   href: string;
   imageUrl?: string;
   badge?: string;
+  listingCountText?: string; // profiles: "4 sludinājumi" (none when 0)
   verified?: boolean;
   adminBadge?: boolean;
   reservation?: boolean;
@@ -804,18 +805,13 @@ export function MapView({
         </div>
       )}
 
-      <div className="relative">
-        <SegmentedControl
-          className="w-full"
-          fill
-          items={(["profiles", "sell", "buy"] as MapMode[]).map((m) => ({ value: m, label: labels[m] }))}
-          value={mode}
-          onChange={(m) => navigate({ mode: m, ...categoryQuery() })}
-        />
-        <Spinner
-          className={`absolute right-1 top-1/2 h-4 w-4 -translate-y-1/2 text-action transition-opacity ${isPending ? "opacity-100" : "opacity-0"}`}
-        />
-      </div>
+      <SegmentedControl
+        className="w-full"
+        fill
+        items={(["profiles", "sell", "buy"] as MapMode[]).map((m) => ({ value: m, label: labels[m] }))}
+        value={mode}
+        onChange={(m) => navigate({ mode: m, ...categoryQuery() })}
+      />
 
       <CategoryFilterBar
         categories={categories}
@@ -1053,8 +1049,12 @@ export function MapView({
               <h1 className="m-0 text-[18px] font-semibold leading-[1.2] tracking-[-0.02em] text-ink [text-wrap:balance] min-[900px]:text-[22px] min-[900px]:leading-[1.18] min-[900px]:tracking-[-0.025em]">
                 {seoH1}
               </h1>
-              <span className="text-[13px] font-semibold text-action-ink [font-variant-numeric:tabular-nums] min-[900px]:text-sm">
+              <span className="flex items-center gap-2 text-[13px] font-semibold text-action-ink [font-variant-numeric:tabular-nums] min-[900px]:text-sm">
                 {resultLabel}
+                {/* Loading a new mode/filter: next to the count it updates */}
+                <Spinner
+                  className={`h-3.5 w-3.5 text-action transition-opacity ${isPending ? "opacity-100" : "opacity-0"}`}
+                />
               </span>
             </div>
           </motion.div>
@@ -1182,7 +1182,13 @@ function ResultCard({
                 </>
               )}
             </div>
-            {p.badge && <span className="truncate text-[13px] font-medium text-action-ink">{p.badge}</span>}
+            {(p.badge || p.listingCountText) && (
+              <span className="truncate text-[13px]">
+                {p.badge && <span className="font-medium text-action-ink">{p.badge}</span>}
+                {p.badge && p.listingCountText && <span className="text-muted"> · </span>}
+                {p.listingCountText && <span className="text-muted">{p.listingCountText}</span>}
+              </span>
+            )}
             {p.subtitle && <div className="truncate text-[13px] text-muted">{p.subtitle}</div>}
           </>
         ) : (
