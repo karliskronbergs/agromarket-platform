@@ -8,7 +8,7 @@
    Neutrals (ink/muted/faint, line, canvas) carry everything else. */
 :root {
   --background: #f5f6f4;
-  --foreground: #1d2329;
+  --foreground: #2c333a;
 
   --color-brand: #3b5166;
   --color-brand-dark: #2f4254;
@@ -23,7 +23,8 @@
   --color-accent: #7a5516;
   --color-accent-soft: #f5ecd9;
 
-  --color-ink: #1d2329;
+  --color-ink: #2c333a; /* body text and headings: a soft near-black, not #000-ish */
+  --color-ink-soft: #434b53; /* lighter still: the header category bar */
   --color-muted: #5d6670;
   --color-faint: #8a929a;
 
@@ -77,6 +78,7 @@
   --color-accent: var(--color-accent);
   --color-accent-soft: var(--color-accent-soft);
   --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
   --color-muted: var(--color-muted);
   --color-faint: var(--color-faint);
   --color-line: var(--color-line);

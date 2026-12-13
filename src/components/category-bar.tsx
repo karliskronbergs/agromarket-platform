@@ -90,7 +90,7 @@ export function CategoryBar({
                 }
               }}
               className={`flex flex-shrink-0 items-center whitespace-nowrap px-3 text-[15px] transition-colors hover:text-action-ink ${
-                isActive ? "font-semibold text-action-ink shadow-[inset_0_-2px_0_var(--color-action)]" : "font-medium text-ink"
+                isActive ? "font-semibold text-action-ink shadow-[inset_0_-2px_0_var(--color-action)]" : "font-medium text-ink-soft"
               }`}
             >
               {r.name}

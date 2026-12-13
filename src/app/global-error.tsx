@@ -20,7 +20,7 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
           alignItems: "center",
           justifyContent: "center",
           background: "#f5f6f4",
-          color: "#1d2329",
+          color: "#2c333a",
           fontFamily: "system-ui, -apple-system, sans-serif",
           padding: 24,
         }}
@@ -55,7 +55,7 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
               style={{
                 borderRadius: 10,
                 border: "1px solid #d9dee2",
-                color: "#1d2329",
+                color: "#2c333a",
                 padding: "12px 20px",
                 fontSize: 15,
                 textDecoration: "none",
