@@ -26,6 +26,7 @@ import { getSeedsCategoryIds } from "@/lib/seeds";
 import { getFeedCategoryIds } from "@/lib/feed";
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
+import { resolveMapSeo } from "../map/shared";
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/structured-data";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lauks24.lv";
@@ -109,8 +110,27 @@ async function canonicalPathFor(filters: CatalogFilterState): Promise<string> {
   return pathAndQueryFor(filters, all ?? []);
 }
 
+// The one category a catalog view is about (a single subcategory, else the
+// root category), or undefined for no / several subcategories.
+function focusCategoryOf(filters: CatalogFilterState): string | undefined {
+  const subIds = filters.subcategories ? filters.subcategories.split(",").filter(Boolean) : [];
+  if (subIds.length > 1) return undefined;
+  return subIds[0] ?? filters.category;
+}
+
+// Title, h1 and description for a catalog view: a category view uses the
+// same per-category copy as its map page ("Arkli: pārdošanas sludinājumi",
+// or the admin-written meta title); everything else the generic catalog copy.
+async function catalogSeo(locale: string, filters: CatalogFilterState) {
+  const t = await getTranslations({ locale, namespace: "Catalog" });
+  const focus = focusCategoryOf(filters);
+  if (!focus) return { h1: t("title"), description: t("description"), metaTitle: null as string | null };
+  return resolveMapSeo(resolveMode(filters.mode), focus, locale);
+}
+
 export async function catalogMetadata(locale: string, filters: CatalogFilterState): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "Catalog" });
+  const { h1, description, metaTitle } = await catalogSeo(locale, filters);
   // Page 2+ is its own page (canonical to itself) -- it lists different
   // things than page 1, and pointing it at page 1 would hide them.
   const page = pageOf(filters.page);
@@ -121,16 +141,20 @@ export async function catalogMetadata(locale: string, filters: CatalogFilterStat
     return pageMetadata({
       locale,
       pathAndQuery: `${base}${base.includes("?") ? "&" : "?"}page=${page}`,
-      title: t("pageTitle", { title: t("title"), page }),
-      description: t("description"),
+      title: t("pageTitle", { title: h1, page }),
+      description,
     });
   }
-  return pageMetadata({
+  const metadata = pageMetadata({
     locale,
     pathAndQuery: await canonicalPathFor(filters),
-    title: t("title"),
-    description: t("description"),
+    title: metaTitle ?? h1,
+    description,
   });
+  // An admin-written meta title already carries its own "| lauks24.lv"
+  // suffix (see buildMapMetadata), so it skips the layout's title template.
+  if (metaTitle) metadata.title = { absolute: metaTitle };
+  return metadata;
 }
 
 export async function CatalogPageBody({ locale, filters }: { locale: string; filters: CatalogFilterState }) {
@@ -142,6 +166,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
     filters;
 
   const t = await getTranslations("Catalog");
+  const seo = await catalogSeo(locale, filters);
   const tMap = await getTranslations("Map");
   const tListing = await getTranslations("Listing");
   const tNav = await getTranslations("Nav");
@@ -528,7 +553,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
       <main className="mx-auto flex w-full max-w-[1328px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
       <div className="flex flex-col gap-3">
         <h1 className="m-0 text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[32px]">
-          {t("title")}
+          {seo.h1}
         </h1>
         <SegmentedControl items={modeItems} value={mode} fill={false} className="w-fit" />
       </div>
