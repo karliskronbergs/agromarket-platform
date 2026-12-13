@@ -311,19 +311,19 @@ export default async function Home({
               {industries.map((c) => {
                 const CategoryIcon = CATEGORY_ICONS[c.slug ?? ""];
                 return (
+                  // Same tile as desktop, sized for a swipe row: 148px leaves
+                  // "Lauksaimniecības" (126px at 14px) room inside the padding.
                   <Link
                     key={c.id}
                     href={`/map/profiles/${c.slug}`}
-                    className="flex-shrink-0 basis-[132px] overflow-hidden rounded-[14px] border border-line bg-white"
+                    className="flex flex-shrink-0 basis-[148px] flex-col items-center gap-3 rounded-2xl border border-line bg-white px-2 py-5 text-center active:border-action"
                   >
-                    <div className="flex h-[84px] items-center justify-center bg-canvas">
-                      <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-action-soft">
-                        {CategoryIcon && <CategoryIcon className="h-9 w-9 text-action" />}
-                      </div>
-                    </div>
-                    <div className="px-3 py-2.5 text-sm font-medium leading-tight text-ink">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-action-soft text-action">
+                      {CategoryIcon && <CategoryIcon className="h-[26px] w-[26px]" />}
+                    </span>
+                    <span className="text-sm font-semibold leading-[1.3] text-ink [overflow-wrap:anywhere]">
                       {locale === "lv" ? c.name_lv : c.name_en}
-                    </div>
+                    </span>
                   </Link>
                 );
               })}
