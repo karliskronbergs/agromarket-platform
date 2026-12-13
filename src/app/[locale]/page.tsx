@@ -338,23 +338,7 @@ export default async function Home({
           </section>
         )}
 
-        <section className="flex flex-col gap-3 px-4 pt-8">
-          <div className="text-[13px] font-medium text-action">{t("howEyebrow")}</div>
-          <div className="-mt-1.5 text-[22px] font-semibold tracking-[-0.01em] text-ink">{t("howTitle")}</div>
-          <div className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white">
-            <MobileHowRow number={1} title={t("how1Title")} body={t("how1BodyShort")} href="/auth/sign-up" border />
-            <MobileHowRow
-              number={2}
-              title={t("how2Title")}
-              body={t("how2BodyShort")}
-              href={{ pathname: "/map", query: { mode: "sell" } }}
-              border
-            />
-            <MobileHowRow number={3} title={t("how3Title")} body={t("how3BodyShort")} href="/map" />
-          </div>
-        </section>
-
-        <section className="px-4 pb-7 pt-7">
+        <section className="px-4 pb-7 pt-8">
           <div className="flex flex-col gap-3.5 rounded-[20px] bg-brand p-6">
             <div className="text-balance text-[21px] font-semibold leading-[1.25] text-white">{t("ctaTitle")}</div>
             <div className="text-sm leading-[1.5] text-on-brand-muted">{t("ctaBodyShort")}</div>
@@ -433,27 +417,6 @@ export default async function Home({
           </section>
         )}
 
-        {/* How it works */}
-        <section id="how" className="mx-auto max-w-[1328px] px-6 pb-6 pt-14">
-          <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <div className="mb-2 text-sm font-medium text-action">{t("howEyebrow")}</div>
-              <h2 className="m-0 text-[32px] font-semibold tracking-[-0.01em] text-ink">{t("howTitle")}</h2>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 gap-4 min-[900px]:grid-cols-3">
-            <HowCard number={1} title={t("how1Title")} body={t("how1Body")} cta={t("how1Cta")} href="/auth/sign-up" />
-            <HowCard
-              number={2}
-              title={t("how2Title")}
-              body={t("how2Body")}
-              cta={t("how2Cta")}
-              href={{ pathname: "/map", query: { mode: "sell" } }}
-            />
-            <HowCard number={3} title={t("how3Title")} body={t("how3Body")} cta={t("how3Cta")} href="/map" />
-          </div>
-        </section>
-
         {/* CTA band */}
         <section className="mx-auto max-w-[1328px] px-6 pb-20 pt-14">
           <div className="flex flex-wrap items-center justify-between gap-8 rounded-[24px] bg-brand p-12">
@@ -481,61 +444,5 @@ export default async function Home({
         </section>
       </div>
     </main>
-  );
-}
-
-function HowCard({
-  number,
-  title,
-  body,
-  cta,
-  href,
-}: {
-  number: number;
-  title: string;
-  body: string;
-  cta: string;
-  href: Parameters<typeof Link>[0]["href"];
-}) {
-  return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-7">
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-action-soft font-semibold text-action-ink">
-        {number}
-      </div>
-      <h3 className="m-0 text-xl font-semibold text-ink">{title}</h3>
-      <p className="m-0 text-[15px] leading-[1.55] text-muted">{body}</p>
-      <Link href={href} className="mt-auto pt-2 text-[15px] font-medium text-action hover:text-action-ink">
-        {cta}
-      </Link>
-    </div>
-  );
-}
-
-function MobileHowRow({
-  number,
-  title,
-  body,
-  href,
-  border,
-}: {
-  number: number;
-  title: string;
-  body: string;
-  href: Parameters<typeof Link>[0]["href"];
-  border?: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      className={`flex gap-3.5 p-4 ${border ? "border-b border-line-soft" : ""}`}
-    >
-      <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[10px] bg-action-soft font-semibold text-action-ink">
-        {number}
-      </div>
-      <div className="flex-1">
-        <div className="mb-[3px] text-base font-semibold text-ink">{title}</div>
-        <div className="text-sm leading-[1.45] text-muted">{body}</div>
-      </div>
-    </Link>
   );
 }

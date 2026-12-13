@@ -18,7 +18,6 @@ export function MobileNavMenu({
   labels: {
     map: string;
     catalog: string;
-    howItWorks: string;
     signIn: string;
     createProfile: string;
     messages: string;
@@ -91,9 +90,6 @@ export function MobileNavMenu({
               className={isCatalogActive ? activeItemClass : itemClass}
             >
               {labels.catalog}
-            </Link>
-            <Link href="/#how" onClick={() => setOpen(false)} className={itemClass}>
-              {labels.howItWorks}
             </Link>
 
             {loggedIn ? (

@@ -59,14 +59,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
 
   const navItemClass = "rounded-full px-3 py-2 text-[15px] font-medium text-white transition hover:bg-white/[0.12]";
 
-  const navLinks = (
-    <>
-      <SiteNavLinks mapLabel={t("map")} catalogLabel={t("catalog")} />
-      <Link href="/#how" className={navItemClass}>
-        {t("howItWorks")}
-      </Link>
-    </>
-  );
+  const navLinks = <SiteNavLinks mapLabel={t("map")} catalogLabel={t("catalog")} />;
 
   const langLinks = routing.locales.map((l) => (
     <Link
@@ -116,7 +109,6 @@ export async function SiteHeader({ locale }: { locale: string }) {
           labels={{
             map: t("map"),
             catalog: t("catalog"),
-            howItWorks: t("howItWorks"),
             signIn: t("signIn"),
             createProfile: t("createProfile"),
             messages: t("messages"),
