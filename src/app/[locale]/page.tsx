@@ -70,8 +70,7 @@ export default async function Home({
   const webSiteJsonLd = buildWebSiteJsonLd(locale);
 
   const categoryTree = buildCategoryTree<CategoryRow>(allCategories ?? []);
-  // The hero's "popular" chips stay at 5; the mobile industry cards show them all.
-  const topCategories = categoryTree.slice(0, 5);
+  // Every top-level category, for the mobile industry cards.
   const industries = categoryTree;
 
   // Same grouping as the catalog: a seller's shelf of 3+ is one card
@@ -237,8 +236,8 @@ export default async function Home({
           "mapPreviewCta" was a separately-clickable link inside a
           non-clickable card) -- a bigger click target, not a scope change
           anywhere else. */}
-      <section className="border-b border-line bg-white px-4 pb-7 pt-6 sm:px-6 sm:py-14 md:py-16">
-        <div className="sm:mx-auto sm:grid sm:max-w-[1328px] sm:items-center sm:gap-12 sm:[grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))]">
+      <section className="border-b border-line bg-white px-4 pb-7 pt-6 sm:px-6 sm:py-10 md:py-12">
+        <div className="sm:mx-auto sm:grid sm:max-w-[1280px] sm:items-center sm:gap-12 sm:[grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))]">
           <div className="flex flex-col gap-4 sm:gap-[22px]">
             <h1 className="m-0 text-balance text-[30px] font-semibold leading-[1.12] tracking-[-0.02em] text-ink sm:text-[clamp(34px,4.4vw,52px)] sm:leading-[1.08]">
               {t("title")}
@@ -256,25 +255,11 @@ export default async function Home({
                 searchCta: t("heroSearchCta"),
               }}
             />
-            {topCategories.length > 0 && (
-              <div className="hidden flex-wrap items-center gap-2 sm:flex">
-                <span className="mr-1 text-sm text-muted">{t("popularLabel")}</span>
-                {topCategories.map((c) => (
-                  <Link
-                    key={c.id}
-                    href={`/map/profiles/${c.slug}`}
-                    className="rounded-full border border-line bg-white px-3 py-1.5 text-sm text-ink transition hover:border-action hover:text-action-ink"
-                  >
-                    {locale === "lv" ? c.name_lv : c.name_en}
-                  </Link>
-                ))}
-              </div>
-            )}
           </div>
 
           <Link
             href="/map"
-            className="relative mt-6 block h-[200px] overflow-hidden rounded-2xl border border-line bg-map-bg sm:mt-0 sm:h-[460px] sm:rounded-[20px]"
+            className="relative mt-6 block h-[200px] overflow-hidden rounded-2xl border border-line bg-map-bg sm:mt-0 sm:h-[360px] sm:rounded-[20px]"
           >
             <HomeMapPreview points={mapPoints} />
             <div className="absolute inset-x-2.5 bottom-2.5 z-[500] flex items-center gap-3 rounded-xl bg-white p-3 shadow-[0_4px_14px_rgba(29,35,41,0.12)] sm:hidden">
