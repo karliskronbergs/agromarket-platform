@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { buildCategoryTree, categoryMapPath, type CategoryRow } from "@/lib/categories";
+import type { CSSProperties } from "react";
+import { buildCategoryTree, type CategoryRow } from "@/lib/categories";
 import { getAttributesByProfileIds, makeListingAttributeFilter } from "@/lib/attributes";
 import { CATEGORY_ICONS } from "@/components/icons";
 import { HeroSearch } from "@/components/hero-search";
@@ -357,42 +358,33 @@ export default async function Home({
         {/* Browse by industry */}
         {topCategories.length > 0 && (
           <section className="mx-auto max-w-[1328px] px-6 pb-6 pt-14">
-            <h2 className="mb-6 text-[28px] font-semibold tracking-[-0.01em] text-ink">
-              {t("browseByIndustry")}
-            </h2>
-            <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+              <h2 className="m-0 text-[28px] font-semibold tracking-[-0.01em] text-ink">{t("browseByIndustry")}</h2>
+              <Link
+                href={{ pathname: "/map", query: { mode: "profiles" } }}
+                className="text-[15px] font-medium text-action hover:text-action-ink"
+              >
+                {t("allBusinessesOnMap")}
+              </Link>
+            </div>
+            {/* Equal tiles that always fill the row (one column per industry,
+                down to 2-3 per row on narrow screens). */}
+            <div className="grid grid-cols-3 gap-4 lg:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]" style={{ "--n": topCategories.length } as CSSProperties}>
               {topCategories.map((c) => {
                 const CategoryIcon = CATEGORY_ICONS[c.slug ?? ""];
                 return (
-                  <div
+                  <Link
                     key={c.id}
-                    className="flex flex-col gap-3.5 rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-action hover:shadow-[0_10px_24px_rgba(29,35,41,0.08)]"
+                    href={`/map/profiles/${c.slug}`}
+                    className="group flex flex-col items-center gap-4 rounded-[18px] border border-line bg-white px-5 py-7 text-center transition hover:-translate-y-0.5 hover:border-action hover:shadow-[0_10px_24px_rgba(29,35,41,0.08)] motion-reduce:hover:translate-y-0"
                   >
-                    <Link href={`/map/profiles/${c.slug}`} className="flex flex-col gap-3.5">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-action-soft">
-                        {CategoryIcon && <CategoryIcon className="h-[26px] w-[26px] text-action" />}
-                      </div>
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="text-[17px] font-semibold leading-[1.3] text-ink">
-                          {locale === "lv" ? c.name_lv : c.name_en}
-                        </span>
-                        <span className="text-lg leading-tight text-action">→</span>
-                      </div>
-                    </Link>
-                    {c.children.length > 0 && (
-                      <div className="flex flex-col gap-1.5">
-                        {c.children.slice(0, 3).map((sub) => (
-                          <Link
-                            key={sub.id}
-                            href={categoryMapPath(allCategories ?? [], sub.id, "profiles") ?? { pathname: "/map", query: { mode: "profiles", category: sub.id } }}
-                            className="truncate text-sm text-muted hover:text-action-ink"
-                          >
-                            {locale === "lv" ? sub.name_lv : sub.name_en}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-action-soft text-action transition group-hover:bg-action group-hover:text-white">
+                      {CategoryIcon && <CategoryIcon className="h-[30px] w-[30px]" />}
+                    </span>
+                    <span className="text-base font-semibold leading-[1.3] text-ink">
+                      {locale === "lv" ? c.name_lv : c.name_en}
+                    </span>
+                  </Link>
                 );
               })}
             </div>
