@@ -110,6 +110,13 @@ installed but used ad hoc for manual visual verification (screenshot a local
   results past row 1000 just vanish. Likewise a `.in("id", ids)` over an
   unbounded id list goes in the URL and breaks at a few thousand ids: use
   `fetchAllByIds` (chunks of 150, paged).
+- **The sticky header is taller on desktop pages with the category bar.**
+  `CategoryBar` (`src/components/category-bar.tsx`, inside `SiteHeader`, sm
+  and up, hidden on `/map`) adds 49px, exposed as `--cat-bar` in
+  `globals.css` (0 when absent). Anything sticky or scroll-margined below the
+  header must add it: `sm:top-[calc(65px_+_var(--cat-bar))]`. The home page's
+  old desktop industry tiles are kept, unused, in
+  `src/components/industry-tiles.tsx` in case they come back.
 - **React bubbles synthetic events by component tree, not DOM tree.** A
   `createPortal`-ed child's native events (e.g. `wheel`) still reach an
   ancestor's handler in the component tree even though the DOM node lives

@@ -1,5 +1,7 @@
 {
   "Nav": {
+    "categories": "Kategorijas",
+    "categoriesAll": "Visi: {name}",
     "map": "Karte",
     "listings": "Sludinājumi",
     "catalog": "Visi sludinājumi",

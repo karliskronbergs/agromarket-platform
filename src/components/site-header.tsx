@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/[locale]/auth/actions";
 import { MobileNavMenu } from "@/components/mobile-nav-menu";
 import { SiteNavLinks } from "@/components/site-nav-links";
+import { CategoryBar, type CategoryBarNode } from "@/components/category-bar";
+import { buildCategoryTree, categoryMapPath, type CategoryNode, type CategoryRow } from "@/lib/categories";
 
 function initialsFor(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -22,12 +24,25 @@ export async function SiteHeader({ locale }: { locale: string }) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { data: logoSetting } = await supabase
-    .from("site_settings")
-    .select("value")
-    .eq("key", "logo_url")
-    .maybeSingle();
+  const [{ data: logoSetting }, { data: categoryRows }] = await Promise.all([
+    supabase.from("site_settings").select("value").eq("key", "logo_url").maybeSingle(),
+    supabase
+      .from("categories")
+      .select("id, slug, name_lv, name_en, parent_id")
+      .order("sort_order")
+      .order("name_lv"),
+  ]);
   const logoUrl = logoSetting?.value ?? null;
+
+  // The desktop category bar: three levels, every link into the listings catalog.
+  const allCategories = (categoryRows ?? []) as CategoryRow[];
+  const toBarNode = (c: CategoryNode<CategoryRow>, depth: number): CategoryBarNode => ({
+    id: c.id,
+    name: locale === "lv" ? c.name_lv : c.name_en,
+    href: categoryMapPath(allCategories, c.id, "sell", "/sludinajumi") ?? "/sludinajumi",
+    children: depth < 3 ? c.children.map((k) => toBarNode(k, depth + 1)) : [],
+  });
+  const categoryBarRoots = buildCategoryTree(allCategories).map((c) => toBarNode(c, 1));
 
   const boundSignOut = signOut.bind(null, locale);
 
@@ -185,6 +200,8 @@ export async function SiteHeader({ locale }: { locale: string }) {
           </div>
         )}
       </div>
+
+      <CategoryBar roots={categoryBarRoots} labels={{ nav: t("categories"), all: t.raw("categoriesAll") }} />
     </header>
   );
 }

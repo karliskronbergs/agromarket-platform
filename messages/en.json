@@ -1,5 +1,7 @@
 {
   "Nav": {
+    "categories": "Categories",
+    "categoriesAll": "All: {name}",
     "map": "Map",
     "listings": "Listings",
     "catalog": "All listings",

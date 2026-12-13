@@ -51,7 +51,7 @@ export function BackBar({
   const label = stored ? resolveLabel(stored, labels) : fallbackLabel;
 
   return (
-    <div className="sticky top-14 z-[900] border-b border-black/[0.06] bg-white/80 backdrop-blur-[20px] backdrop-saturate-[1.8] sm:top-[65px]">
+    <div className="sticky top-14 z-[900] border-b border-black/[0.06] bg-white/80 backdrop-blur-[20px] backdrop-saturate-[1.8] sm:top-[calc(65px_+_var(--cat-bar))]">
       <div className="mx-auto max-w-[1328px] px-2.5 py-2 sm:px-6">
         <Link
           href={href}

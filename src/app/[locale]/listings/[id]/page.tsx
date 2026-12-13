@@ -354,8 +354,8 @@ export default async function ListingDetailPage({
           </div>
 
           {/* Desktop sticky contact sidebar -- mobile gets the fixed MobileActionBar instead */}
-          <div className="hidden w-full flex-col gap-3.5 sm:sticky sm:top-[132px] sm:flex sm:w-full sm:max-w-[400px] sm:flex-1">
-            <div id="contact" className="flex flex-col gap-2 rounded-[18px] border border-line bg-white p-6 scroll-mt-24">
+          <div className="hidden w-full flex-col gap-3.5 sm:sticky sm:top-[calc(132px_+_var(--cat-bar))] sm:flex sm:w-full sm:max-w-[400px] sm:flex-1">
+            <div id="contact" className="flex flex-col gap-2 rounded-[18px] border border-line bg-white p-6 scroll-mt-[calc(6rem_+_var(--cat-bar))]">
               {shopUrl && <ShopButton href={shopUrl} label={t("buyInShop")} />}
               {profile && (
                 <MessageSellerButton

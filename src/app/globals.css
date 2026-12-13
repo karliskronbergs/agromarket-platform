@@ -50,6 +50,17 @@
   --shadow-card-hover: 0 10px 24px rgba(29, 35, 41, 0.08);
   --shadow-floating-card: 0 6px 20px rgba(29, 35, 41, 0.12);
   --shadow-floating-button: 0 8px 20px rgba(29, 35, 41, 0.25);
+
+  /* Height the desktop category bar adds to the sticky header (0 when the
+     page has none, e.g. the map). Sticky bars and scroll margins below the
+     header add it: top-[calc(65px_+_var(--cat-bar))]. */
+  --cat-bar: 0px;
+}
+
+@media (min-width: 40rem) {
+  :root:has([data-cat-bar]) {
+    --cat-bar: 49px;
+  }
 }
 
 @theme inline {

@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { CSSProperties } from "react";
 import { buildCategoryTree, type CategoryRow } from "@/lib/categories";
-import { industryColumns } from "@/lib/industry-grid";
 import { getAttributesByProfileIds, makeListingAttributeFilter } from "@/lib/attributes";
 import { CATEGORY_ICONS } from "@/components/icons";
 import { HeroSearch } from "@/components/hero-search";
@@ -72,10 +70,9 @@ export default async function Home({
   const webSiteJsonLd = buildWebSiteJsonLd(locale);
 
   const categoryTree = buildCategoryTree<CategoryRow>(allCategories ?? []);
-  // The hero's "popular" chips stay at 5; the industry sections show them all.
+  // The hero's "popular" chips stay at 5; the mobile industry cards show them all.
   const topCategories = categoryTree.slice(0, 5);
   const industries = categoryTree;
-  const industryCols = industryColumns(industries.length);
 
   // Same grouping as the catalog: a seller's shelf of 3+ is one card
   // (sell and wanted listings never share a card).
@@ -359,58 +356,8 @@ export default async function Home({
 
       {/* ======================= DESKTOP ======================= */}
       <div className="hidden sm:block">
-        {/* Browse by industry */}
-        {industries.length > 0 && (
-          <section className="mx-auto max-w-[1328px] px-6 pb-6 pt-14">
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-              <h2 className="m-0 text-[28px] font-semibold tracking-[-0.01em] text-ink">{t("browseByIndustry")}</h2>
-              <Link
-                href={{ pathname: "/map", query: { mode: "profiles" } }}
-                className="text-[15px] font-medium text-action hover:text-action-ink"
-              >
-                {t("allBusinessesOnMap")}
-              </Link>
-            </div>
-            {/* Equal tiles, rows split evenly (industryColumns), a short last
-                row centred. Each tile is a size container: when many share a
-                row and the tile gets narrow, its icon, text and padding shrink. */}
-            <div
-              className="flex flex-wrap justify-center gap-4 [--c:3] md:[--c:var(--c-md)] lg:[--c:var(--c-lg)] xl:[--c:var(--c-xl)]"
-              style={
-                {
-                  "--c-md": industryCols.md,
-                  "--c-lg": industryCols.lg,
-                  "--c-xl": industryCols.xl,
-                } as CSSProperties
-              }
-            >
-              {industries.map((c) => {
-                const CategoryIcon = CATEGORY_ICONS[c.slug ?? ""];
-                return (
-                  <Link
-                    key={c.id}
-                    href={`/map/profiles/${c.slug}`}
-                    style={{ flexBasis: "calc((100% - (var(--c) - 1) * 1rem) / var(--c))" }}
-                    className="group @container min-w-0 shrink-0 grow-0 rounded-[18px] border border-line bg-white transition hover:-translate-y-0.5 hover:border-action hover:shadow-[0_10px_24px_rgba(29,35,41,0.08)] motion-reduce:hover:translate-y-0"
-                  >
-                    {/* Size steps are measured: the longest word, "Lauksaimniecības",
-                        is 144px wide at 16px, 135 at 15px, 126 at 14px, 117 at 13px. */}
-                    <span className="flex h-full flex-col items-center gap-4 px-5 py-7 text-center @max-[187px]:gap-3.5 @max-[187px]:px-2 @max-[152px]:py-6">
-                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-action-soft text-action transition group-hover:bg-action group-hover:text-white @max-[187px]:h-14 @max-[187px]:w-14 @max-[152px]:h-[52px] @max-[152px]:w-[52px]">
-                        {CategoryIcon && (
-                          <CategoryIcon className="h-[30px] w-[30px] @max-[187px]:h-[26px] @max-[187px]:w-[26px] @max-[152px]:h-6 @max-[152px]:w-6" />
-                        )}
-                      </span>
-                      <span className="text-base font-semibold leading-[1.3] text-ink [overflow-wrap:anywhere] @max-[187px]:text-[15px] @max-[152px]:text-sm @max-[142px]:text-[13px]">
-                        {locale === "lv" ? c.name_lv : c.name_en}
-                      </span>
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-        )}
+        {/* The desktop industry tiles were here; the header's category bar
+            replaced them. Saved in src/components/industry-tiles.tsx. */}
 
         {/* Latest listings */}
         {quickLookListings.length > 0 && (

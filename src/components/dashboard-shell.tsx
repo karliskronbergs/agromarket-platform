@@ -60,7 +60,7 @@ export function DashboardShell({
 
       <div className="mx-auto flex w-full max-w-[1200px] flex-1 items-start gap-8 px-4 pb-[104px] pt-4 sm:px-6 sm:pb-[72px] sm:pt-8">
         {/* Desktop sidebar */}
-        <aside className="sticky top-24 hidden w-[232px] flex-shrink-0 flex-col gap-1 sm:flex">
+        <aside className="sticky top-[calc(6rem_+_var(--cat-bar))] hidden w-[232px] flex-shrink-0 flex-col gap-1 sm:flex">
           <div className="flex items-center gap-3 px-2 pb-[18px]">
             <div className={`relative h-11 w-11 flex-shrink-0 overflow-hidden rounded-full ${avatarUrl ? "bg-white" : "bg-avatar"}`}>
               {avatarUrl ? (
