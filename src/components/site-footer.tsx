@@ -1,14 +1,12 @@
 import { getTranslations } from "next-intl/server";
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { getActiveRegionsCached, getCategoriesCached, getLogoUrlCached } from "@/lib/cached-data";
+import { getActiveRegionsCached, getCategoriesCached } from "@/lib/cached-data";
 
 export async function SiteFooter({ locale }: { locale: string }) {
   const t = await getTranslations("Footer");
   const tNav = await getTranslations("Nav");
   // Cached across requests (cached-data.ts): the footer is on every page.
-  const [logoUrl, allCategories, regions] = await Promise.all([
-    getLogoUrlCached(),
+  const [allCategories, regions] = await Promise.all([
     getCategoriesCached(),
     getActiveRegionsCached(),
   ]);
@@ -21,14 +19,14 @@ export async function SiteFooter({ locale }: { locale: string }) {
   const topRegions = regions.slice(0, 8);
 
   return (
-    <footer className="bg-brand-dark text-on-brand-muted">
+    <footer className="border-t border-line bg-white text-muted">
       {/* Mobile: simplified -- links + copyright only */}
       <div className="flex flex-col gap-2.5 px-4 pb-7 pt-6 text-[13px] sm:hidden">
         <div className="flex flex-wrap gap-4">
-          <Link href="/privacy" className="transition hover:text-white">
+          <Link href="/privacy" className="transition hover:text-ink">
             {t("privacyPolicy")}
           </Link>
-          <Link href="/terms" className="transition hover:text-white">
+          <Link href="/terms" className="transition hover:text-ink">
             {t("terms")}
           </Link>
         </div>
@@ -39,34 +37,30 @@ export async function SiteFooter({ locale }: { locale: string }) {
       <div className="mx-auto hidden max-w-[1328px] flex-col gap-8 px-4 py-11 pb-7 sm:flex sm:px-6">
         <div className="flex flex-wrap justify-between gap-8">
           <div className="flex max-w-[340px] flex-col gap-3">
-            {logoUrl ? (
-              <Image src={logoUrl} alt="lauks24.lv" width={120} height={26} className="h-[26px] w-auto self-start" />
-            ) : (
-              <span className="font-sans text-base font-bold text-white">lauks24.lv</span>
-            )}
+            <span className="font-sans text-lg font-bold tracking-[-0.01em] text-ink">Lauks24.lv</span>
             <p className="m-0 text-sm leading-relaxed">{t("tagline")}</p>
           </div>
           <div className="flex flex-wrap gap-14 text-sm">
             <div className="flex flex-col gap-2.5">
-              <span className="font-semibold text-white">{t("platform")}</span>
-              <Link href="/map" className="transition hover:text-white">
+              <span className="font-semibold text-ink">{t("platform")}</span>
+              <Link href="/map" className="transition hover:text-ink">
                 {tNav("map")}
               </Link>
-              <Link href="/sludinajumi" className="transition hover:text-white">
+              <Link href="/sludinajumi" className="transition hover:text-ink">
                 {tNav("catalog")}
               </Link>
-              <Link href="/auth/sign-up" className="transition hover:text-white">
+              <Link href="/auth/sign-up" className="transition hover:text-ink">
                 {tNav("createProfile")}
               </Link>
             </div>
             {(rootCategories ?? []).length > 0 && (
               <div className="flex flex-col gap-2.5">
-                <span className="font-semibold text-white">{t("categories")}</span>
+                <span className="font-semibold text-ink">{t("categories")}</span>
                 {(rootCategories ?? []).map((c) => (
                   <Link
                     key={c.id}
                     href={`/map/profiles/${c.slug}`}
-                    className="transition hover:text-white"
+                    className="transition hover:text-ink"
                   >
                     {locale === "lv" ? c.name_lv : c.name_en}
                   </Link>
@@ -75,12 +69,12 @@ export async function SiteFooter({ locale }: { locale: string }) {
             )}
             {topRegions.length > 0 && (
               <div className="flex flex-col gap-2.5">
-                <span className="font-semibold text-white">{t("regions")}</span>
+                <span className="font-semibold text-ink">{t("regions")}</span>
                 {topRegions.map((r) => (
                   <Link
                     key={r.code}
                     href={`/uznemumi/${r.slug}`}
-                    className="transition hover:text-white"
+                    className="transition hover:text-ink"
                   >
                     {r.name}
                   </Link>
@@ -88,17 +82,17 @@ export async function SiteFooter({ locale }: { locale: string }) {
               </div>
             )}
             <div className="flex flex-col gap-2.5">
-              <span className="font-semibold text-white">{t("information")}</span>
-              <Link href="/privacy" className="transition hover:text-white">
+              <span className="font-semibold text-ink">{t("information")}</span>
+              <Link href="/privacy" className="transition hover:text-ink">
                 {t("privacyPolicy")}
               </Link>
-              <Link href="/terms" className="transition hover:text-white">
+              <Link href="/terms" className="transition hover:text-ink">
                 {t("terms")}
               </Link>
             </div>
           </div>
         </div>
-        <div className="border-t border-white/12 pt-5 text-[13px] text-[#aebccb]">
+        <div className="border-t border-line pt-5 text-[13px] text-muted">
           {t("rights", { year: new Date().getFullYear() })}
         </div>
       </div>
