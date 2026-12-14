@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/cached-data";
 import { createClient } from "@/lib/supabase/server";
 
 export type LogoState = { error: string | null };
@@ -55,6 +56,7 @@ export async function updateSiteLogo(
   });
 
   revalidatePath(`/${locale}`, "layout");
+  updateTag(CACHE_TAGS.siteSettings); // cached header/footer logo
   return { error: null };
 }
 
@@ -74,4 +76,5 @@ export async function removeSiteLogo(locale: string) {
   });
 
   revalidatePath(`/${locale}`, "layout");
+  updateTag(CACHE_TAGS.siteSettings); // cached header/footer logo
 }

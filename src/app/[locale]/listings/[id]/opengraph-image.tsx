@@ -1,10 +1,12 @@
 import { getTranslations } from "next-intl/server";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { priceUnitSuffix } from "@/lib/format";
 import { SHARE_SIZE, ShareCard, shareImageResponse, shareLogo, sharePhoto } from "@/lib/share-card";
 
 // The picture Facebook/WhatsApp show for a shared listing: its photo plus
 // title, price, place and seller (see src/lib/share-card.tsx).
+// Rendered per request (CDN-cached for a day: SHARE_IMAGE_CACHE in
+// src/lib/share-card.tsx). Reads via the cookie-free public client.
 export const dynamic = "force-dynamic";
 export const size = SHARE_SIZE;
 export const contentType = "image/png";
@@ -15,7 +17,7 @@ const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? nu
 export default async function Image({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
   const t = await getTranslations({ locale, namespace: "Listing" });
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const [{ data: listing }, { data: images }, { data: logoSetting }] = await Promise.all([
     supabase

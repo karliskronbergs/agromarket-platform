@@ -8,6 +8,7 @@ import { MobileNavMenu } from "@/components/mobile-nav-menu";
 import { SiteNavLinks } from "@/components/site-nav-links";
 import { CategoryBar, type CategoryBarNode } from "@/components/category-bar";
 import { buildCategoryTree, categoryMapPath, type CategoryNode, type CategoryRow } from "@/lib/categories";
+import { getCategoriesCached, getLogoUrlCached } from "@/lib/cached-data";
 
 function initialsFor(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -24,18 +25,11 @@ export async function SiteHeader({ locale }: { locale: string }) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [{ data: logoSetting }, { data: categoryRows }] = await Promise.all([
-    supabase.from("site_settings").select("value").eq("key", "logo_url").maybeSingle(),
-    supabase
-      .from("categories")
-      .select("id, slug, name_lv, name_en, parent_id")
-      .order("sort_order")
-      .order("name_lv"),
-  ]);
-  const logoUrl = logoSetting?.value ?? null;
+  // Logo and categories change rarely: cached across requests (cached-data.ts).
+  const [logoUrl, categoryRows] = await Promise.all([getLogoUrlCached(), getCategoriesCached()]);
 
   // The desktop category bar: three levels, every link into the listings catalog.
-  const allCategories = (categoryRows ?? []) as CategoryRow[];
+  const allCategories: CategoryRow[] = categoryRows;
   const toBarNode = (c: CategoryNode<CategoryRow>, depth: number): CategoryBarNode => ({
     id: c.id,
     name: locale === "lv" ? c.name_lv : c.name_en,

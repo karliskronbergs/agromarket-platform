@@ -1,10 +1,12 @@
 import { getTranslations } from "next-intl/server";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { SHARE_SIZE, ShareCard, shareImageResponse, shareLogo, sharePhoto } from "@/lib/share-card";
 
 // The picture Facebook/WhatsApp show for a shared business profile: cover
 // photo plus a white stripe with the logo and name, main category, region and how many
 // listings it has (see src/lib/share-card.tsx).
+// Rendered per request (CDN-cached for a day: SHARE_IMAGE_CACHE in
+// src/lib/share-card.tsx). Reads via the cookie-free public client.
 export const dynamic = "force-dynamic";
 export const size = SHARE_SIZE;
 export const contentType = "image/png";
@@ -13,7 +15,7 @@ export const alt = "lauks24.lv";
 export default async function Image({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   const t = await getTranslations({ locale, namespace: "Share" });
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const [{ data: profile }, { data: logoSetting }] = await Promise.all([
     supabase.from("profiles").select("id, business_name, region_name, address, avatar_url, cover_url").eq("slug", slug).maybeSingle(),

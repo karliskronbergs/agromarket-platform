@@ -1,19 +1,18 @@
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { getActiveRegions } from "@/lib/regions";
+import { getActiveRegionsCached, getCategoriesCached, getLogoUrlCached } from "@/lib/cached-data";
 
 export async function SiteFooter({ locale }: { locale: string }) {
   const t = await getTranslations("Footer");
   const tNav = await getTranslations("Nav");
-  const supabase = await createClient();
-  const [{ data: logoSetting }, { data: rootCategories }, regions] = await Promise.all([
-    supabase.from("site_settings").select("value").eq("key", "logo_url").maybeSingle(),
-    supabase.from("categories").select("id, slug, name_lv, name_en").is("parent_id", null).order("sort_order"),
-    getActiveRegions(supabase),
+  // Cached across requests (cached-data.ts): the footer is on every page.
+  const [logoUrl, allCategories, regions] = await Promise.all([
+    getLogoUrlCached(),
+    getCategoriesCached(),
+    getActiveRegionsCached(),
   ]);
-  const logoUrl = logoSetting?.value ?? null;
+  const rootCategories = allCategories.filter((c) => !c.parent_id);
 
   // Internal links for crawl discovery, pointing straight at the clean
   // landing pages (/map/profiles/<category>, /uznemumi/<region>) rather

@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/cached-data";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
@@ -63,6 +64,7 @@ export async function addCategory(
   });
 
   revalidatePath(`/${locale}/admin/categories`);
+  updateTag(CACHE_TAGS.categories); // header/footer category cache
   return { error: null };
 }
 
@@ -82,6 +84,7 @@ export async function deleteCategory(locale: string, categoryId: string) {
   });
 
   revalidatePath(`/${locale}/admin/categories`);
+  updateTag(CACHE_TAGS.categories); // header/footer category cache
 }
 
 export async function moveCategory(locale: string, categoryId: string, direction: "up" | "down") {
@@ -114,4 +117,5 @@ export async function moveCategory(locale: string, categoryId: string, direction
   await supabase.from("categories").update({ sort_order: current.sort_order }).eq("id", neighbor.id);
 
   revalidatePath(`/${locale}/admin/categories`);
+  updateTag(CACHE_TAGS.categories); // header/footer category cache
 }

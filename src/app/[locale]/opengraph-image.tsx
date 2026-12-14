@@ -2,14 +2,17 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getTranslations } from "next-intl/server";
-import { createClient } from "@/lib/supabase/server";
+import { getCategoriesCached, getLogoUrlCached } from "@/lib/cached-data";
 import { buildCategoryTree, type CategoryRow } from "@/lib/categories";
+import { SHARE_IMAGE_CACHE } from "@/lib/share-card";
 
 // No bundled photo asset exists for the share banner, so this draws one in
 // code instead: real logo (from site_settings, same as the header) if set,
 // else the text wordmark, plus the homepage headline and top categories.
 // Pages with their own photo (listings, profiles with a cover) set their
 // own openGraph.images via pageMetadata() and never hit this route.
+// Every page without its own share image points here. Rendered per request,
+// but CDN-cached for a day (SHARE_IMAGE_CACHE in src/lib/share-card.tsx).
 export const dynamic = "force-dynamic";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -21,23 +24,16 @@ const LEAF_PATH =
 export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Home" });
-  const supabase = await createClient();
-
-  const [{ data: logoSetting }, { data: categories }, [regular, semibold]] = await Promise.all([
-    supabase.from("site_settings").select("value").eq("key", "logo_url").maybeSingle(),
-    supabase
-      .from("categories")
-      .select("id, slug, name_lv, name_en, parent_id")
-      .order("sort_order")
-      .order("name_lv"),
+  const [logoUrl, categories, [regular, semibold]] = await Promise.all([
+    getLogoUrlCached(),
+    getCategoriesCached(),
     Promise.all([
       readFile(join(process.cwd(), "assets/fonts/Lexend-400.ttf")),
       readFile(join(process.cwd(), "assets/fonts/Lexend-600.ttf")),
     ]),
   ]);
 
-  const logoUrl = logoSetting?.value ?? null;
-  const topCategories = buildCategoryTree<CategoryRow>(categories ?? []).slice(0, 4);
+  const topCategories = buildCategoryTree<CategoryRow>(categories).slice(0, 4);
 
   return new ImageResponse(
     (
@@ -117,6 +113,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         { name: "Lexend", data: regular, weight: 400, style: "normal" },
         { name: "Lexend", data: semibold, weight: 600, style: "normal" },
       ],
+      headers: { "Cache-Control": SHARE_IMAGE_CACHE },
     },
   );
 }

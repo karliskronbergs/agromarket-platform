@@ -24,6 +24,13 @@ import sharp from "sharp";
 
 const S = 1; // drawing scale; layout sizes below are in 1200x630 units
 const px = (n: number) => Math.round(n * S);
+// Drawing a share image costs ~2 s of server CPU and every link preview /
+// crawler fetches it, so Vercel's CDN keeps each one for a day and serves the
+// old copy for up to a week while a fresh one is drawn in the background.
+// (Next.js itself won't cache these routes: image routes with URL params
+// always render on request.)
+export const SHARE_IMAGE_CACHE = "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
+
 export const SHARE_SIZE = { width: px(1200), height: px(630) };
 const PHOTO_W = px(640);
 const PAD_X = 56;
@@ -105,7 +112,7 @@ export async function shareImageResponse(card: ReactElement): Promise<Response> 
     .png({ compressionLevel: 9 })
     .toBuffer();
   return new Response(new Uint8Array(out), {
-    headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=600, s-maxage=600" },
+    headers: { "Content-Type": "image/png", "Cache-Control": SHARE_IMAGE_CACHE },
   });
 }
 
