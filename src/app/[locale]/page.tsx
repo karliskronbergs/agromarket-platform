@@ -6,6 +6,7 @@ import { buildCategoryTree, type CategoryRow } from "@/lib/categories";
 import { getAttributesByProfileIds, makeListingAttributeFilter } from "@/lib/attributes";
 import { CATEGORY_ICONS } from "@/components/icons";
 import { HeroSearch } from "@/components/hero-search";
+import { SignupBanner } from "@/components/signup-banner";
 import { HomeMapPreview } from "@/components/home-map-preview";
 import { LatestListingsShelf, type QuickLookListing } from "@/components/latest-listings";
 import { RememberListContext } from "@/components/remember-list-context";
@@ -326,16 +327,7 @@ export default async function Home({
         )}
 
         <section className="px-4 pb-7 pt-8">
-          <div className="flex flex-col gap-3.5 rounded-[20px] bg-brand p-6">
-            <div className="text-balance text-[21px] font-semibold leading-[1.25] text-white">{t("ctaTitle")}</div>
-            <div className="text-sm leading-[1.5] text-on-brand-muted">{t("ctaBodyShort")}</div>
-            <Link
-              href="/auth/sign-up"
-              className="rounded-md bg-white py-3.5 text-center font-semibold text-action"
-            >
-              {t("ctaPrimary")}
-            </Link>
-          </div>
+          <SignupBanner title={t("ctaTitle")} body={t("ctaBodyShort")} cta={t("ctaPrimary")} yourFarm={t("ctaYourFarm")} />
         </section>
       </div>
 
@@ -363,29 +355,9 @@ export default async function Home({
         )}
 
         {/* CTA band */}
-        <section className="mx-auto max-w-[1328px] px-6 pb-20 pt-14">
-          <div className="flex flex-wrap items-center justify-between gap-8 rounded-[24px] bg-brand p-12">
-            <div className="max-w-[620px]">
-              <h2 className="m-0 mb-2.5 text-balance text-[30px] font-semibold tracking-[-0.01em] text-white">
-                {t("ctaTitle")}
-              </h2>
-              <p className="m-0 text-base leading-[1.55] text-on-brand-muted">{t("ctaBody")}</p>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              <Link
-                href="/auth/sign-up"
-                className="rounded-md bg-white px-5 py-3.5 font-semibold text-action transition hover:bg-action-soft"
-              >
-                {t("ctaPrimary")}
-              </Link>
-              <Link
-                href="/map"
-                className="rounded-md border border-white/40 px-5 py-3.5 font-medium text-white transition hover:bg-white/10"
-              >
-                {t("ctaSecondary")}
-              </Link>
-            </div>
-          </div>
+        {/* About 2/3 of the content width, centred. */}
+        <section className="mx-auto max-w-[904px] px-6 pb-20 pt-14">
+          <SignupBanner title={t("ctaTitle")} body={t("ctaBody")} cta={t("ctaPrimary")} yourFarm={t("ctaYourFarm")} />
         </section>
       </div>
     </main>

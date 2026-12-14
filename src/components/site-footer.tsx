@@ -37,12 +37,12 @@ export async function SiteFooter({ locale }: { locale: string }) {
       <div className="mx-auto hidden max-w-[1328px] flex-col gap-8 px-4 py-11 pb-7 sm:flex sm:px-6">
         <div className="flex flex-wrap justify-between gap-8">
           <div className="flex max-w-[340px] flex-col gap-3">
-            <span className="font-sans text-lg font-bold tracking-[-0.01em] text-muted">Lauks24.lv</span>
+            <span className="font-sans text-lg font-normal tracking-[-0.01em] text-muted">Lauks24.lv</span>
             <p className="m-0 text-sm leading-relaxed">{t("tagline")}</p>
           </div>
           <div className="flex flex-wrap gap-14 text-sm">
             <div className="flex flex-col gap-2.5">
-              <span className="mb-1 text-base font-semibold text-muted">{t("platform")}</span>
+              <span className="mb-1 text-base font-normal text-muted">{t("platform")}</span>
               <Link href="/map" className="transition hover:text-ink">
                 {tNav("map")}
               </Link>
@@ -55,7 +55,7 @@ export async function SiteFooter({ locale }: { locale: string }) {
             </div>
             {(rootCategories ?? []).length > 0 && (
               <div className="flex flex-col gap-2.5">
-                <span className="mb-1 text-base font-semibold text-muted">{t("categories")}</span>
+                <span className="mb-1 text-base font-normal text-muted">{t("categories")}</span>
                 {(rootCategories ?? []).map((c) => (
                   <Link
                     key={c.id}
@@ -69,7 +69,7 @@ export async function SiteFooter({ locale }: { locale: string }) {
             )}
             {topRegions.length > 0 && (
               <div className="flex flex-col gap-2.5">
-                <span className="mb-1 text-base font-semibold text-muted">{t("regions")}</span>
+                <span className="mb-1 text-base font-normal text-muted">{t("regions")}</span>
                 {topRegions.map((r) => (
                   <Link
                     key={r.code}
@@ -82,7 +82,7 @@ export async function SiteFooter({ locale }: { locale: string }) {
               </div>
             )}
             <div className="flex flex-col gap-2.5">
-              <span className="mb-1 text-base font-semibold text-muted">{t("information")}</span>
+              <span className="mb-1 text-base font-normal text-muted">{t("information")}</span>
               <Link href="/privacy" className="transition hover:text-ink">
                 {t("privacyPolicy")}
               </Link>
