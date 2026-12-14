@@ -693,9 +693,9 @@ export function MapView({
     <div className="sticky -bottom-4 z-[3] mt-[6px] -mx-2 -mb-4 flex justify-center bg-gradient-to-b from-transparent to-white/[0.96] px-3 pb-[14px] pt-3">
       <Link
         href={mode === "profiles" ? `/${locale}/auth/sign-up` : addListingHref}
-        className="inline-flex h-[38px] items-center gap-[7px] rounded-md bg-action pl-[13px] pr-4 text-[14px] font-semibold text-white shadow-[0_6px_16px_rgba(59,81,102,0.28)] transition hover:bg-action-hover active:scale-[0.96]"
+        className="btn-metal inline-flex h-[30px] items-center gap-[6px] rounded-md pl-[10px] pr-[13px] text-[12px] font-normal tracking-[0.01em] text-white/90 active:scale-[0.96]"
       >
-        <IconPlus className="h-[14px] w-[14px] flex-shrink-0" />
+        <IconPlus className="h-[11px] w-[11px] flex-shrink-0" />
         {mode === "profiles" ? labels.createProfileCta : labels.addListingCta}
       </Link>
     </div>
