@@ -16,13 +16,17 @@ import { ChipScroller } from "@/components/chip-scroller";
 import { usePrefersReducedMotion, fadeTransition } from "@/lib/motion";
 import type { MapMode } from "@/components/map-view";
 
-// design_handoff_v2/MAP_PANEL_SPEC.md "2.4": the selected chip is solid
-// green with a white label (icons use currentColor so they follow suit
-// automatically), everything else stays neutral -- no border, no white fill.
+// Category chips (map panel, catalog, Pro shelves): light outlined pills.
+// The selected one gets a pale blue tint and blue text, not a solid fill
+// (one quiet accent; icons use currentColor so they follow suit).
 export const chipClass = (active: boolean, hasIcon: boolean) =>
-  `flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full text-[13px] font-medium transition active:scale-95 ${
-    hasIcon ? "py-[7px] pl-[10px] pr-3" : "px-3 py-[7px]"
-  } ${active ? "bg-action text-white" : "bg-black/[0.06] text-ink"}`;
+  `flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border text-[13px] transition active:scale-95 ${
+    hasIcon ? "py-[6px] pl-[10px] pr-3" : "px-3 py-[6px]"
+  } ${
+    active
+      ? "border-action-soft-strong bg-action-soft font-semibold text-action-ink"
+      : "border-line-strong bg-white font-medium text-ink-soft hover:border-muted/50"
+  }`;
 
 // MAP_PANEL_SPEC.md "2.5": a round checkbox for "Visas apakškategorijas",
 // a rounded-square one for every real subcategory row underneath it.

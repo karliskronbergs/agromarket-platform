@@ -1117,7 +1117,7 @@ function ResultCard({
   const isSel = p.id === selected;
   // MAP_PANEL_SPEC.md "3": flat rows on the glass, no card borders or
   // shadows -- selection/hover is a background tint, not a border swap.
-  const rowBg = isSel ? "rgba(59,81,102,0.12)" : "transparent";
+  const rowBg = isSel ? "rgba(29,35,41,0.06)" : "transparent";
   return (
     <Link
       ref={cardRef}

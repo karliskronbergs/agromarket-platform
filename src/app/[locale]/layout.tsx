@@ -70,7 +70,7 @@ export default async function LocaleLayout({
       lang={locale}
       className={`${lexend.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-canvas">
+      <body className="min-h-full flex flex-col bg-white">
         <NextIntlClientProvider messages={rootMessages}>
           <SiteHeader locale={locale} />
           {children}

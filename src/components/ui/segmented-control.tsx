@@ -46,7 +46,7 @@ export function SegmentedControl<T extends string>({
   return (
     <div
       ref={trackRef}
-      className={`relative flex gap-0.5 rounded-xl bg-black/[0.06] p-[3px] ${fill ? "" : "w-fit"} ${className}`}
+      className={`relative flex gap-0.5 rounded-[9px] bg-black/[0.06] p-[3px] ${fill ? "" : "w-fit"} ${className}`}
     >
       {thumb && (
         <div

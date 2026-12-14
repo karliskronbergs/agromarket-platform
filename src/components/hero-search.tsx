@@ -36,7 +36,7 @@ export function HeroSearch({
   }
 
   return (
-    <div className="flex max-w-[600px] flex-col gap-1.5 rounded-2xl border border-line-strong bg-white p-1.5 shadow-[0_6px_18px_rgba(29,35,41,0.06)] sm:gap-2 sm:p-2 sm:shadow-[0_8px_24px_rgba(29,35,41,0.06)]">
+    <div className="flex max-w-[600px] flex-col gap-1.5 rounded-xl sm:rounded-[14px] border border-line-strong bg-white p-1.5 shadow-[0_6px_18px_rgba(29,35,41,0.06)] sm:gap-2 sm:p-2 sm:shadow-[0_8px_24px_rgba(29,35,41,0.06)]">
       <SegmentedControl items={tabs} value={mode} onChange={setMode} />
       <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:gap-2">
         <input

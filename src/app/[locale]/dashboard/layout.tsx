@@ -45,7 +45,7 @@ export default async function DashboardLayout({
 
   return (
     <NextIntlClientProvider messages={pickMessages(messages, ["Dashboard", "Listing", "Profile"])}>
-      <div className="flex flex-1 flex-col bg-canvas">
+      <div className="flex flex-1 flex-col bg-white">
         <DashboardShell
           locale={locale}
           name={profile?.business_name ?? user.email ?? ""}

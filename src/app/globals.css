@@ -7,7 +7,7 @@
      accent  = warm wheat/amber: "Pērk" (wanted) and "Rezervācijai" badges
    Neutrals (ink/muted/faint, line, canvas) carry everything else. */
 :root {
-  --background: #f5f6f4;
+  --background: #ffffff; /* page background: white (the grey --color-canvas is for input fills and panels) */
   --foreground: #2c333a;
 
   --color-brand: #3b5166;
