@@ -52,7 +52,7 @@ export function HeroSearch({
         <button
           type="button"
           onClick={submit}
-          className="flex-shrink-0 rounded-md bg-action px-6 py-3.5 text-base font-semibold text-white transition hover:bg-action-hover"
+          className="btn-metal flex-shrink-0 rounded-md px-6 py-3.5 text-base font-normal text-white/95"
         >
           {labels.searchCta}
         </button>

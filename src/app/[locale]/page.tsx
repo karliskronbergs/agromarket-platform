@@ -259,7 +259,7 @@ export default async function Home({
 
           <Link
             href="/map"
-            className="relative mt-6 block h-[200px] overflow-hidden rounded-2xl border border-line bg-map-bg sm:mt-0 sm:h-[360px] sm:rounded-[20px]"
+            className="group relative mt-6 block h-[200px] overflow-hidden rounded-2xl border border-line bg-map-bg sm:mt-0 sm:h-[360px] sm:rounded-[20px]"
           >
             <HomeMapPreview points={mapPoints} />
             <div className="absolute inset-x-2.5 bottom-2.5 z-[500] flex items-center gap-3 rounded-xl bg-white p-3 shadow-[0_4px_14px_rgba(29,35,41,0.12)] sm:hidden">
@@ -267,7 +267,7 @@ export default async function Home({
                 <div className="text-[15px] font-semibold text-ink">{t("mapPreviewTitleMobile")}</div>
                 <div className="mt-0.5 text-xs text-muted">{t("mapPreviewSubtitleMobile")}</div>
               </div>
-              <span className="flex-shrink-0 rounded-md bg-action px-3 py-2 text-[13px] font-semibold text-white">
+              <span className="btn-metal flex-shrink-0 rounded-md px-3 py-2 text-[13px] font-normal text-white/95">
                 {t("mapPreviewCtaShort")}
               </span>
             </div>
@@ -276,7 +276,7 @@ export default async function Home({
                 <div className="text-[15px] font-semibold text-ink">{t("mapPreviewTitle")}</div>
                 <div className="mt-0.5 text-[13px] text-muted">{t("mapPreviewSubtitle")}</div>
               </div>
-              <span className="rounded-md bg-action px-4 py-2.5 text-sm font-semibold text-white">
+              <span className="btn-metal rounded-md px-4 py-2.5 text-sm font-normal text-white/95">
                 {t("mapPreviewCta")}
               </span>
             </div>
