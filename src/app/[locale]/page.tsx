@@ -327,7 +327,7 @@ export default async function Home({
         )}
 
         <section className="px-4 pb-7 pt-8">
-          <SignupBanner title={t("ctaTitle")} body={t("ctaBodyShort")} cta={t("ctaPrimary")} yourFarm={t("ctaYourFarm")} />
+          <SignupBanner title={t("ctaTitle")} body={t("ctaBodyShort")} cta={t("ctaPrimary")} yourFarm={t("ctaYourFarm")} points={mapPoints} />
         </section>
       </div>
 
@@ -357,7 +357,7 @@ export default async function Home({
         {/* CTA band */}
         {/* About 2/3 of the content width, centred. */}
         <section className="mx-auto max-w-[904px] px-6 pb-20 pt-14">
-          <SignupBanner title={t("ctaTitle")} body={t("ctaBody")} cta={t("ctaPrimary")} yourFarm={t("ctaYourFarm")} />
+          <SignupBanner title={t("ctaTitle")} body={t("ctaBody")} cta={t("ctaPrimary")} yourFarm={t("ctaYourFarm")} points={mapPoints} />
         </section>
       </div>
     </main>
