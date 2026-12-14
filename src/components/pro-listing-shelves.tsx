@@ -75,7 +75,7 @@ export function ProListingShelves({
       {/* Same search box and chip row as the map panel (MAP_PANEL_SPEC.md),
           stuck under the back bar while the shelves scroll. */}
       <div className="sticky top-[105px] z-[800] -mx-4 flex flex-col gap-2.5 bg-white/95 px-4 py-2.5 backdrop-blur sm:top-[calc(115px_+_var(--cat-bar))]">
-        <MapSearchBar key={searchKey} id="pro-shelves-search" value={query} placeholder={labels.search} onSearch={setQuery} live />
+        <MapSearchBar key={searchKey} id="pro-shelves-search" value={query} placeholder={labels.search} onSearch={setQuery} live compact />
         <ChipScroller activeKey={results ? "" : (active ?? "all")}>
           <button data-chip="all" type="button" onClick={() => choose(null)} className={chipClass(!active && !results, false)}>
             {labels.all} ({total})
