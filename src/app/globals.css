@@ -247,7 +247,9 @@ body {
 .map-pin--selected {
   width: 28px;
   height: 28px;
-  background: var(--color-action-hover);
+  /* Same blue as before, lit like the Pro pin: a highlight up-left fading
+     into the base colour and a darker rim. */
+  background: radial-gradient(circle at 35% 30%, #a9bccf 0%, var(--color-action-hover) 40%, #1f2d3a 100%);
   box-shadow: 0 0 0 6px rgb(47 66 84 / 0.2), 0 2px 8px rgb(29 35 41 / 0.3);
 }
 .map-pin--pro.map-pin--selected {
