@@ -7,7 +7,7 @@ import "leaflet/dist/leaflet.css";
 export function MiniMap({
   lat,
   lng,
-  color = "#3f6e4a",
+  color = "#3b5166",
 }: {
   lat: number;
   lng: number;

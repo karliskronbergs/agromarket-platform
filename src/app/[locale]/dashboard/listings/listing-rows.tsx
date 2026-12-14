@@ -190,7 +190,7 @@ function ListingRow({
   const thumb = (
     <div
       style={!l.imageUrl ? STRIPE_BG : undefined}
-      className="relative h-[88px] w-[88px] flex-shrink-0 overflow-hidden rounded-[10px]"
+      className="relative h-[88px] w-[88px] flex-shrink-0 overflow-hidden rounded-md"
     >
       {l.imageUrl && <Image src={l.imageUrl} alt="" fill sizes="88px" className="object-cover" />}
     </div>
@@ -266,7 +266,7 @@ function ListingRow({
               <div className="flex flex-wrap gap-1.5">
                 <Link
                   href={`/dashboard/listings/${l.id}`}
-                  className="rounded-[9px] border border-line-strong bg-white px-3.5 py-2 text-sm font-medium text-ink transition hover:border-action"
+                  className="rounded-md border border-line-strong bg-white px-3.5 py-2 text-sm font-medium text-ink transition hover:border-action"
                 >
                   {labels.editListing}
                 </Link>
@@ -276,7 +276,7 @@ function ListingRow({
                 <button
                   type="button"
                   onClick={onDelete}
-                  className="rounded-[9px] border border-danger-line bg-white px-3.5 py-2 text-sm font-medium text-danger transition hover:bg-danger-soft"
+                  className="rounded-md border border-danger-line bg-white px-3.5 py-2 text-sm font-medium text-danger transition hover:bg-danger-soft"
                 >
                   {labels.deleteCta}
                 </button>

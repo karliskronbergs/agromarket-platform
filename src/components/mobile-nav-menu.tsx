@@ -128,7 +128,7 @@ export function MobileNavMenu({
                 <Link
                   href="/auth/sign-up"
                   onClick={() => setOpen(false)}
-                  className="mt-1.5 rounded-xl bg-action py-3.5 text-center text-base font-semibold text-white"
+                  className="mt-1.5 rounded-md bg-action py-3.5 text-center text-base font-semibold text-white"
                 >
                   {labels.createProfile}
                 </Link>

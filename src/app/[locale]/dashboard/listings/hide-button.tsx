@@ -11,7 +11,7 @@ export function HideButton({ locale, listingId }: { locale: string; listingId: s
     <form action={boundHide}>
       <button
         type="submit"
-        className="rounded-[9px] border border-line-strong bg-white px-3.5 py-2 text-sm font-medium text-ink transition hover:border-action"
+        className="rounded-md border border-line-strong bg-white px-3.5 py-2 text-sm font-medium text-ink transition hover:border-action"
       >
         {t("hideListing")}
       </button>

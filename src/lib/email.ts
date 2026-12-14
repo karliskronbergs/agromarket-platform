@@ -96,5 +96,5 @@ export function emailHeading(text: string): string {
 }
 
 export function emailButton(href: string, label: string): string {
-  return `<a href="${href}" style="display:inline-block;margin-top:20px;background:#3f6e4a;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 24px;border-radius:10px;">${label}</a>`;
+  return `<a href="${href}" style="display:inline-block;margin-top:20px;background:#3b5166;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 24px;border-radius:6px;">${label}</a>`;
 }

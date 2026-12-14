@@ -22,7 +22,7 @@ type ExistingImage = { id: string; url: string };
 const WEIGHT_UNIT_CATEGORY_SLUG = "seklas-un-graudi";
 
 const inputClass =
-  "rounded-xl border border-transparent bg-canvas px-3.5 py-3 text-base sm:text-[15px] text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]";
+  "rounded-md border border-transparent bg-canvas px-3.5 py-3 text-base sm:text-[15px] text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(59,81,102,0.12)]";
 
 export function ListingForm({
   locale,
@@ -194,7 +194,7 @@ export function ListingForm({
               {CONDITION_OPTIONS.map((opt) => (
                 <label
                   key={opt.value}
-                  className="cursor-pointer rounded-[9px] px-3.5 py-2 text-sm font-medium text-muted transition has-checked:bg-white has-checked:text-ink"
+                  className="cursor-pointer rounded-md px-3.5 py-2 text-sm font-medium text-muted transition has-checked:bg-white has-checked:text-ink"
                 >
                   <input
                     type="radio"
@@ -306,14 +306,14 @@ export function ListingForm({
       <div className="sticky bottom-0 -mx-4 flex flex-wrap justify-end gap-2.5 bg-white/[0.86] px-4 py-3 shadow-[0_-1px_0_rgba(20,26,32,0.08)] backdrop-blur-[24px] backdrop-saturate-[1.8] sm:-mx-6 sm:px-6">
         <Link
           href="/dashboard/listings"
-          className="rounded-[10px] border border-line-strong bg-white px-[18px] py-3 text-[15px] font-medium text-ink transition hover:border-action"
+          className="rounded-md border border-line-strong bg-white px-[18px] py-3 text-[15px] font-medium text-ink transition hover:border-action"
         >
           {td("formCancel")}
         </Link>
         <button
           type="submit"
           disabled={isPending}
-          className="flex items-center justify-center gap-2 rounded-[10px] bg-action px-[22px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-md bg-action px-[22px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover disabled:opacity-60"
         >
           {isPending && <Spinner className="h-4 w-4" />}
           {listingId ? td("formSaveChanges") : td("formPublish")}

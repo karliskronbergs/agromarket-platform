@@ -47,7 +47,7 @@ export default async function DashboardPage({
         <p className="text-[15px] text-muted">{tProfile("noProfileYet")}</p>
         <Link
           href="/dashboard/profile"
-          className="mx-auto w-fit rounded-[10px] bg-action px-5 py-3 text-sm font-semibold text-white transition hover:bg-action-hover"
+          className="mx-auto w-fit rounded-md bg-action px-5 py-3 text-sm font-semibold text-white transition hover:bg-action-hover"
         >
           {tProfile("createCta")}
         </Link>
@@ -96,7 +96,7 @@ export default async function DashboardPage({
         </div>
         <Link
           href="/dashboard/listings/new"
-          className="hidden rounded-[10px] bg-action px-[18px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover sm:inline-block"
+          className="hidden rounded-md bg-action px-[18px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover sm:inline-block"
         >
           {t("addListing")}
         </Link>
@@ -127,13 +127,13 @@ export default async function DashboardPage({
         <div className="flex flex-wrap gap-2">
           <Link
             href="/dashboard/profile"
-            className="rounded-[10px] border border-line-strong bg-white px-3.5 py-2.5 text-sm font-medium text-ink transition hover:border-action"
+            className="rounded-md border border-line-strong bg-white px-3.5 py-2.5 text-sm font-medium text-ink transition hover:border-action"
           >
             {t("editProfileCta")}
           </Link>
           <Link
             href={`/profiles/${profile.slug}`}
-            className="rounded-[10px] border border-line-strong bg-white px-3.5 py-2.5 text-sm font-medium text-ink transition hover:border-action"
+            className="rounded-md border border-line-strong bg-white px-3.5 py-2.5 text-sm font-medium text-ink transition hover:border-action"
           >
             {t("viewPublicProfileCta")}
           </Link>
@@ -173,7 +173,7 @@ export default async function DashboardPage({
             <form action={boundRequestVerification}>
               <button
                 type="submit"
-                className="rounded-[10px] bg-action px-4 py-[11px] text-sm font-semibold text-white transition hover:bg-action-hover"
+                className="rounded-md bg-action px-4 py-[11px] text-sm font-semibold text-white transition hover:bg-action-hover"
               >
                 {t("requestVerification")}
               </button>
@@ -197,7 +197,7 @@ export default async function DashboardPage({
           <div className="max-w-[420px] text-[15px] leading-[1.5] text-muted">{t("noListingsBody")}</div>
           <Link
             href="/dashboard/listings/new"
-            className="mt-2 rounded-[10px] bg-action px-5 py-[13px] text-[15px] font-semibold text-white transition hover:bg-action-hover"
+            className="mt-2 rounded-md bg-action px-5 py-[13px] text-[15px] font-semibold text-white transition hover:bg-action-hover"
           >
             {t("addFirstListing")}
           </Link>
@@ -214,7 +214,7 @@ export default async function DashboardPage({
                 key={l.id}
                 className="flex items-center gap-3.5 border-b border-line-soft px-4 py-3.5 last:border-b-0"
               >
-                <div style={!firstImage ? STRIPE_BG : undefined} className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-[10px]">
+                <div style={!firstImage ? STRIPE_BG : undefined} className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-md">
                   {firstImage && <Image src={firstImage.url} alt="" fill sizes="56px" className="object-cover" />}
                 </div>
                 <div className="min-w-0 flex-1">

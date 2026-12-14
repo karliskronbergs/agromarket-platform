@@ -25,7 +25,7 @@ export function AutoRenewCheckbox({
   }
 
   return (
-    <label className="flex items-center gap-1.5 rounded-[9px] border border-line-strong bg-white px-3.5 py-2 text-sm font-medium text-ink">
+    <label className="flex items-center gap-1.5 rounded-md border border-line-strong bg-white px-3.5 py-2 text-sm font-medium text-ink">
       <input
         type="checkbox"
         checked={checked}

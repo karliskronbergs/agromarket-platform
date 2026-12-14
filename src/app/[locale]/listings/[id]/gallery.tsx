@@ -126,7 +126,7 @@ export function Gallery({ images, title, locale }: { images: string[]; title: st
               key={src + i}
               type="button"
               onClick={() => scrollTo(i)}
-              className="relative aspect-[4/3] overflow-hidden rounded-[10px] border-2"
+              className="relative aspect-[4/3] overflow-hidden rounded-md border-2"
               style={{ borderColor: i === active ? "var(--color-action)" : "transparent" }}
             >
               <Image src={src} alt={`${title} — ${photoWord} ${i + 1}`} fill sizes="160px" className="object-cover" />

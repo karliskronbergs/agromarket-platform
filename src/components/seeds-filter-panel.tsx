@@ -66,7 +66,7 @@ export function SeedsFilterPanel({
                 onApply({ ...filters, title: title.trim() || undefined });
                 close();
               }}
-              className="rounded-[10px] bg-action py-2.5 text-sm font-semibold text-white transition hover:bg-action-hover"
+              className="rounded-md bg-action py-2.5 text-sm font-semibold text-white transition hover:bg-action-hover"
             >
               {labels.apply}
             </button>
@@ -103,7 +103,7 @@ export function SeedsFilterPanel({
                 onApply({ ...filters, priceMin: priceMin || undefined, priceMax: priceMax || undefined });
                 close();
               }}
-              className="rounded-[10px] bg-action py-2.5 text-sm font-semibold text-white transition hover:bg-action-hover"
+              className="rounded-md bg-action py-2.5 text-sm font-semibold text-white transition hover:bg-action-hover"
             >
               {labels.apply}
             </button>

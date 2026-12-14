@@ -33,7 +33,7 @@ export function PasswordInput({
         value={value}
         onChange={onChange}
         onBlur={onBlur}
-        className={`${className} pr-10`}
+        className={`${className} w-full pr-10`}
       />
       <button
         type="button"

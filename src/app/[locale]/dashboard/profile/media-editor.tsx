@@ -84,7 +84,7 @@ export function ProfileMediaEditor({
         style={{
           background: coverPreview
             ? undefined
-            : "linear-gradient(120deg,#3f6e4a,#5c8a2e,#7a9c4a)",
+            : "linear-gradient(120deg,#3b5166,#4f6a82,#6b8499)",
         }}
       >
         {coverPreview && (

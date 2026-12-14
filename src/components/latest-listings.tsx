@@ -364,7 +364,7 @@ function QuickLookSheet({
                   <div className="flex flex-wrap gap-2.5">
                     <Link
                       href={`/listings/${listing.id}#contact`}
-                      className="flex-1 basis-[160px] rounded-[14px] bg-action py-3.5 text-center text-base font-semibold text-white transition hover:bg-action-hover"
+                      className="flex-1 basis-[160px] rounded-md bg-action py-3.5 text-center text-base font-semibold text-white transition hover:bg-action-hover"
                     >
                       {labels.message}
                     </Link>

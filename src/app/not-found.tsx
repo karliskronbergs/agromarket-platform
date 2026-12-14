@@ -27,7 +27,7 @@ export default function NotFound() {
           <h1 className="text-2xl font-semibold text-ink">Lapa nav atrasta / Page not found</h1>
           <Link
             href="/"
-            className="mt-2 rounded-[10px] bg-action px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#345a3d]"
+            className="mt-2 rounded-md bg-action px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#345a3d]"
           >
             Uz sākumu / Back to home
           </Link>

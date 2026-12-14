@@ -31,7 +31,7 @@ export default function NotFound() {
       <p className="text-[15px] text-muted">{t("body")}</p>
       <Link
         href="/"
-        className="mt-2 rounded-[10px] bg-action px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#345a3d]"
+        className="mt-2 rounded-md bg-action px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#345a3d]"
       >
         {t("cta")}
       </Link>

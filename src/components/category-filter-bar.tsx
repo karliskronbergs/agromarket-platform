@@ -245,7 +245,7 @@ function RootChip({
                     onSelect(root.id, Array.from(draft));
                     close();
                   }}
-                  className="w-full rounded-xl bg-action px-4 py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover"
+                  className="w-full rounded-md bg-action px-4 py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover"
                 >
                   {showResultsText}
                 </button>

@@ -47,12 +47,12 @@ export function HeroSearch({
             if (e.key === "Enter") submit();
           }}
           placeholder={mode === "profiles" ? labels.placeholderProfiles : labels.placeholderListings}
-          className="min-w-0 rounded-xl border border-transparent bg-canvas px-4 py-3.5 text-base text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)] sm:min-w-60 sm:flex-1"
+          className="min-w-0 rounded-md border border-transparent bg-canvas px-4 py-3.5 text-base text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(59,81,102,0.12)] sm:min-w-60 sm:flex-1"
         />
         <button
           type="button"
           onClick={submit}
-          className="flex-shrink-0 rounded-[10px] bg-action px-6 py-3.5 text-base font-semibold text-white transition hover:bg-action-hover"
+          className="flex-shrink-0 rounded-md bg-action px-6 py-3.5 text-base font-semibold text-white transition hover:bg-action-hover"
         >
           {labels.searchCta}
         </button>

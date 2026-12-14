@@ -33,7 +33,7 @@ export function CheckboxPill({
       <span
         className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2 transition-all ${
           checked
-            ? "border-action bg-action shadow-[0_1px_3px_rgba(63,110,74,0.5)]"
+            ? "border-action bg-action shadow-[0_1px_3px_rgba(59,81,102,0.5)]"
             : "border-line-strong bg-white"
         }`}
       >
@@ -49,7 +49,7 @@ export function CheckboxPill({
 }
 
 export const filterFieldClass =
-  "w-full rounded-lg border border-transparent bg-canvas px-3 py-2 text-base sm:text-sm text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]";
+  "w-full rounded-lg border border-transparent bg-canvas px-3 py-2 text-base sm:text-sm text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(59,81,102,0.12)]";
 
 export function FilterPill({
   label,

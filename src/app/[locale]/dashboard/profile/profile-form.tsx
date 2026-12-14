@@ -16,7 +16,7 @@ type Category = CategoryRow;
 type Attribute = AttributeInfo & { id: string };
 
 const inputClass =
-  "rounded-xl border border-transparent bg-canvas px-3.5 py-3 text-base sm:text-[15px] text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]";
+  "rounded-md border border-transparent bg-canvas px-3.5 py-3 text-base sm:text-[15px] text-ink outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(59,81,102,0.12)]";
 
 export function ProfileForm({
   locale,
@@ -164,14 +164,14 @@ export function ProfileForm({
       <div className="flex flex-wrap justify-end gap-2.5">
         <Link
           href="/dashboard"
-          className="rounded-[10px] border border-line-strong bg-white px-[18px] py-3 text-[15px] font-medium text-ink transition hover:border-action"
+          className="rounded-md border border-line-strong bg-white px-[18px] py-3 text-[15px] font-medium text-ink transition hover:border-action"
         >
           {td("profileCancel")}
         </Link>
         <button
           type="submit"
           disabled={isPending}
-          className="flex items-center justify-center gap-2 rounded-[10px] bg-action px-[22px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-md bg-action px-[22px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover disabled:opacity-60"
         >
           {isPending && <Spinner className="h-4 w-4" />}
           {t("save")}

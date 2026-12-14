@@ -50,7 +50,7 @@ export default async function AccountPage({
           </div>
           <Link
             href="/auth/forgot-password"
-            className="rounded-[9px] border border-line-strong px-3.5 py-2 text-sm font-medium text-ink transition hover:border-action"
+            className="rounded-md border border-line-strong px-3.5 py-2 text-sm font-medium text-ink transition hover:border-action"
           >
             {t("accountChangePassword")}
           </Link>
@@ -66,7 +66,7 @@ export default async function AccountPage({
             <form action={boundRequestVerification}>
               <button
                 type="submit"
-                className="rounded-[9px] border border-action px-3.5 py-2 text-sm font-semibold text-action-ink transition hover:bg-action-soft"
+                className="rounded-md border border-action px-3.5 py-2 text-sm font-semibold text-action-ink transition hover:bg-action-soft"
               >
                 {t("requestVerification")}
               </button>
@@ -86,7 +86,7 @@ export default async function AccountPage({
           text={t("deleteProfileText")}
           cta={t("deleteProfileCta")}
           cancelLabel={t("modalCancel")}
-          triggerClassName="flex-shrink-0 rounded-[9px] border border-[#e3b5b0] bg-white px-3.5 py-2 text-sm font-semibold text-danger transition hover:bg-danger-soft"
+          triggerClassName="flex-shrink-0 rounded-md border border-[#e3b5b0] bg-white px-3.5 py-2 text-sm font-semibold text-danger transition hover:bg-danger-soft"
           triggerLabel={t("deleteProfileHeading")}
         />
       </div>

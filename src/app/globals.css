@@ -14,11 +14,13 @@
   --color-brand-dark: #2f4254;
   --color-on-brand-muted: #d6dee6;
 
-  --color-action: #3f6e4a;
-  --color-action-hover: #355d3e;
-  --color-action-ink: #2f5538; /* green text on a light green tint */
-  --color-action-soft: #eef3ee;
-  --color-action-soft-strong: #e6efe6;
+  /* One accent: "action" is the brand blue (was green until 2026-12-14). */
+  --color-action: #3b5166;
+  --color-action-hover: #2f4254;
+  --color-action-ink: #2f4254; /* blue text on a light blue tint */
+  --color-action-soft: #e9eef3;
+  --color-action-soft-strong: #dde5ec;
+  --color-pin: #5f7d99; /* map pins and clusters; the selected pin is action-hover */
 
   --color-accent: #7a5516;
   --color-accent-soft: #f5ecd9;
@@ -42,7 +44,7 @@
   --color-danger-line: #f0d4d1;
 
   /* pro (coral): the Pro business mark only -- ring + PRO badge */
-  --color-verified: #5c9e6c; /* verified pill: lighter than action on purpose */
+  --color-verified: #5f7d99; /* verified pill: lighter than action on purpose */
   --color-danger-mark: #dc2626; /* admin pill */
   --color-pro: #e8604f;
   --color-pro-light: #ffb8ab;
@@ -231,7 +233,7 @@ body {
   box-sizing: border-box;
   border-radius: 9999px;
   border: 3px solid #fff;
-  background: var(--color-action);
+  background: var(--color-pin);
   box-shadow: 0 1px 2px rgb(29 35 41 / 0.25), 0 3px 8px rgb(29 35 41 / 0.18);
   transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
 }
@@ -245,8 +247,8 @@ body {
 .map-pin--selected {
   width: 28px;
   height: 28px;
-  background: var(--color-brand);
-  box-shadow: 0 0 0 6px rgb(59 81 102 / 0.18), 0 2px 8px rgb(29 35 41 / 0.3);
+  background: var(--color-action-hover);
+  box-shadow: 0 0 0 6px rgb(47 66 84 / 0.2), 0 2px 8px rgb(29 35 41 / 0.3);
 }
 .map-pin--pro.map-pin--selected {
   background: radial-gradient(circle at 35% 30%, var(--color-pro-light) 0%, var(--color-pro) 40%, var(--color-pro-dark) 100%);
@@ -261,18 +263,18 @@ body {
   box-sizing: border-box;
   border-radius: 9999px;
   border: 3px solid #fff;
-  background: var(--color-action);
+  background: var(--color-pin);
   color: #fff;
   font-weight: 700;
   font-size: 12px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 0 0 4px rgb(63 110 74 / 0.2), 0 2px 6px rgb(29 35 41 / 0.25);
+  box-shadow: 0 0 0 4px rgb(95 125 153 / 0.2), 0 2px 6px rgb(29 35 41 / 0.25);
   transition: transform 0.15s ease-out;
 }
 .map-cluster--sm { width: 30px; height: 30px; }
-.map-cluster--md { width: 36px; height: 36px; font-size: 13px; box-shadow: 0 0 0 5px rgb(63 110 74 / 0.2), 0 2px 6px rgb(29 35 41 / 0.25); }
-.map-cluster--lg { width: 42px; height: 42px; font-size: 13px; box-shadow: 0 0 0 6px rgb(63 110 74 / 0.2), 0 2px 6px rgb(29 35 41 / 0.25); }
+.map-cluster--md { width: 36px; height: 36px; font-size: 13px; box-shadow: 0 0 0 5px rgb(95 125 153 / 0.2), 0 2px 6px rgb(29 35 41 / 0.25); }
+.map-cluster--lg { width: 42px; height: 42px; font-size: 13px; box-shadow: 0 0 0 6px rgb(95 125 153 / 0.2), 0 2px 6px rgb(29 35 41 / 0.25); }
 .map-cluster--pro { background: var(--color-pro); box-shadow: 0 0 0 5px rgb(232 96 79 / 0.22), 0 2px 6px rgb(29 35 41 / 0.25); }
 .map-pin-hit:hover .map-cluster { transform: scale(1.08); }
 @media (prefers-reduced-motion: reduce) {

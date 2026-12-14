@@ -10,7 +10,7 @@ export default async function ConfirmedPage() {
         <p className="text-ink">{t("emailConfirmed")}</p>
         <Link
           href="/auth/login"
-          className="rounded-[10px] bg-action px-6 py-3 text-sm font-semibold text-white transition hover:bg-action-hover"
+          className="rounded-md bg-action px-6 py-3 text-sm font-semibold text-white transition hover:bg-action-hover"
         >
           {t("signInCta")}
         </Link>

@@ -40,7 +40,7 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
               style={{
                 border: 0,
                 borderRadius: 10,
-                background: "#3f6e4a",
+                background: "#3b5166",
                 color: "#fff",
                 padding: "12px 20px",
                 fontSize: 15,

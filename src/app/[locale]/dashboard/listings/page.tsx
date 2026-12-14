@@ -121,7 +121,7 @@ export default async function ListingsPage({
         </h1>
         <Link
           href="/dashboard/listings/new"
-          className="hidden rounded-[10px] bg-action px-[18px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover sm:inline-block"
+          className="hidden rounded-md bg-action px-[18px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover sm:inline-block"
         >
           {t("addListing")}
         </Link>
@@ -144,7 +144,7 @@ export default async function ListingsPage({
           </div>
           <Link
             href="/dashboard/listings/new"
-            className="rounded-[10px] bg-action px-[18px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover"
+            className="rounded-md bg-action px-[18px] py-3 text-[15px] font-semibold text-white transition hover:bg-action-hover"
           >
             {t("addListing")}
           </Link>

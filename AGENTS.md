@@ -141,19 +141,25 @@ installed but used ad hoc for manual visual verification (screenshot a local
 ## Colours
 
 Use the colour tokens in `src/app/globals.css` (`bg-brand`, `text-action`,
-`border-line`, `text-muted`, ...), never hex values in class names. Each
-colour family has one job:
+`border-line`, `text-muted`, ...), never hex values in class names. The site
+has **one accent colour, the brand blue** (since 2026-12-14; it used to have
+green buttons). Each colour family has one job:
 
 - **brand** (blue): identity and structure: header, footer, dark banners,
-  the map panel. Never a button.
-- **action** (green): "press here": primary buttons, links, active filters,
-  keyboard focus. On a blue surface an action is a white button with green
-  text (green on blue has too little contrast); focus outlines turn white there.
+  the map panel.
+- **action** (the same blue, `#3b5166`): "press here": primary buttons, links,
+  active filters, keyboard focus. On a blue surface an action is a white
+  button with blue text; focus outlines turn white there. Map pins use the
+  lighter `--color-pin`, the selected pin `action-hover`.
+- **Buttons** are flat with 6px corners (`rounded-md`): solid `bg-action`
+  for the main action, `border-action`/`border-line-strong` outlined for
+  secondary ones. Pills (`rounded-full`) are for chips, filters and badges,
+  not buttons.
 - **accent** (wheat/amber): "Pērk" (wanted) and "Rezervācijai" badges.
 - **pro** (coral): the Pro business mark only, via `ProAvatar` / `ProPill`
   (`src/components/pro-avatar.tsx`): a metallic ring around the logo on the
   profile page header only; everywhere else just the PRO pill by the name.
-- **verified** (lighter green, not action): `VerifiedPill`, same pill shape
+- **verified** (lighter blue-grey, not action): `VerifiedPill`, same pill shape
   as PRO, after the name (never on the logo). The admin shield stays on the
   logo corner. A Pro profile shows only the PRO pill. No looping animation; a glint plays once on the profile page
   and on hover. Pro status comes from `getProProfileIds` (`src/lib/pro.ts`).

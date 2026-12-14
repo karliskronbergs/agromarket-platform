@@ -146,7 +146,7 @@ export function AvatarCropper({
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 rounded-[10px] border border-line-strong px-4 py-2.5 text-sm font-semibold text-ink"
+            className="flex-1 rounded-md border border-line-strong px-4 py-2.5 text-sm font-semibold text-ink"
           >
             {labels.cancel}
           </button>
@@ -154,7 +154,7 @@ export function AvatarCropper({
             type="button"
             onClick={save}
             disabled={!img}
-            className="flex-1 rounded-[10px] bg-action px-4 py-2.5 text-sm font-semibold text-white hover:bg-action-hover disabled:opacity-60"
+            className="flex-1 rounded-md bg-action px-4 py-2.5 text-sm font-semibold text-white hover:bg-action-hover disabled:opacity-60"
           >
             {labels.save}
           </button>

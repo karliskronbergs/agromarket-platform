@@ -478,7 +478,7 @@ function ContactsCard({
               rateLimited: tContact("rateLimited"),
               error: tContact("error"),
             }}
-            buttonClassName="flex w-full items-center justify-center rounded-[10px] border border-line-strong bg-white px-4 py-3 text-[15px] font-medium transition hover:border-action"
+            buttonClassName="flex w-full items-center justify-center rounded-md border border-line-strong bg-white px-4 py-3 text-[15px] font-medium transition hover:border-action"
             revealedClassName="flex flex-col gap-1 text-[15px] text-ink"
             maskedPhone={maskedPhone}
           />

@@ -127,7 +127,7 @@ export type ShareCardProps = {
 };
 
 const CHIP: Record<"sell" | "buy" | "pro", { bg: string; fg: string }> = {
-  sell: { bg: "#e6efe6", fg: "#2f5538" },
+  sell: { bg: "#e9eef3", fg: "#2f4254" },
   buy: { bg: "#f5ecd9", fg: "#7a5516" },
   pro: { bg: "#e8604f", fg: "#ffffff" }, // coral, the Pro mark colour (--color-pro)
 };

@@ -693,7 +693,7 @@ export function MapView({
     <div className="sticky -bottom-4 z-[3] mt-[6px] -mx-2 -mb-4 flex justify-center bg-gradient-to-b from-transparent to-white/[0.96] px-3 pb-[14px] pt-3">
       <Link
         href={mode === "profiles" ? `/${locale}/auth/sign-up` : addListingHref}
-        className="inline-flex h-[38px] items-center gap-[7px] rounded-full border border-action-ink bg-[linear-gradient(180deg,#5a8c64_0%,#3f6e4a_52%,#335c3c_100%)] pl-[13px] pr-4 text-[14px] font-medium tracking-[-0.005em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_0_rgba(0,0,0,0.12),0_1px_2px_rgba(20,26,32,0.18),0_6px_16px_rgba(63,110,74,0.32)] transition [text-shadow:0_1px_1px_rgba(20,40,25,0.35)] hover:brightness-[1.07] active:scale-[0.96] active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.18),0_1px_2px_rgba(20,26,32,0.15)]"
+        className="inline-flex h-[38px] items-center gap-[7px] rounded-md bg-action pl-[13px] pr-4 text-[14px] font-semibold text-white shadow-[0_6px_16px_rgba(59,81,102,0.28)] transition hover:bg-action-hover active:scale-[0.96]"
       >
         <IconPlus className="h-[14px] w-[14px] flex-shrink-0" />
         {mode === "profiles" ? labels.createProfileCta : labels.addListingCta}
@@ -957,7 +957,7 @@ export function MapView({
                         ? selectedPoint.imageUrl
                           ? "rounded-full bg-white"
                           : "rounded-full bg-avatar"
-                        : "rounded-[10px]"
+                        : "rounded-md"
                     }`}
                   >
                     {selectedPoint.imageUrl ? (
@@ -1117,7 +1117,7 @@ function ResultCard({
   const isSel = p.id === selected;
   // MAP_PANEL_SPEC.md "3": flat rows on the glass, no card borders or
   // shadows -- selection/hover is a background tint, not a border swap.
-  const rowBg = isSel ? "rgba(63,110,74,0.12)" : "transparent";
+  const rowBg = isSel ? "rgba(59,81,102,0.12)" : "transparent";
   return (
     <Link
       ref={cardRef}

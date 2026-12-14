@@ -83,7 +83,7 @@ export function DashboardShell({
               <Link
                 key={n.id}
                 href={n.href}
-                className={`flex items-center justify-between rounded-[10px] px-3.5 py-[11px] text-[15px] font-medium transition hover:bg-white ${
+                className={`flex items-center justify-between rounded-md px-3.5 py-[11px] text-[15px] font-medium transition hover:bg-white ${
                   on ? "bg-white text-ink shadow-[0_1px_3px_rgba(29,35,41,0.08)]" : "text-[#4a535b]"
                 }`}
               >
@@ -98,7 +98,7 @@ export function DashboardShell({
           <form action={boundSignOut}>
             <button
               type="submit"
-              className="w-full rounded-[10px] px-3.5 py-[11px] text-left text-[15px] font-medium text-muted transition hover:bg-white"
+              className="w-full rounded-md px-3.5 py-[11px] text-left text-[15px] font-medium text-muted transition hover:bg-white"
             >
               {signOutLabel}
             </button>

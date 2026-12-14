@@ -50,13 +50,13 @@ export function SegmentedControl<T extends string>({
     >
       {thumb && (
         <div
-          className="absolute inset-y-[3px] rounded-[9px] bg-white shadow-[0_1px_2px_rgba(20,26,32,0.1),0_3px_8px_rgba(20,26,32,0.06)] motion-safe:transition-[transform,width] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(.32,.72,0,1)]"
+          className="absolute inset-y-[3px] rounded-md bg-white shadow-[0_1px_2px_rgba(20,26,32,0.1),0_3px_8px_rgba(20,26,32,0.06)] motion-safe:transition-[transform,width] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(.32,.72,0,1)]"
           style={{ transform: `translateX(${thumb.left}px)`, width: thumb.width }}
         />
       )}
       {items.map((item, i) => {
         const active = item.value === value;
-        const itemClass = `relative z-10 block w-full rounded-[9px] px-3.5 py-[7px] text-center text-sm leading-[18px] transition-colors ${
+        const itemClass = `relative z-10 block w-full rounded-md px-3.5 py-[7px] text-center text-sm leading-[18px] transition-colors ${
           active ? "font-semibold text-ink" : "font-medium text-muted"
         }`;
         return (

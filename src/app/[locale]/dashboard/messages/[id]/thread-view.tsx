@@ -114,12 +114,12 @@ export function ThreadView({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 rounded-full border border-transparent bg-canvas px-4 py-2.5 text-base sm:text-sm outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(63,110,74,0.12)]"
+          className="flex-1 rounded-full border border-transparent bg-canvas px-4 py-2.5 text-base sm:text-sm outline-none transition focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(59,81,102,0.12)]"
         />
         <button
           type="submit"
           disabled={isSending || !draft.trim()}
-          className="rounded-full bg-action px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-action-hover disabled:opacity-60"
+          className="rounded-md bg-action px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-action-hover disabled:opacity-60"
         >
           {send}
         </button>

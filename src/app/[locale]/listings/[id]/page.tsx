@@ -376,8 +376,8 @@ export default async function ListingDetailPage({
                     rateLimited: tContact("rateLimited"),
                     error: tContact("error"),
                   }}
-                  buttonClassName="flex items-center justify-center rounded-[10px] border border-line-strong px-4 py-3.5 text-base font-medium text-ink transition hover:border-action disabled:opacity-60"
-                  revealedClassName="flex flex-col items-center gap-1 rounded-[10px] border border-line-strong px-4 py-3.5 text-center text-base font-medium text-ink"
+                  buttonClassName="flex items-center justify-center rounded-md border border-line-strong px-4 py-3.5 text-base font-medium text-ink transition hover:border-action disabled:opacity-60"
+                  revealedClassName="flex flex-col items-center gap-1 rounded-md border border-line-strong px-4 py-3.5 text-center text-base font-medium text-ink"
                   maskedPhone={maskedPhone}
                 />
               )}
@@ -587,7 +587,7 @@ function ShopButton({ href, label }: { href: string; label: string }) {
       href={href}
       target="_blank"
       rel="noopener"
-      className="flex items-center justify-center gap-1.5 rounded-[10px] bg-action px-4 py-3.5 text-base font-semibold text-white transition hover:bg-action-hover"
+      className="flex items-center justify-center gap-1.5 rounded-md bg-action px-4 py-3.5 text-base font-semibold text-white transition hover:bg-action-hover"
     >
       {label}
     </a>

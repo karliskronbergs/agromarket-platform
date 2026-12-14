@@ -30,13 +30,13 @@ export function ReportForm({
         required
         rows={5}
         placeholder={t("reasonLabel")}
-        className="rounded-[10px] border border-line-strong px-3.5 py-3 text-base sm:text-[15px] outline-none transition focus:border-action"
+        className="rounded-md border border-line-strong px-3.5 py-3 text-base sm:text-[15px] outline-none transition focus:border-action"
       />
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
       <button
         type="submit"
         disabled={isPending}
-        className="w-fit rounded-[10px] bg-action px-6 py-3 text-sm font-semibold text-white transition hover:bg-action-hover disabled:opacity-60"
+        className="w-fit rounded-md bg-action px-6 py-3 text-sm font-semibold text-white transition hover:bg-action-hover disabled:opacity-60"
       >
         {t("submit")}
       </button>

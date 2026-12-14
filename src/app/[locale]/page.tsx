@@ -267,7 +267,7 @@ export default async function Home({
                 <div className="text-[15px] font-semibold text-ink">{t("mapPreviewTitleMobile")}</div>
                 <div className="mt-0.5 text-xs text-muted">{t("mapPreviewSubtitleMobile")}</div>
               </div>
-              <span className="flex-shrink-0 rounded-[9px] bg-action px-3 py-2 text-[13px] font-semibold text-white">
+              <span className="flex-shrink-0 rounded-md bg-action px-3 py-2 text-[13px] font-semibold text-white">
                 {t("mapPreviewCtaShort")}
               </span>
             </div>
@@ -276,7 +276,7 @@ export default async function Home({
                 <div className="text-[15px] font-semibold text-ink">{t("mapPreviewTitle")}</div>
                 <div className="mt-0.5 text-[13px] text-muted">{t("mapPreviewSubtitle")}</div>
               </div>
-              <span className="rounded-[10px] bg-action px-4 py-2.5 text-sm font-semibold text-white">
+              <span className="rounded-md bg-action px-4 py-2.5 text-sm font-semibold text-white">
                 {t("mapPreviewCta")}
               </span>
             </div>
@@ -331,7 +331,7 @@ export default async function Home({
             <div className="text-sm leading-[1.5] text-on-brand-muted">{t("ctaBodyShort")}</div>
             <Link
               href="/auth/sign-up"
-              className="rounded-[10px] bg-white py-3.5 text-center font-semibold text-action"
+              className="rounded-md bg-white py-3.5 text-center font-semibold text-action"
             >
               {t("ctaPrimary")}
             </Link>
@@ -374,13 +374,13 @@ export default async function Home({
             <div className="flex flex-wrap gap-2.5">
               <Link
                 href="/auth/sign-up"
-                className="rounded-[10px] bg-white px-5 py-3.5 font-semibold text-action transition hover:bg-action-soft"
+                className="rounded-md bg-white px-5 py-3.5 font-semibold text-action transition hover:bg-action-soft"
               >
                 {t("ctaPrimary")}
               </Link>
               <Link
                 href="/map"
-                className="rounded-[10px] border border-white/40 px-5 py-3.5 font-medium text-white transition hover:bg-white/10"
+                className="rounded-md border border-white/40 px-5 py-3.5 font-medium text-white transition hover:bg-white/10"
               >
                 {t("ctaSecondary")}
               </Link>

@@ -109,7 +109,7 @@ export function CategoryBar({
                 <li>
                   <Link
                     href={openRoot.href}
-                    className="flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-2 text-[15px] text-ink hover:bg-canvas"
+                    className="flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-[15px] text-ink hover:bg-canvas"
                   >
                     <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 flex-shrink-0 text-action" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round">
                       <rect x="4" y="4" width="7" height="7" rx="2" />
@@ -126,7 +126,7 @@ export function CategoryBar({
                       href={s.href}
                       onMouseEnter={() => setSel(i)}
                       onFocus={() => setSel(i)}
-                      className={`flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-2 text-[15px] text-ink ${
+                      className={`flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-[15px] text-ink ${
                         i === sel ? "bg-action-soft font-semibold" : "hover:bg-canvas"
                       }`}
                     >
