@@ -65,7 +65,9 @@ export function MobileNavMenu({
         {open && (
           <>
             <motion.div
-              className="fixed inset-0 z-[2500]"
+              // The header's backdrop-blur makes it the containing block for fixed
+              // children, so inset-0 would only cover the header: size it explicitly.
+              className="fixed left-0 top-0 z-[2500] h-[100dvh] w-screen bg-ink/25"
               onClick={() => setOpen(false)}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -75,7 +77,7 @@ export function MobileNavMenu({
             <motion.div
               ref={menuRef}
               style={{ transformOrigin: "calc(100% - 20px) 0" }}
-              className="fixed right-3 top-[60px] z-[2501] flex w-[min(280px,calc(100%-24px))] flex-col gap-0.5 rounded-[20px] bg-white/90 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_16px_48px_rgba(20,26,32,0.22)] backdrop-blur-[24px] backdrop-saturate-[1.8]"
+              className="fixed right-3 top-[60px] z-[2501] flex w-[min(280px,calc(100%-24px))] flex-col gap-0.5 rounded-[20px] border border-line bg-white p-2 shadow-[0_16px_48px_rgba(20,26,32,0.22)]"
               initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
               animate={reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
