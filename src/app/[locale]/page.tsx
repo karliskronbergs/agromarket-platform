@@ -8,14 +8,19 @@ import heroMobile from "../../../public/hero-mobile.jpg";
 // Hero background photo, art-directed (see the <picture> in the hero).
 const {
   props: { srcSet: heroDesktopSrcSet },
-} = getImageProps({ src: heroDesktop, alt: "", sizes: "100vw", quality: 85 });
+} = getImageProps({ src: heroDesktop, alt: "", sizes: "100vw", quality: 80 });
 const { props: heroImgProps } = getImageProps({
   src: heroMobile,
   alt: "",
   sizes: "100vw",
-  quality: 85,
+  quality: 80,
   loading: "eager",
   fetchPriority: "high",
+});
+// Tiny blurred previews (inlined by the static import) shown under the photo
+// until it arrives, so the hero never sits as a flat dark block.
+const heroBlur = (src: { blurDataURL?: string }) => ({
+  backgroundImage: `url("${src.blurDataURL}")`,
 });
 import { createClient } from "@/lib/supabase/server";
 import { buildCategoryTree, type CategoryRow } from "@/lib/categories";
@@ -250,6 +255,16 @@ export default async function Home({
             phones/tablets, a wide one on desktop; both keep the tractor clear
             of the copy). A dark wash behind the copy only: from the top on
             phones, from the left on desktop. */}
+        <div
+          aria-hidden="true"
+          style={heroBlur(heroMobile)}
+          className="absolute inset-0 -z-30 scale-110 bg-cover bg-[42%_50%] blur-xl brightness-[.92] saturate-[.6] lg:hidden"
+        />
+        <div
+          aria-hidden="true"
+          style={heroBlur(heroDesktop)}
+          className="absolute inset-0 -z-30 hidden scale-110 bg-cover bg-left blur-xl brightness-[.92] saturate-[.6] lg:block"
+        />
         <picture aria-hidden="true">
           <source media="(min-width: 1024px)" srcSet={heroDesktopSrcSet} />
           <img

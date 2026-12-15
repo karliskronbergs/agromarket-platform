@@ -11,8 +11,8 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    // 85 is for the home hero photo (fine grass texture turns blocky at 75).
-    qualities: [75, 85],
+    // 80 is for the home hero photo.
+    qualities: [75, 80],
     remotePatterns: [
       {
         protocol: "https",
