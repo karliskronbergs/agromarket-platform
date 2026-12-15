@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
-import { SegmentedControl } from "@/components/ui/segmented-control";
 
 type HeroMode = "profiles" | "sell" | "buy";
 
+// Home hero search, sitting on the hero photo (design: "Hero search options"
+// canvas, B + C): the three modes as white text tabs on the photo, and under
+// them one rounded white pill with the input and a round metal search button.
 export function HeroSearch({
   labels,
 }: {
@@ -36,33 +38,55 @@ export function HeroSearch({
   }
 
   return (
-    // Sits on the hero photo: a frosted-glass frame around a white card, with
-    // a deep soft shadow so it lifts off the picture.
-    <div className="max-w-[600px] rounded-[15px] bg-white/25 p-[3px] shadow-[0_24px_60px_-16px_rgb(0_0_0/0.55),0_6px_16px_rgb(0_0_0/0.18)] ring-1 ring-white/40 backdrop-blur-md sm:rounded-[17px]">
-    <div className="flex flex-col gap-1.5 rounded-xl bg-white p-1.5 shadow-[0_1px_2px_rgb(29_35_41/0.12)] sm:gap-2 sm:rounded-[14px] sm:p-2">
-      <SegmentedControl items={tabs} value={mode} onChange={setMode} />
-      {/* One row at every size: on phones the input shrinks and Meklēt sits
-          beside it instead of a full-width button underneath. */}
-      <div className="flex gap-1.5 sm:flex-wrap sm:gap-2">
+    <div className="flex max-w-[560px] flex-col gap-2.5">
+      <div className="flex gap-5 pl-1 sm:gap-6">
+        {tabs.map((tab) => {
+          const active = tab.value === mode;
+          return (
+            <button
+              key={tab.value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setMode(tab.value)}
+              className={`border-b-2 pb-1.5 text-[15px] [text-shadow:0_1px_2px_rgb(0_0_0/0.35)] transition-colors ${
+                active
+                  ? "border-white font-semibold text-white"
+                  : "border-transparent font-normal text-white/80 hover:text-white"
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+      <form
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+        className="flex h-[58px] items-center gap-1 rounded-full bg-white py-1.5 pl-5 pr-1.5 shadow-[0_24px_60px_-16px_rgb(0_0_0/0.55),0_6px_16px_rgb(0_0_0/0.18)] focus-within:ring-4 focus-within:ring-white/40 sm:h-[62px]"
+      >
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") submit();
-          }}
+          aria-label={labels.searchCta}
           placeholder={mode === "profiles" ? labels.placeholderProfiles : labels.placeholderListings}
-          className="min-w-0 flex-1 text-ellipsis rounded-md border border-transparent bg-canvas px-3.5 py-3 text-base text-ink shadow-[inset_0_1px_3px_rgb(29_35_41/0.1)] outline-none transition placeholder:text-[15px] focus:border-action focus:bg-white focus:shadow-[0_0_0_4px_rgba(59,81,102,0.12)] sm:min-w-60 sm:px-4 sm:py-3.5 sm:placeholder:text-base"
+          className="h-full min-w-0 flex-1 text-ellipsis bg-transparent text-base text-ink outline-none placeholder:text-[15px] placeholder:text-muted sm:placeholder:text-base"
         />
         <button
-          type="button"
-          onClick={submit}
-          className="btn-metal flex-shrink-0 rounded-md px-4 py-3 text-[15px] font-normal text-white/95 sm:px-6 sm:py-3.5 sm:text-base"
+          type="submit"
+          aria-label={labels.searchCta}
+          title={labels.searchCta}
+          className="btn-metal flex size-[46px] flex-shrink-0 items-center justify-center rounded-full sm:size-[50px]"
         >
-          {labels.searchCta}
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5" stroke="white" strokeWidth="2" />
+            <path d="m13.2 13.2 3.3 3.3" stroke="white" strokeWidth="2" strokeLinecap="round" />
+          </svg>
         </button>
-      </div>
-    </div>
+      </form>
     </div>
   );
 }
