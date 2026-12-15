@@ -257,6 +257,11 @@ export default async function Home({
             className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_59%] brightness-[.92] contrast-[.95] saturate-[.6] lg:object-center"
           />
         </picture>
+        {/* Soft light from the top-right corner (under the dark text wash). */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(120%_90%_at_100%_0%,rgb(255_255_255/0.32)_0%,rgb(255_255_255/0.12)_35%,transparent_65%)]"
+        />
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(29_35_41/0.62)_0%,rgb(29_35_41/0.3)_42%,transparent_58%)] lg:bg-[linear-gradient(90deg,rgb(29_35_41/0.66)_0%,rgb(29_35_41/0.4)_38%,transparent_60%)]"
