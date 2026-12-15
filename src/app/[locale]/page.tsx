@@ -254,7 +254,7 @@ export default async function Home({
           <img
             {...heroImgProps}
             alt=""
-            className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_59%] brightness-[.93] saturate-[.8] lg:object-center"
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_59%] brightness-[.92] contrast-[.95] saturate-[.6] lg:object-center"
           />
         </picture>
         <div
