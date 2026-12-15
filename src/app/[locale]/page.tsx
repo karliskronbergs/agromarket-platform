@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import heroPhoto from "../../../public/hero.jpg";
 import { createClient } from "@/lib/supabase/server";
 import { buildCategoryTree, type CategoryRow } from "@/lib/categories";
 import { getAttributesByProfileIds, makeListingAttributeFilter } from "@/lib/attributes";
@@ -237,7 +239,22 @@ export default async function Home({
           "mapPreviewCta" was a separately-clickable link inside a
           non-clickable card) -- a bigger click target, not a scope change
           anywhere else. */}
-      <section className="border-b border-line bg-white px-4 pb-7 pt-6 sm:px-6 sm:py-10 md:py-12">
+      <section className="relative isolate overflow-hidden border-b border-line bg-white px-4 pb-7 pt-6 sm:px-6 sm:py-10 md:py-12">
+        {/* Background photo, washed out with white so the dark text stays
+            readable: on phones a strip at the top fading down, on desktop the
+            whole section, fading in from the left (strongest behind the map). */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[340px] sm:inset-0 sm:h-auto">
+          <Image
+            src={heroPhoto}
+            alt=""
+            fill
+            priority
+            placeholder="blur"
+            sizes="100vw"
+            className="object-cover object-[50%_60%]"
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(255_255_255/0.6),rgb(255_255_255/0.82)_50%,white)] sm:bg-[linear-gradient(to_right,white_0%,rgb(255_255_255/0.9)_32%,rgb(255_255_255/0.5)_58%,rgb(255_255_255/0.1)_100%)]" />
+        </div>
         <div className="sm:mx-auto sm:grid sm:max-w-[1280px] sm:items-center sm:gap-12 sm:[grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))]">
           <div className="flex flex-col gap-4 sm:gap-[22px]">
             <h1 className="m-0 text-balance text-[30px] font-semibold leading-[1.12] tracking-[-0.02em] text-ink sm:text-[clamp(34px,4.4vw,52px)] sm:leading-[1.08]">
