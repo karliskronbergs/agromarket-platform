@@ -38,7 +38,7 @@ export function HeroSearch({
   return (
     // Sits on the hero photo: a frosted-glass frame around a white card, with
     // a deep soft shadow so it lifts off the picture.
-    <div className="max-w-[600px] rounded-2xl bg-white/25 p-1.5 shadow-[0_24px_60px_-16px_rgb(0_0_0/0.55),0_6px_16px_rgb(0_0_0/0.18)] ring-1 ring-white/40 backdrop-blur-md sm:rounded-[20px] sm:p-2">
+    <div className="max-w-[600px] rounded-[15px] bg-white/25 p-[3px] shadow-[0_24px_60px_-16px_rgb(0_0_0/0.55),0_6px_16px_rgb(0_0_0/0.18)] ring-1 ring-white/40 backdrop-blur-md sm:rounded-[17px]">
     <div className="flex flex-col gap-1.5 rounded-xl bg-white p-1.5 shadow-[0_1px_2px_rgb(29_35_41/0.12)] sm:gap-2 sm:rounded-[14px] sm:p-2">
       <SegmentedControl items={tabs} value={mode} onChange={setMode} />
       {/* One row at every size: on phones the input shrinks and Meklēt sits
