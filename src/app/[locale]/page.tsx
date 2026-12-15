@@ -8,11 +8,12 @@ import heroMobile from "../../../public/hero-mobile.jpg";
 // Hero background photo, art-directed (see the <picture> in the hero).
 const {
   props: { srcSet: heroDesktopSrcSet },
-} = getImageProps({ src: heroDesktop, alt: "", sizes: "100vw" });
+} = getImageProps({ src: heroDesktop, alt: "", sizes: "100vw", quality: 85 });
 const { props: heroImgProps } = getImageProps({
   src: heroMobile,
   alt: "",
   sizes: "100vw",
+  quality: 85,
   loading: "eager",
   fetchPriority: "high",
 });
