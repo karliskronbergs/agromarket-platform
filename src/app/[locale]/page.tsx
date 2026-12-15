@@ -255,7 +255,7 @@ export default async function Home({
           <img
             {...heroImgProps}
             alt=""
-            className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_59%] brightness-[.92] contrast-[.95] saturate-[.6] lg:object-center"
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-[42%_50%] brightness-[.92] contrast-[.95] saturate-[.6] lg:object-left"
           />
         </picture>
         {/* Soft light from the top-right corner (under the dark text wash). */}
@@ -274,7 +274,7 @@ export default async function Home({
             tractor on the right. */}
         <div className="mx-auto flex min-h-[490px] max-w-[1280px] flex-col sm:min-h-[600px] lg:min-h-0">
           <div className="flex flex-col items-start gap-3.5 sm:max-w-[560px] sm:gap-[18px] lg:max-w-[680px]">
-            <h1 className="m-0 text-balance text-[clamp(25px,7.4vw,30px)] font-semibold leading-[1.12] tracking-[-0.02em] text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.3),0_4px_24px_rgb(0_0_0/0.4)] sm:text-[clamp(34px,4.4vw,52px)] sm:leading-[1.08]">
+            <h1 className="m-0 text-balance text-[clamp(25px,7.4vw,30px)] font-semibold leading-[1.12] tracking-[-0.02em] text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.3),0_4px_24px_rgb(0_0_0/0.4)] sm:text-[clamp(34px,4.4vw,52px)] sm:leading-[1.08] lg:text-[clamp(38px,3.1vw,46px)]">
               {t("title")}
             </h1>
             <p className="m-0 text-pretty text-base leading-[1.5] text-white/95 [text-shadow:0_1px_2px_rgb(0_0_0/0.35),0_2px_14px_rgb(0_0_0/0.35)] sm:max-w-[560px] sm:text-lg sm:leading-[1.55]">
@@ -287,7 +287,7 @@ export default async function Home({
               {t("mapPreviewCta")}
             </Link>
           </div>
-          <div className="mt-auto pt-8 sm:max-w-[600px] lg:mt-8 lg:pt-0">
+          <div className="mt-auto pt-8 sm:max-w-[600px] lg:mt-8 lg:max-w-[540px] lg:pt-0">
             <HeroSearch
               labels={{
                 tabProfiles: t("heroTabProfiles"),
