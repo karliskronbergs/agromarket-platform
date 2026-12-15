@@ -1,15 +1,27 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import { Link } from "@/i18n/navigation";
-import heroPhoto from "../../../public/hero.jpg";
+import heroDesktop from "../../../public/hero-desktop.jpg";
+import heroMobile from "../../../public/hero-mobile.jpg";
+
+// Hero background photo, art-directed (see the <picture> in the hero).
+const {
+  props: { srcSet: heroDesktopSrcSet },
+} = getImageProps({ src: heroDesktop, alt: "", sizes: "100vw" });
+const { props: heroImgProps } = getImageProps({
+  src: heroMobile,
+  alt: "",
+  sizes: "100vw",
+  loading: "eager",
+  fetchPriority: "high",
+});
 import { createClient } from "@/lib/supabase/server";
 import { buildCategoryTree, type CategoryRow } from "@/lib/categories";
 import { getAttributesByProfileIds, makeListingAttributeFilter } from "@/lib/attributes";
 import { CATEGORY_ICONS } from "@/components/icons";
 import { HeroSearch } from "@/components/hero-search";
 import { SignupBanner } from "@/components/signup-banner";
-import { HomeMapPreview } from "@/components/home-map-preview";
 import { LatestListingsShelf, type QuickLookListing } from "@/components/latest-listings";
 import { RememberListContext } from "@/components/remember-list-context";
 import { pageMetadata } from "@/lib/metadata";
@@ -230,39 +242,44 @@ export default async function Home({
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(webSiteJsonLd) }} />
       <RememberListContext />
-      {/* Hero + map preview -- one instance at every breakpoint (a single
-          grid, collapsing to one column below 440px via the auto-fit/minmax
-          trick, no sm: toggle needed for the structure itself) so there's
-          exactly one <h1>, not the mobile/desktop pair this used to render.
-          The map-preview card is now a single tappable/clickable Link at
-          every size (previously only mobile's version was; desktop's own
-          "mapPreviewCta" was a separately-clickable link inside a
-          non-clickable card) -- a bigger click target, not a scope change
-          anywhere else. */}
-      <section className="relative isolate overflow-hidden border-b border-line bg-white px-4 pb-7 pt-6 sm:px-6 sm:py-10 md:py-12">
-        {/* Background photo, washed out with white so the dark text stays
-            readable: on phones a strip at the top fading down, on desktop the
-            whole section, fading in from the left (strongest behind the map). */}
-        <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[340px] sm:inset-0 sm:h-auto">
-          <Image
-            src={heroPhoto}
+      {/* Hero: one instance at every breakpoint (exactly one <h1>). Photo
+          background, copy + "Atvērt karti" + search; no map preview card. */}
+      <section className="relative isolate overflow-hidden border-b border-line bg-ink px-4 pb-6 pt-7 sm:px-6 lg:py-16">
+        {/* Background photo at full strength (art-directed: a tall crop on
+            phones/tablets, a wide one on desktop; both keep the tractor clear
+            of the copy). A dark wash behind the copy only: from the top on
+            phones, from the left on desktop. */}
+        <picture aria-hidden="true">
+          <source media="(min-width: 1024px)" srcSet={heroDesktopSrcSet} />
+          <img
+            {...heroImgProps}
             alt=""
-            fill
-            priority
-            placeholder="blur"
-            sizes="100vw"
-            className="object-cover object-[50%_60%]"
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_59%] lg:object-center"
           />
-          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(255_255_255/0.6),rgb(255_255_255/0.82)_50%,white)] sm:bg-[linear-gradient(to_right,white_0%,rgb(255_255_255/0.9)_32%,rgb(255_255_255/0.5)_58%,rgb(255_255_255/0.1)_100%)]" />
-        </div>
-        <div className="sm:mx-auto sm:grid sm:max-w-[1280px] sm:items-center sm:gap-12 sm:[grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))]">
-          <div className="flex flex-col gap-4 sm:gap-[22px]">
-            <h1 className="m-0 text-balance text-[30px] font-semibold leading-[1.12] tracking-[-0.02em] text-ink sm:text-[clamp(34px,4.4vw,52px)] sm:leading-[1.08]">
+        </picture>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(29_35_41/0.62)_0%,rgb(29_35_41/0.3)_42%,transparent_58%)] lg:bg-[linear-gradient(90deg,rgb(29_35_41/0.66)_0%,rgb(29_35_41/0.4)_38%,transparent_60%)]"
+        />
+        {/* Phones/tablets: copy at the top, the tractor shows in the middle,
+            search at the bottom. Desktop: everything in a left column, the
+            tractor on the right. */}
+        <div className="mx-auto flex min-h-[540px] max-w-[1280px] flex-col sm:min-h-[600px] lg:min-h-0">
+          <div className="flex flex-col items-start gap-3.5 sm:max-w-[560px] sm:gap-[18px] lg:max-w-[680px]">
+            <h1 className="m-0 text-balance text-[30px] font-semibold leading-[1.12] tracking-[-0.02em] text-white [text-shadow:0_1px_12px_rgb(0_0_0/0.25)] sm:text-[clamp(34px,4.4vw,52px)] sm:leading-[1.08]">
               {t("title")}
             </h1>
-            <p className="m-0 text-pretty text-base leading-[1.5] text-muted sm:max-w-[540px] sm:text-lg sm:leading-[1.55]">
+            <p className="m-0 text-pretty text-base leading-[1.5] text-white/90 [text-shadow:0_1px_8px_rgb(0_0_0/0.3)] sm:max-w-[560px] sm:text-lg sm:leading-[1.55]">
               {t("subtitle")}
             </p>
+            <Link
+              href="/map"
+              className="mt-1 inline-flex h-11 items-center rounded-md bg-white px-5 text-[15px] font-medium text-action-ink shadow-[0_6px_18px_rgba(0,0,0,0.18)] transition-colors hover:bg-action-soft"
+            >
+              {t("mapPreviewCta")}
+            </Link>
+          </div>
+          <div className="mt-auto pt-8 sm:max-w-[600px] lg:mt-8 lg:pt-0">
             <HeroSearch
               labels={{
                 tabProfiles: t("heroTabProfiles"),
@@ -274,31 +291,6 @@ export default async function Home({
               }}
             />
           </div>
-
-          <Link
-            href="/map"
-            className="group relative mt-6 block h-[200px] overflow-hidden rounded-2xl border border-line bg-map-bg sm:mt-0 sm:h-[360px] sm:rounded-[20px]"
-          >
-            <HomeMapPreview points={mapPoints} />
-            <div className="absolute inset-x-2.5 bottom-2.5 z-[500] flex items-center gap-3 rounded-xl bg-white p-3 shadow-[0_4px_14px_rgba(29,35,41,0.12)] sm:hidden">
-              <div className="min-w-0 flex-1">
-                <div className="text-[15px] font-semibold text-ink">{t("mapPreviewTitleMobile")}</div>
-                <div className="mt-0.5 text-xs text-muted">{t("mapPreviewSubtitleMobile")}</div>
-              </div>
-              <span className="btn-metal flex-shrink-0 rounded-md px-3 py-2 text-[13px] font-normal text-white/95">
-                {t("mapPreviewCtaShort")}
-              </span>
-            </div>
-            <div className="absolute inset-x-4 bottom-4 z-[500] hidden flex-wrap items-center gap-4 rounded-2xl bg-white p-4 shadow-[0_6px_20px_rgba(29,35,41,0.12)] sm:flex">
-              <div className="min-w-[180px] flex-1">
-                <div className="text-[15px] font-semibold text-ink">{t("mapPreviewTitle")}</div>
-                <div className="mt-0.5 text-[13px] text-muted">{t("mapPreviewSubtitle")}</div>
-              </div>
-              <span className="btn-metal rounded-md px-4 py-2.5 text-sm font-normal text-white/95">
-                {t("mapPreviewCta")}
-              </span>
-            </div>
-          </Link>
         </div>
       </section>
 
