@@ -65,19 +65,13 @@ export function HomeMapPreview({
           keyboard: false,
           zIndexOffset: 1000,
         }).addTo(map);
-        const initials = yourFarmLabel
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((w) => w[0] ?? "")
-          .join("")
-          .toUpperCase();
         // The card is a marker too, anchored by its bottom-centre just above
         // the pin, so it stays on "your farm" at any banner size.
         L.marker(YOUR_FARM, {
           icon: L.divIcon({
             className: "",
             iconSize: [0, 0],
-            html: `<div class="absolute bottom-[22px] left-0 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-[14px] bg-white py-2.5 pl-2.5 pr-3.5 font-sans shadow-[0_10px_28px_rgba(29,35,41,0.16)]"><span class="flex h-9 w-9 items-center justify-center rounded-full bg-action-soft text-[13px] font-semibold text-action-ink">${escapeHtml(initials)}</span><span class="text-sm font-semibold text-ink">${escapeHtml(yourFarmLabel)}</span><span class="rounded-full bg-verified px-1.5 text-[10px] font-semibold leading-4 text-white">✓</span></div>`,
+            html: `<div class="absolute bottom-[22px] left-0 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-[14px] bg-white py-2.5 pl-2.5 pr-3.5 font-sans shadow-[0_10px_28px_rgba(29,35,41,0.16)]"><img src="/banner-avatar.png" alt="" width="40" height="40" class="h-10 w-10 shrink-0 rounded-full border border-line bg-white object-contain p-0.5" /><span class="text-sm font-semibold text-ink">${escapeHtml(yourFarmLabel)}</span><span class="rounded-full bg-verified px-1.5 text-[10px] font-semibold leading-4 text-white">✓</span></div>`,
           }),
           interactive: false,
           keyboard: false,
