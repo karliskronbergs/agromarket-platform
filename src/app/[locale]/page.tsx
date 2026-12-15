@@ -254,27 +254,29 @@ export default async function Home({
           <img
             {...heroImgProps}
             alt=""
-            className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_59%] lg:object-center"
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_59%] brightness-[.93] saturate-[.8] lg:object-center"
           />
         </picture>
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(29_35_41/0.62)_0%,rgb(29_35_41/0.3)_42%,transparent_58%)] lg:bg-[linear-gradient(90deg,rgb(29_35_41/0.66)_0%,rgb(29_35_41/0.4)_38%,transparent_60%)]"
         />
+        {/* Hairline shade under the header / category bar so the photo tucks under it. */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-4 bg-gradient-to-b from-black/25 to-transparent" />
         {/* Phones/tablets: copy at the top, the tractor shows in the middle,
             search at the bottom. Desktop: everything in a left column, the
             tractor on the right. */}
-        <div className="mx-auto flex min-h-[540px] max-w-[1280px] flex-col sm:min-h-[600px] lg:min-h-0">
+        <div className="mx-auto flex min-h-[490px] max-w-[1280px] flex-col sm:min-h-[600px] lg:min-h-0">
           <div className="flex flex-col items-start gap-3.5 sm:max-w-[560px] sm:gap-[18px] lg:max-w-[680px]">
-            <h1 className="m-0 text-balance text-[30px] font-semibold leading-[1.12] tracking-[-0.02em] text-white [text-shadow:0_1px_12px_rgb(0_0_0/0.25)] sm:text-[clamp(34px,4.4vw,52px)] sm:leading-[1.08]">
+            <h1 className="m-0 text-balance text-[clamp(25px,7.4vw,30px)] font-semibold leading-[1.12] tracking-[-0.02em] text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.3),0_4px_24px_rgb(0_0_0/0.4)] sm:text-[clamp(34px,4.4vw,52px)] sm:leading-[1.08]">
               {t("title")}
             </h1>
-            <p className="m-0 text-pretty text-base leading-[1.5] text-white/90 [text-shadow:0_1px_8px_rgb(0_0_0/0.3)] sm:max-w-[560px] sm:text-lg sm:leading-[1.55]">
+            <p className="m-0 text-pretty text-base leading-[1.5] text-white/95 [text-shadow:0_1px_2px_rgb(0_0_0/0.35),0_2px_14px_rgb(0_0_0/0.35)] sm:max-w-[560px] sm:text-lg sm:leading-[1.55]">
               {t("subtitle")}
             </p>
             <Link
               href="/map"
-              className="mt-1 inline-flex h-11 items-center rounded-md bg-white px-5 text-[15px] font-medium text-action-ink shadow-[0_6px_18px_rgba(0,0,0,0.18)] transition-colors hover:bg-action-soft"
+              className="mt-1 inline-flex h-11 items-center rounded-md border border-white/75 bg-white/15 px-5 text-[15px] font-medium text-white shadow-[0_8px_24px_-8px_rgb(0_0_0/0.45)] backdrop-blur-sm transition-colors [text-shadow:0_1px_2px_rgb(0_0_0/0.3)] hover:bg-white/25"
             >
               {t("mapPreviewCta")}
             </Link>
