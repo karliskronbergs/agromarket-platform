@@ -272,7 +272,7 @@ export default async function Home({
         {/* Phones/tablets: copy at the top, the tractor shows in the middle,
             search at the bottom. Desktop: everything in a left column, the
             tractor on the right. */}
-        <div className="mx-auto flex min-h-[490px] max-w-[1280px] flex-col sm:min-h-[600px] lg:min-h-0">
+        <div className="mx-auto flex max-w-[1280px] flex-col sm:min-h-[480px] lg:min-h-0">
           <div className="flex flex-col items-start gap-3.5 sm:max-w-[560px] sm:gap-[18px] lg:max-w-[680px]">
             <h1 className="m-0 text-balance text-[clamp(25px,7.4vw,30px)] font-semibold leading-[1.12] tracking-[-0.02em] text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.3),0_4px_24px_rgb(0_0_0/0.4)] sm:text-[clamp(34px,4.4vw,52px)] sm:leading-[1.08] lg:text-[clamp(38px,3.1vw,46px)]">
               {t("title")}
@@ -287,7 +287,7 @@ export default async function Home({
               {t("mapPreviewCta")}
             </Link>
           </div>
-          <div className="mt-auto pt-8 sm:max-w-[600px] lg:mt-8 lg:max-w-[540px] lg:pt-0">
+          <div className="mt-auto pt-6 sm:max-w-[600px] sm:pt-8 lg:mt-8 lg:max-w-[540px] lg:pt-0">
             <HeroSearch
               labels={{
                 tabProfiles: t("heroTabProfiles"),
