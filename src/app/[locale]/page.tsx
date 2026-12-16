@@ -297,7 +297,10 @@ export default async function Home({
             </p>
             <Link
               href="/map"
-              className="mt-1 inline-flex h-11 items-center rounded-md border border-white/75 bg-white/15 px-5 text-[15px] font-medium text-white shadow-[0_8px_24px_-8px_rgb(0_0_0/0.45)] backdrop-blur-sm transition-colors [text-shadow:0_1px_2px_rgb(0_0_0/0.3)] hover:bg-white/25"
+              // Phones: dark glass (it sits over the pale, misty part of the
+              // photo, where light glass got lost); larger screens keep the
+              // light glass over the darker shaded side.
+              className="mt-1 inline-flex h-11 items-center rounded-md border border-white/75 bg-ink/45 px-5 text-[15px] font-medium text-white shadow-[0_8px_24px_-8px_rgb(0_0_0/0.45)] backdrop-blur-sm transition-colors [text-shadow:0_1px_2px_rgb(0_0_0/0.3)] hover:bg-ink/55 sm:bg-white/15 sm:hover:bg-white/25"
             >
               {t("mapPreviewCta")}
             </Link>
