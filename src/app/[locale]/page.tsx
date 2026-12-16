@@ -250,7 +250,7 @@ export default async function Home({
       <RememberListContext />
       {/* Hero: one instance at every breakpoint (exactly one <h1>). Photo
           background, copy + "Atvērt karti" + search; no map preview card. */}
-      <section className="relative isolate overflow-hidden border-b border-line bg-ink px-4 pb-6 pt-7 sm:px-6 lg:py-16">
+      <section className="relative isolate overflow-hidden border-b border-line bg-ink px-4 pb-[42px] pt-7 sm:px-6 sm:pb-6 lg:py-16">
         {/* Background photo at full strength (art-directed: a tall crop on
             phones/tablets, a wide one on desktop; both keep the tractor clear
             of the copy). A dark wash behind the copy only: from the top on
@@ -320,30 +320,38 @@ export default async function Home({
       {/* ======================= MOBILE ======================= */}
       <div className="sm:hidden">
         {industries.length > 0 && (
-          <section className="flex flex-col gap-3 pt-7">
-            <h2 className="m-0 px-4 text-lg font-semibold text-ink">{t("industriesLabel")}</h2>
-            <div className="flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          // Design: "Mobile category cards" canvas, option C. A white panel
+          // with rounded top corners tucked 18px over the bottom of the hero
+          // photo (the hero has 42px bottom padding on phones to make room),
+          // holding one swipe row of small cards joined edge to edge.
+          <nav
+            aria-label={t("industriesLabel")}
+            className="relative z-10 -mt-[18px] overflow-hidden rounded-t-[18px] bg-white shadow-[0_-6px_18px_rgba(0,0,0,0.12)]"
+          >
+            <div className="flex overflow-x-auto border-b border-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {industries.map((c) => {
                 const CategoryIcon = CATEGORY_ICONS[c.slug ?? ""];
                 return (
-                  // Same tile as desktop, sized for a swipe row: 148px leaves
-                  // "Lauksaimniecības" (126px at 14px) room inside the padding.
+                  // 120px: "Lauksaimniecības" (~106px at 11px) fits inside
+                  // the padding, and a partly shown 4th card says "swipe".
+                  // Under 375px: 104px cards with 10px text, so the 4th
+                  // still peeks in.
                   <Link
                     key={c.id}
                     href={`/map/profiles/${c.slug}`}
-                    className="flex flex-shrink-0 basis-[148px] flex-col items-center gap-3 rounded-2xl border border-line bg-white px-2 py-5 text-center active:border-action"
+                    className="flex flex-shrink-0 basis-[104px] flex-col items-center gap-2 border-r border-line px-1.5 pb-3 pt-4 text-center last:border-r-0 active:bg-subtle min-[375px]:basis-[120px]"
                   >
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-action-soft text-action">
-                      {CategoryIcon && <CategoryIcon className="h-[26px] w-[26px]" />}
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-action-soft text-action">
+                      {CategoryIcon && <CategoryIcon className="h-[22px] w-[22px]" />}
                     </span>
-                    <span className="text-sm font-semibold leading-[1.3] text-ink [overflow-wrap:anywhere]">
+                    <span className="text-[10px] font-normal leading-[1.25] text-ink min-[375px]:text-[11px]">
                       {locale === "lv" ? c.name_lv : c.name_en}
                     </span>
                   </Link>
                 );
               })}
             </div>
-          </section>
+          </nav>
         )}
 
         {quickLookListings.length > 0 && (
