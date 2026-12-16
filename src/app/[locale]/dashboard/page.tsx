@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { IconCheck } from "@/components/icons";
 import { priceUnitSuffix } from "@/lib/format";
 import { requestVerification } from "./profile/actions";
-import { ProPill } from "@/components/pro-avatar";
+import { ProAvatar } from "@/components/pro-avatar";
 import { formatPlanDate, getProStatus } from "@/lib/plan";
 
 const STRIPE_BG = {
@@ -163,7 +163,19 @@ export default async function DashboardPage({
         href="/dashboard/pro"
         className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-white p-5 transition hover:border-action"
       >
-        <ProPill />
+        {/* A preview of how their logo looks as Pro: the coral metallic
+            ring and PRO badge, as on a Pro profile page (glint plays once). */}
+        <ProAvatar
+          src={profile.avatar_url}
+          alt=""
+          fallback={<span className="text-xl">{initials}</span>}
+          sizes="60px"
+          pro
+          ring={3}
+          badge="md"
+          intro
+          className="h-[60px] w-[60px]"
+        />
         <div className="min-w-[220px] flex-1">
           <div className="mb-0.5 text-base font-semibold text-ink">
             {pro.isPro ? t("proCardActiveTitle") : pro.requestedAt ? t("proCardPendingTitle") : t("proCardTitle")}
