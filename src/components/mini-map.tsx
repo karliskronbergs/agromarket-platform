@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { TILE_URL } from "@/lib/map-tiles";
 
 export function MiniMap({
   lat,
@@ -34,12 +35,14 @@ export function MiniMap({
         touchZoom: true,
         scrollWheelZoom: false,
         doubleClickZoom: true,
-        attributionControl: false,
       }).setView([lat, lng], 13);
       mapRef.current = map;
+      // OSM's tile policy: their credit must show on the map.
+      map.attributionControl.setPrefix(false);
 
-      L.tileLayer("/api/tiles/{z}/{x}/{y}.png", {
+      L.tileLayer(TILE_URL, {
         maxZoom: 19,
+        attribution: "© OpenStreetMap",
       }).addTo(map);
 
       const icon = L.divIcon({

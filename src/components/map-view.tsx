@@ -10,6 +10,7 @@ import type { Map as LeafletMap, Marker, MarkerCluster, MarkerClusterGroup } fro
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import { clusterIcon, pinIcon } from "@/lib/map-pins";
+import { TILE_URL } from "@/lib/map-tiles";
 import { IconClose, IconPlus, IconShield } from "@/components/icons";
 import { CategoryFilterBar } from "@/components/category-filter-bar";
 import type { LivestockFilters } from "@/components/livestock-filter-panel";
@@ -434,7 +435,7 @@ export function MapView({
           initialView ? [initialView.lat, initialView.lng] : LATVIA_CENTER,
           initialView ? initialView.zoom : 7,
         );
-        L.tileLayer("/api/tiles/{z}/{x}/{y}.png", {
+        L.tileLayer(TILE_URL, {
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
           maxZoom: 19,
         }).addTo(leafletMapRef.current);

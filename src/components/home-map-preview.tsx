@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { pinIcon } from "@/lib/map-pins";
+import { TILE_URL } from "@/lib/map-tiles";
 
 const LATVIA_CENTER: [number, number] = [56.9, 24.6];
 // Latvia's extent (south-west, north-east corners).
@@ -44,13 +45,14 @@ export function HomeMapPreview({
         scrollWheelZoom: false,
         doubleClickZoom: false,
         touchZoom: false,
-        attributionControl: false,
         keyboard: false,
         zoomSnap: 0.25,
       }).setView(LATVIA_CENTER, 7);
       mapRef.current = map;
+      // OSM's tile policy: their credit must show on the map.
+      map.attributionControl.setPrefix(false);
 
-      L.tileLayer("/api/tiles/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+      L.tileLayer(TILE_URL, { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
 
       // Same pin look as the big map; no clusters here (a static preview).
       const icon = pinIcon(L, { pro: false, selected: false });
