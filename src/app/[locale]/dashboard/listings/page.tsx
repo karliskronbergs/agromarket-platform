@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DashboardToast } from "@/components/dashboard-toast";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ListingRows, type DashboardListingRow } from "./listing-rows";
+import { FREE_LISTING_CAP, liveListingCount } from "@/lib/plan";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,7 @@ export default async function ListingsPage({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id")
+    .select("id, is_pro")
     .eq("user_id", user!.id)
     .maybeSingle();
 
@@ -51,6 +52,8 @@ export default async function ListingsPage({
     .order("created_at", { ascending: false });
 
   const all = listings ?? [];
+  // Free profiles see how many of their FREE_LISTING_CAP slots are used.
+  const liveCount = profile.is_pro ? 0 : await liveListingCount(supabase, profile.id);
   const decorated = all.map((l) => {
     const expired = l.status === "active" && isPast(l.expires_at);
     const active = l.status === "active" && !expired;
@@ -112,6 +115,7 @@ export default async function ListingsPage({
           listingDeleted: t("toastListingDeleted"),
           listingSaved: t("toastListingSaved"),
           listingPublished: t("toastListingPublished"),
+          listingLimit: t("toastListingLimit", { cap: FREE_LISTING_CAP }),
         }}
       />
 
@@ -126,6 +130,15 @@ export default async function ListingsPage({
           {t("addListing")}
         </Link>
       </div>
+
+      {!profile.is_pro && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-subtle px-4 py-3 text-sm text-muted">
+          <span>{t("limitCounter", { count: liveCount, cap: FREE_LISTING_CAP })}</span>
+          <Link href="/dashboard/pro" className="font-medium text-action">
+            {t("limitProCta")} →
+          </Link>
+        </div>
+      )}
 
       <SegmentedControl
         fill={false}

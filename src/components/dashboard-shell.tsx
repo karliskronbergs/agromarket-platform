@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { signOut } from "@/app/[locale]/auth/actions";
 
-type NavId = "overview" | "listings" | "profile" | "account";
+type NavId = "overview" | "listings" | "profile" | "pro" | "account";
 
 export function DashboardShell({
   locale,
@@ -33,7 +33,15 @@ export function DashboardShell({
   // segments[0] is the locale, segments[1] is "dashboard", segments[2] (if any) is the sub-section.
   const section = segments[2];
   const active: NavId =
-    section === "listings" ? "listings" : section === "profile" ? "profile" : section === "account" ? "account" : "overview";
+    section === "listings"
+      ? "listings"
+      : section === "profile"
+        ? "profile"
+        : section === "pro"
+          ? "pro"
+          : section === "account"
+            ? "account"
+            : "overview";
 
   const initials = (name || "?").slice(0, 1).toUpperCase();
   const boundSignOut = signOut.bind(null, locale);

@@ -39,6 +39,7 @@ export default async function DashboardLayout({
     { id: "overview" as const, label: t("navOverview"), href: "/dashboard" },
     { id: "listings" as const, label: t("navListings"), href: "/dashboard/listings" },
     { id: "profile" as const, label: t("navProfile"), href: "/dashboard/profile" },
+    { id: "pro" as const, label: t("navPro"), href: "/dashboard/pro" },
     { id: "account" as const, label: t("navAccount"), href: "/dashboard/account" },
   ];
   const messages = await getMessages();

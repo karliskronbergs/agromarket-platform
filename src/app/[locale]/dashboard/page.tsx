@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { IconCheck } from "@/components/icons";
 import { priceUnitSuffix } from "@/lib/format";
 import { requestVerification } from "./profile/actions";
+import { ProPill } from "@/components/pro-avatar";
+import { formatPlanDate, getProStatus } from "@/lib/plan";
 
 const STRIPE_BG = {
   backgroundImage:
@@ -84,6 +86,7 @@ export default async function DashboardPage({
 
   const boundRequestVerification = requestVerification.bind(null, locale);
   const initials = profile.business_name.slice(0, 1).toUpperCase();
+  const pro = await getProStatus(supabase, profile.id);
 
   return (
     <div className="flex flex-col gap-5">
@@ -155,6 +158,28 @@ export default async function DashboardPage({
           <span className="text-[28px] font-semibold tracking-[-0.01em] text-ink">{activeCount}</span>
         </Link>
       </div>
+
+      <Link
+        href="/dashboard/pro"
+        className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-white p-5 transition hover:border-action"
+      >
+        <ProPill />
+        <div className="min-w-[220px] flex-1">
+          <div className="mb-0.5 text-base font-semibold text-ink">
+            {pro.isPro ? t("proCardActiveTitle") : pro.requestedAt ? t("proCardPendingTitle") : t("proCardTitle")}
+          </div>
+          <div className="text-sm leading-[1.5] text-muted">
+            {pro.isPro
+              ? pro.until
+                ? t("proActiveUntil", { date: formatPlanDate(pro.until, locale) })
+                : null
+              : pro.requestedAt
+                ? t("proPendingText")
+                : t("proCardText")}
+          </div>
+        </div>
+        <span className="text-sm font-medium text-action">{t("proCardCta")} →</span>
+      </Link>
 
       {!profile.verified && (
         <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-action-soft p-5">

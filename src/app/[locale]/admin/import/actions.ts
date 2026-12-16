@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { PRO_FREE_MONTHS } from "@/lib/plan";
 import { fetchWooProducts, shopOrigin, suggestCategorySlug, toCandidate, type ImportCandidate } from "@/lib/shop-import";
 
 // Imported listings stay live like auto-renewed ones (the daily
@@ -225,6 +226,17 @@ export async function runShopImport(
 
   // Shop import is a Pro feature -- importing turns the profile Pro.
   await supabase.from("profiles").update({ is_pro: true }).eq("id", profile.id);
+  // First time Pro: start the free period too (separate, error-tolerant
+  // update: the date columns come from migration 0055).
+  const { data: proDates } = await supabase.from("profiles").select("pro_since").eq("id", profile.id).maybeSingle();
+  if (proDates && !proDates.pro_since) {
+    const until = new Date();
+    until.setMonth(until.getMonth() + PRO_FREE_MONTHS);
+    await supabase
+      .from("profiles")
+      .update({ pro_since: new Date().toISOString(), pro_until: until.toISOString() })
+      .eq("id", profile.id);
+  }
 
   await supabase.from("admin_audit_log").insert({
     admin_id: user.id,

@@ -116,6 +116,14 @@ async function loadInactiveListing(supabase: Awaited<ReturnType<typeof createCli
   if (!profile || profile.status !== "active") return null;
   const graceEnds = new Date(data.expires_at).getTime() + INACTIVE_GRACE_DAYS * 24 * 60 * 60 * 1000;
   if (now.getTime() > graceEnds) return null;
+  // Hidden by its owner ("Paslēpt"): never shown publicly. Its own query
+  // (hidden_at is migration 0055); if it can't be read, play safe: 404.
+  const { data: hidden, error: hiddenError } = await supabase
+    .from("listings")
+    .select("hidden_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (hiddenError || hidden?.hidden_at) return null;
   return { ...data, profile };
 }
 

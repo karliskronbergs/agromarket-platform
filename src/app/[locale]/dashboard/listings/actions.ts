@@ -6,6 +6,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail, emailLayout, emailButton, ADMIN_NOTIFICATION_EMAIL } from "@/lib/email";
 import { getAdminEmails } from "@/lib/supabase/admin";
+import { getTranslations } from "next-intl/server";
+import { FREE_LISTING_CAP, canAddLiveListing, isListingLimitError } from "@/lib/plan";
 
 export type ListingState = { error: string | null };
 
@@ -28,10 +30,15 @@ async function getOwnProfile(userId: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("profiles")
-    .select("id, lat, lng")
+    .select("id, lat, lng, is_pro")
     .eq("user_id", userId)
     .maybeSingle();
   return data;
+}
+
+async function limitMessage(locale: string) {
+  const t = await getTranslations({ locale, namespace: "Dashboard" });
+  return `${t("limitTitle")}. ${t("limitText", { cap: FREE_LISTING_CAP })}`;
 }
 
 export async function saveListing(
@@ -91,6 +98,12 @@ export async function saveListing(
     return { error: "Pick a specific subcategory, not a main category." };
   }
 
+  // Free profiles: at most FREE_LISTING_CAP live listings (the database
+  // enforces the same, migration 0055).
+  if (!listingId && !(await canAddLiveListing(supabase, profile))) {
+    return { error: await limitMessage(locale) };
+  }
+
   const payload = {
     profile_id: profile.id,
     listing_type: parsed.data.listingType,
@@ -141,6 +154,9 @@ export async function saveListing(
         .select("id, status, expires_at")
         .single();
 
+  if (isListingLimitError(error)) {
+    return { error: await limitMessage(locale) };
+  }
   if (error || !listing) {
     return { error: error?.message ?? "Could not save listing." };
   }
@@ -240,11 +256,23 @@ export async function reactivateListing(locale: string, listingId: string) {
   } = await supabase.auth.getUser();
   if (!user) redirect(`/${locale}/auth/login`);
 
+  // Showing a hidden/expired listing again makes it live: free profiles
+  // only while under the cap.
+  const profile = await getOwnProfile(user.id);
+  if (profile && !(await canAddLiveListing(supabase, profile))) {
+    redirect(`/${locale}/dashboard/listings?toast=listingLimit`);
+  }
+
   const expiresAt = new Date(Date.now() + LISTING_LIFETIME_DAYS * 24 * 60 * 60 * 1000);
-  await supabase
+  const { error } = await supabase
     .from("listings")
     .update({ expires_at: expiresAt.toISOString() })
     .eq("id", listingId);
+  if (isListingLimitError(error)) {
+    redirect(`/${locale}/dashboard/listings?toast=listingLimit`);
+  }
+  // Separate, error-tolerant: hidden_at comes from migration 0055.
+  await supabase.from("listings").update({ hidden_at: null }).eq("id", listingId);
 
   revalidatePath(`/${locale}/dashboard/listings`);
   redirect(`/${locale}/dashboard/listings?toast=listingShown`);
@@ -277,6 +305,9 @@ export async function hideListing(locale: string, listingId: string) {
     .from("listings")
     .update({ expires_at: new Date(Date.now() - 1000).toISOString() })
     .eq("id", listingId);
+  // Marks it as hidden by the owner, so the public "no longer active" page
+  // (listings/[id]) never shows it. Separate, error-tolerant: migration 0055.
+  await supabase.from("listings").update({ hidden_at: new Date().toISOString() }).eq("id", listingId);
 
   revalidatePath(`/${locale}/dashboard/listings`);
   redirect(`/${locale}/dashboard/listings?toast=listingHidden`);
