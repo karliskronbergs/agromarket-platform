@@ -211,10 +211,19 @@ input::placeholder{color:#8a929a}
       <sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">
         <div onPointerDown="{{ msDown }}" onPointerMove="{{ msMove }}" onPointerUp="{{ msUp }}" onPointerCancel="{{ msUp }}" style="flex:0 0 auto;padding:8px 16px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;touch-action:none;cursor:grab;user-select:none">
           <span style="width:38px;height:5px;border-radius:3px;background:rgba(20,26,32,.18)"></span>
-          <span style="align-self:stretch;font-size:13px;font-weight:500;color:#4a535b">{{ resultLabel }}</span>
+          <div style="align-self:stretch;display:flex;flex-direction:column;gap:2px">
+            <h1 style="margin:0;font-size:18px;line-height:1.2;letter-spacing:-.02em;font-weight:600;color:#1d2329;text-wrap:balance">{{ seo.h1 }}</h1>
+            <span style="font-size:13px;font-weight:600;color:#2f5538;font-variant-numeric:tabular-nums">{{ resultLabel }}</span>
+          </div>
         </div>
       </sc-if>
       <div style="flex:0 0 auto;padding:{{ pHeadPad }};display:flex;flex-direction:column;gap:10px;border-bottom:1px solid rgba(20,26,32,.06)">
+        <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:3px;padding:2px 4px 4px">
+            <h1 style="margin:0;font-size:22px;line-height:1.18;letter-spacing:-.025em;font-weight:600;color:#1d2329;text-wrap:balance">{{ seo.h1 }}</h1>
+            <span style="font-size:14px;font-weight:600;color:#2f5538;font-variant-numeric:tabular-nums">{{ resultLabel }}</span>
+          </div>
+        </sc-if>
         <div style="display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;border-radius:14px;background:rgba(20,26,32,.06)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5d6670" stroke-width="2" stroke-linecap="round" style="flex:0 0 18px"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
           <input value="{{ q }}" onChange="{{ onQ }}" onFocus="{{ onQFocus }}" placeholder="{{ mapPlaceholder }}" style="flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:16px;color:#1d2329;padding:12px 4px">
@@ -225,14 +234,24 @@ input::placeholder{color:#8a929a}
             <div onPointerDown="{{ t.set }}" style="position:relative;padding:7px 0;text-align:center;font-size:14px;font-weight:{{ t.fw }};color:{{ t.fg }};cursor:pointer;user-select:none">{{ t.label }}</div>
           </sc-for>
         </div>
-        <div style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px">
+        <div style="position:relative;margin:0 -16px">
+        <div ref="{{ chipsRef }}" style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 16px;-webkit-mask-image:{{ chipMask }};mask-image:{{ chipMask }}">
           <sc-for list="{{ catChips }}" as="c" hint-placeholder-count="6">
-            <div onClick="{{ c.set }}" style="flex:0 0 auto;white-space:nowrap;display:flex;align-items:center;gap:5px;padding:7px 12px 7px 13px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;background:{{ c.bg }};color:{{ c.fg }};transition:transform .12s" style-active="transform:scale(.95)">{{ c.label }}<sc-if value="{{ c.hasSubs }}" hint-placeholder-val="{{ true }}"><svg width="10" height="10" viewBox="0 0 10 10" style="transform:rotate({{ c.rot }});transition:transform .3s cubic-bezier(.32,.72,0,1)"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></div>
+            <div data-chip="{{ c.id }}" onClick="{{ c.set }}" style="flex:0 0 auto;white-space:nowrap;display:flex;align-items:center;gap:6px;padding:7px 12px 7px {{ c.padL }};border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;background:{{ c.bg }};color:{{ c.fg }};transition:transform .12s,background .2s" style-active="transform:scale(.95)"><sc-if value="{{ c.hasIcon }}" hint-placeholder-val="{{ false }}"><img src="{{ c.icon }}" alt="" style="width:16px;height:16px;flex:0 0 16px;filter:{{ c.iconFilter }}"></sc-if>{{ c.label }}<sc-if value="{{ c.hasSubs }}" hint-placeholder-val="{{ true }}"><svg width="10" height="10" viewBox="0 0 10 10" style="transform:rotate({{ c.rot }});transition:transform .3s cubic-bezier(.32,.72,0,1)"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></div>
           </sc-for>
+        </div>
+        <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{ chipCanL }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ chipPrev }}" aria-label="Iepriekšējās kategorijas" style="position:absolute;top:50%;left:8px;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 2px rgba(20,26,32,.1),0 4px 12px rgba(20,26,32,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#1d2329;transition:transform .12s,background .15s" style-hover="background:#fff" style-active="transform:scale(.9)"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+          </sc-if>
+          <sc-if value="{{ chipCanR }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ chipNext }}" aria-label="Vairāk kategoriju" style="position:absolute;top:50%;right:8px;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 2px rgba(20,26,32,.1),0 4px 12px rgba(20,26,32,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#1d2329;transition:transform .12s,background .15s" style-hover="background:#fff" style-active="transform:scale(.9)"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M4.5 2.5 8 6 4.5 9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+          </sc-if>
+        </sc-if>
         </div>
       </div>
       <div ref="{{ listRef }}" style="flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 8px 16px;display:flex;flex-direction:column;gap:2px">
-        <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px;font-weight:500;color:#4a535b;padding:6px 10px 4px">{{ resultLabel }}</div></sc-if>
+
         <sc-if value="{{ isProfileMode }}" hint-placeholder-val="{{ true }}">
           <sc-for list="{{ profileResults }}" as="p" hint-placeholder-count="4">
             <div data-id="{{ p.id }}" onClick="{{ p.open }}" onMouseEnter="{{ p.hover }}" style="padding:12px 10px;border-radius:14px;display:flex;gap:12px;align-items:center;cursor:pointer;background:{{ p.bg }};transition:background .15s,transform .12s" style-active="transform:scale(.98)">
@@ -244,6 +263,11 @@ input::placeholder{color:#8a929a}
               </div>
             </div>
           </sc-for>
+          <sc-if value="{{ loggedOut }}" hint-placeholder-val="{{ true }}">
+            <div style="position:sticky;bottom:-16px;z-index:3;margin:6px -8px -16px;padding:12px 12px 14px;display:flex;justify-content:center;background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,255,255,.96) 18px);">
+              <div onClick="{{ goSignup }}" style="display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px 0 13px;border-radius:999px;background:linear-gradient(180deg,#5a8c64 0%,#3f6e4a 52%,#335c3c 100%);color:#fff;font-size:14px;font-weight:500;letter-spacing:-.005em;text-shadow:0 1px 1px rgba(20,40,25,.35);cursor:pointer;user-select:none;border:1px solid #2f5538;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.12),0 1px 2px rgba(20,26,32,.18),0 6px 16px rgba(63,110,74,.32);transition:transform .15s cubic-bezier(.2,.8,.2,1),filter .15s,box-shadow .15s" style-hover="filter:brightness(1.07)" style-active="transform:scale(.96);box-shadow:inset 0 2px 4px rgba(0,0,0,.18),0 1px 2px rgba(20,26,32,.15)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 2.5v9M2.5 7h9"></path></svg>Izveidot profilu</div>
+            </div>
+          </sc-if>
         </sc-if>
         <sc-if value="{{ isListingMode }}" hint-placeholder-val="{{ false }}">
           <sc-for list="{{ listingResults }}" as="l" hint-placeholder-count="3">
@@ -257,7 +281,9 @@ input::placeholder{color:#8a929a}
               </div>
             </div>
           </sc-for>
-          <div onClick="{{ goSignup }}" style="margin:8px 4px 0;padding:13px;border-radius:14px;background:#3f6e4a;color:#fff;font-size:15px;font-weight:600;text-align:center;cursor:pointer;transition:transform .12s" style-active="transform:scale(.97)">+ Pievienot sludinājumu</div>
+          <div style="position:sticky;bottom:-16px;z-index:3;margin:6px -8px -16px;padding:12px 12px 14px;display:flex;justify-content:center;background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,255,255,.96) 18px);">
+            <div onClick="{{ goSignup }}" style="display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px 0 13px;border-radius:999px;background:linear-gradient(180deg,#5a8c64 0%,#3f6e4a 52%,#335c3c 100%);color:#fff;font-size:14px;font-weight:500;letter-spacing:-.005em;text-shadow:0 1px 1px rgba(20,40,25,.35);cursor:pointer;user-select:none;border:1px solid #2f5538;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.12),0 1px 2px rgba(20,26,32,.18),0 6px 16px rgba(63,110,74,.32);transition:transform .15s cubic-bezier(.2,.8,.2,1),filter .15s,box-shadow .15s" style-hover="filter:brightness(1.07)" style-active="transform:scale(.96);box-shadow:inset 0 2px 4px rgba(0,0,0,.18),0 1px 2px rgba(20,26,32,.15)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 2.5v9M2.5 7h9"></path></svg>Pievienot sludinājumu</div>
+          </div>
         </sc-if>
         <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
           <div style="text-align:center;padding:36px 16px;display:flex;flex-direction:column;gap:10px;align-items:center">
@@ -567,14 +593,14 @@ input::placeholder{color:#8a929a}
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;startPage&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;home&quot;,&quot;map&quot;,&quot;profile&quot;,&quot;listing&quot;,&quot;auth&quot;],&quot;default&quot;:&quot;home&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;glassHeader&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;reduceMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;startPage&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;home&quot;,&quot;map&quot;,&quot;profile&quot;,&quot;listing&quot;,&quot;auth&quot;],&quot;default&quot;:&quot;home&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;glassHeader&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;reduceMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;loggedIn&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
 class Component extends DCLogic {
   cats = [
-    { id: 'lop', name: 'Lopkopība', icon: 'icons/lopkopiba.svg', subs: [['dzi', 'Dzīvnieki'], ['fer', 'Fermu aprīkojums un iekārtas'], ['bar', 'Barība'], ['vet', 'Veterinārie pakalpojumi']] },
-    { id: 'teh', name: 'Lauksaimniecības tehnika', icon: 'icons/tehnika.svg', subs: [['tra', 'Traktori'], ['aug', 'Augsnes apstrāde'], ['gra', 'Graudu pirmapstrādes tehnika'], ['lbt', 'Lopbarības sagatavošanas tehnika'], ['kra', 'Kravu transportēšanas tehnika'], ['rez', 'Rezerves daļas']] },
-    { id: 'sek', name: 'Sēklas un graudi', icon: 'icons/seklas.svg', subs: [['grd', 'Graudaugi'], ['kru', 'Krustzieži'], ['nek', 'Nektāraugi'], ['zal', 'Zālāju sēklas']] },
-    { id: 'mez', name: 'Mežsaimniecība', icon: 'icons/mezsaimnieciba.svg', subs: [['mal', 'Malka'], ['koks', 'Kokmateriāli'], ['mzp', 'Mežizstrādes pakalpojumi']] },
-    { id: 'daz', name: 'Dažādi', icon: 'icons/dazadi.svg', subs: [['med', 'Biškopība un medus'], ['pak', 'Pakalpojumi'], ['cit', 'Citi']] }
+    { id: 'lop', seoH1: 'Lopkopība Latvijā', seoDesc: 'Liellopi, aitas, cūkas, barība un fermu aprīkojums no saimniecībām visā Latvijā.', seoH1P: 'Lopkopības uzņēmumi Latvijā', name: 'Lopkopība', icon: 'icons/lopkopiba.svg', subs: [['dzi', 'Dzīvnieki'], ['fer', 'Fermu aprīkojums un iekārtas'], ['bar', 'Barība'], ['vet', 'Veterinārie pakalpojumi']] },
+    { id: 'teh', seoH1: 'Lauksaimniecības tehnika Latvijā', seoDesc: 'Traktori, kombaini un cita lauksaimniecības tehnika, ko pārdod un nomā saimniecības visā Latvijā.', seoH1P: 'Lauksaimniecības tehnikas uzņēmumi Latvijā', name: 'Lauksaimniecības tehnika', icon: 'icons/tehnika.svg', subs: [['tra', 'Traktori'], ['aug', 'Augsnes apstrāde'], ['gra', 'Graudu pirmapstrādes tehnika'], ['lbt', 'Lopbarības sagatavošanas tehnika'], ['kra', 'Kravu transportēšanas tehnika'], ['rez', 'Rezerves daļas']] },
+    { id: 'sek', seoH1: 'Sēklas un graudi Latvijā', seoDesc: 'Graudaugi, krustzieži, zālāju un nektāraugu sēklas no audzētājiem visā Latvijā.', seoH1P: 'Sēklas un graudi Latvijā', name: 'Sēklas un graudi', icon: 'icons/seklas.svg', subs: [['grd', 'Graudaugi'], ['kru', 'Krustzieži'], ['nek', 'Nektāraugi'], ['zal', 'Zālāju sēklas']] },
+    { id: 'mez', seoH1: 'Mežsaimniecība Latvijā', seoDesc: 'Malka, kokmateriāli un mežizstrādes pakalpojumi no uzņēmumiem visā Latvijā.', seoH1P: 'Mežsaimniecības uzņēmumi Latvijā', name: 'Mežsaimniecība', icon: 'icons/mezsaimnieciba.svg', subs: [['mal', 'Malka'], ['koks', 'Kokmateriāli'], ['mzp', 'Mežizstrādes pakalpojumi']] },
+    { id: 'daz', seoH1: 'Dažādi lauksaimniecības sludinājumi Latvijā', seoDesc: 'Medus, pakalpojumi un viss cits, kas noder saimniecībā.', seoH1P: 'Lauksaimniecības uzņēmumi Latvijā', name: 'Dažādi', icon: 'icons/dazadi.svg', subs: [['med', 'Biškopība un medus'], ['pak', 'Pakalpojumi'], ['cit', 'Citi']] }
   ];
   profiles = [
     { id: 'p1', sub: 'dzi', name: 'Aizstrautu Angus', initials: 'AA', spec: 'Gaļas liellopi', cat: 'lop', loc: 'Aizstrauti, Dobeles nov.', ll: [56.62, 23.28], verified: true, since: '2026', phone: '+371 29 114 562', email: 'info@aizstrautuangus.lv', about: 'Ģimenes saimniecība, kas audzē tīršķirnes Aberdīnas-Angus gaļas liellopus. Pārdodam teles, buļļus un vaislas dzīvniekus; iespējama apskate saimniecībā pēc iepriekšējas vienošanās.' },
@@ -596,27 +622,65 @@ class Component extends DCLogic {
   ];
   rootRef = React.createRef(); pageRef = React.createRef(); homeMapRef = React.createRef(); mainMapRef = React.createRef(); miniMapRef = React.createRef();
   howRef = React.createRef(); shelfRef = React.createRef(); galleryRef = React.createRef(); sheetRef = React.createRef(); scrimRef = React.createRef();
-  msRef = React.createRef(); listRef = React.createRef(); menuRef = React.createRef(); ddRef = React.createRef(); pinRef = React.createRef();
+  msRef = React.createRef(); listRef = React.createRef(); menuRef = React.createRef(); ddRef = React.createRef(); pinRef = React.createRef(); chipsRef = React.createRef();
+  wireChips() {
+    const el = this.chipsRef.current; if (!el) { this._chipEl = null; return; }
+    if (this._chipEl !== el) {
+      this._chipEl = el; this._chipCat = null; this._chipInitial = true;
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (this._chipEl === el) this.revealChip(false); });
+      el.addEventListener('scroll', () => this.updateChips(), { passive: true });
+      el.addEventListener('wheel', ev => { if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && el.scrollWidth > el.clientWidth) { ev.preventDefault(); el.scrollLeft += ev.deltaY; } }, { passive: false });
+      if (window.ResizeObserver) { this._chipRO && this._chipRO.disconnect(); this._chipRO = new ResizeObserver(() => { if (this._chipInitial) this.revealChip(false); this.updateChips(); }); this._chipRO.observe(el); if (el.firstElementChild) Array.from(el.children).forEach(ch => this._chipRO.observe(ch)); }
+      const stopInitial = () => { this._chipInitial = false; };
+      el.addEventListener('pointerdown', stopInitial, { passive: true }); el.addEventListener('wheel', stopInitial, { passive: true });
+    }
+    if (this._chipCat !== this.state.cat) {
+      const first = this._chipCat === null; this._chipCat = this.state.cat;
+      if (!first) this._chipInitial = false;
+      this.revealChip(!first);
+    }
+    this.updateChips();
+  }
+  revealChip(smooth) {
+    const el = this.chipsRef.current; if (!el || this.state.cat === 'all') return;
+    const c = el.querySelector('[data-chip="' + this.state.cat + '"]'); if (!c) return;
+    const pad = this.state.narrow ? 40 : 52, l = c.offsetLeft - pad, r = c.offsetLeft + c.offsetWidth + pad - el.clientWidth;
+    let to = null; if (el.scrollLeft > l) to = l; else if (el.scrollLeft < r) to = r;
+    if (to !== null) el.scrollTo({ left: Math.max(0, to), behavior: smooth && !this.rm() ? 'smooth' : 'auto' });
+  }
+  updateChips() {
+    const el = this.chipsRef.current; if (!el) return;
+    const L = el.scrollLeft > 2, R = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    if (L !== this.state.chipCanL || R !== this.state.chipCanR) this.setState({ chipCanL: L, chipCanR: R });
+  }
+  chipStep(dir) {
+    const el = this.chipsRef.current; if (!el) return;
+    const chips = Array.from(el.querySelectorAll('[data-chip]')), vw = el.clientWidth, sl = el.scrollLeft;
+    let target;
+    if (dir > 0) { const next = chips.find(c => c.offsetLeft + c.offsetWidth > sl + vw - 40); target = next ? next.offsetLeft - 40 : el.scrollWidth; }
+    else { const prev = chips.slice().reverse().find(c => c.offsetLeft < sl + 40); target = prev ? prev.offsetLeft + prev.offsetWidth + 40 - vw : 0; }
+    el.scrollTo({ left: Math.max(0, target), behavior: this.rm() ? 'auto' : 'smooth' });
+  }
   navStack = [];
   sp = {};
-  state = { page: (typeof location !== 'undefined' && new URLSearchParams(location.search).get('startPage')) || this.props.startPage || 'home', mode: 'profiles', cat: 'all', subs: [], dd: null, ddPos: null, pin: null, q: '', heroMode: 0, heroQ: '', profileId: 'p1', listingId: 'l1', authMode: 'signup', selected: null, profileTab: 'listings', imgIdx: 0, showPhone: false, sheetId: null, narrow: typeof window !== 'undefined' && window.innerWidth < 720, menuOpen: false, atStart: true, atEnd: false, email: '', pw: '', pw2: '', errs: {} };
+  state = { page: (typeof location !== 'undefined' && new URLSearchParams(location.search).get('startPage')) || this.props.startPage || 'home', mode: (typeof location !== 'undefined' && new URLSearchParams(location.search).get('startMode')) || this.props.startMode || 'profiles', chipCanL: false, chipCanR: false, cat: (typeof location !== 'undefined' && new URLSearchParams(location.search).get('startCat')) || this.props.startCat || 'all', subs: [], dd: null, ddPos: null, pin: null, q: '', heroMode: 0, heroQ: '', profileId: 'p1', listingId: 'l1', authMode: 'signup', selected: null, profileTab: 'listings', imgIdx: 0, showPhone: false, sheetId: null, narrow: typeof window !== 'undefined' && window.innerWidth < 720, menuOpen: false, atStart: true, atEnd: false, email: '', pw: '', pw2: '', errs: {} };
   _lastPage = this.state.page;
 
   componentDidMount() {
     this._onW = () => this.measure(); window.addEventListener('resize', this._onW); this.attachRO();
     this._key = e => { if (e.key !== 'Escape') return; if (this.state.pin) this.closePin(); else if (this.state.dd) this.closeDd(); else if (this._qlActive) this.closeSheet(); else if (this.state.menuOpen) this.closeMenu(); };
     window.addEventListener('keydown', this._key);
-    this._iv = setInterval(() => this.tick(), 250); this.tick();
+    this._iv = setInterval(() => this.tick(), 250); this.tick(); this.wireChips();
   }
   componentWillUnmount() {
-    this._ro && this._ro.disconnect(); window.removeEventListener('resize', this._onW); window.removeEventListener('keydown', this._key);
+    this._ro && this._ro.disconnect(); this._chipRO && this._chipRO.disconnect(); window.removeEventListener('resize', this._onW); window.removeEventListener('keydown', this._key);
     clearInterval(this._iv); clearTimeout(this._rt); clearTimeout(this._mt);
     Object.values(this.sp).forEach(s => cancelAnimationFrame(s.raf)); Object.values(this._maps || {}).forEach(m => { try { m.map.remove(); } catch (e) {} });
   }
   componentDidUpdate(pp) {
     if (pp && pp.startPage !== this.props.startPage && this.props.startPage) this.go(this.props.startPage);
     if (this._lastPage !== this.state.page) { this._lastPage = this.state.page; this.enterPage(); }
-    this.tick();
+    this.tick(); this.wireChips();
   }
   measure() { const w = document.documentElement.clientWidth || window.innerWidth, n = w < 720; if (n !== this.state.narrow) { this.forceClose(); this._msInit = false; this.setState({ narrow: n, menuOpen: false }); } }
   attachRO() { this.measure(); if (window.ResizeObserver) { this._ro = new ResizeObserver(() => this.measure()); this._ro.observe(document.documentElement); } this._onLoad = () => this.measure(); window.addEventListener('load', this._onLoad); [100, 500, 1500].forEach(t => setTimeout(() => this.measure(), t)); }
@@ -721,7 +785,7 @@ class Component extends DCLogic {
   applyDd(el, x) { el.style.opacity = Math.max(0, Math.min(1, x)); el.style.transform = this.rm() ? 'none' : 'scale(' + (0.88 + 0.12 * x) + ')'; }
 
   // Map bottom sheet (mobile) — detents + momentum projection + rubber-banding
-  msDet() { const el = this.msRef.current, H = el.parentElement.clientHeight; return { H, full: 0, half: Math.round(H * 0.48), peek: Math.max(0, H - 12 - 196) }; }
+  msDet() { const el = this.msRef.current, H = el.parentElement.clientHeight; return { H, full: 0, half: Math.round(H * 0.48), peek: Math.max(0, H - 12 - 196 - (el.firstElementChild && el.firstElementChild.offsetHeight > 80 ? el.firstElementChild.offsetHeight - 60 : 0)) }; }
   applyMs(y) { const el = this.msRef.current; if (el) el.style.transform = this.state.narrow ? 'translate3d(0,' + y + 'px,0)' : 'none'; }
   initMs() {
     if (this._restoreList != null && this.listRef.current) { this.listRef.current.scrollTop = this._restoreList; this._restoreList = null; }
@@ -878,7 +942,10 @@ class Component extends DCLogic {
     const modes = ['profiles', 'sell', 'buy'], modeLabels = ['Uzņēmumi', 'Pārdod', 'Pērk'];
     const ph = ['Meklē uzņēmumu, nozari vai vietu…', 'Piem., traktors, teles, malka…', 'Piem., mieži, ruļļu prese…'];
     const results = this.filtered(), n = results.length, isProfileMode = s.mode === 'profiles';
-    const noun = isProfileMode ? (n === 1 ? 'uzņēmums' : 'uzņēmumi') : (n === 1 ? 'sludinājums' : 'sludinājumi');
+    const one = n % 10 === 1 && n % 100 !== 11, noun = isProfileMode ? (one ? 'uzņēmums' : 'uzņēmumi') : (one ? 'sludinājums' : 'sludinājumi');
+    const sc = this.cats.find(c => c.id === s.cat);
+    const seo = sc ? { h1: isProfileMode ? sc.seoH1P : sc.seoH1, desc: sc.seoDesc, icon: sc.icon, hasIcon: true, hasDesc: !isProfileMode }
+      : { h1: isProfileMode ? 'Lauksaimniecības uzņēmumi Latvijā' : 'Lauksaimniecības sludinājumi Latvijā', desc: isProfileMode ? 'Atrodi lauksaimniecības uzņēmumus sev tuvumā.' : 'Tehnika, dzīvnieki, sēklas un daudz kas cits — no saimniecībām visā Latvijā.', icon: '', hasIcon: false, hasDesc: true };
     const profile = decP(this.prof(s.profileId)), listing = decL(this.listings.find(l => l.id === s.listingId)), seller = decP(this.prof(listing.seller));
     const phoneOwner = s.page === 'listing' ? seller : profile;
     const sim = this.listings.filter(l => l.id !== listing.id && l.cat === listing.cat).concat(this.listings.filter(l => l.id !== listing.id && l.cat !== listing.cat)).slice(0, 6);
@@ -910,7 +977,7 @@ class Component extends DCLogic {
       narrow, wide, headerBg: glass ? 'rgba(59,81,102,.95)' : '#3b5166', headerBlur: glass ? 'blur(20px) saturate(180%)' : 'none',
       segTransition: rm ? 'none' : 'transform .5s cubic-bezier(.32,.72,0,1)',
       navItems: [['Karte', goMap, onMapMode && s.mode === 'profiles'], ['Sludinājumi', goListings, onMapMode && s.mode !== 'profiles'], ['Kā tas darbojas', goHow, false]].map(([label, go, on]) => ({ label, go, bg: on ? 'rgba(255,255,255,.16)' : 'transparent' })),
-      goHome: navTo(() => this.go('home')), goMap: navTo(goMap), goListings: navTo(goListings), goSignup: navTo(goSignup), goLogin: navTo(goLogin),
+      goHome: navTo(() => this.go('home')), goMap: navTo(goMap), goListings: navTo(goListings), goSignup: navTo(goSignup), goLogin: navTo(goLogin), loggedOut: !this.props.loggedIn,
       toggleMenu: () => s.menuOpen ? this.closeMenu() : this.openMenu(), closeMenu: () => this.closeMenu(), menuOpen: s.menuOpen,
       menuItems: [['Karte', goMap, onMapMode && s.mode === 'profiles'], ['Sludinājumi', goListings, onMapMode && s.mode !== 'profiles'], ['Kā tas darbojas', goHow, false], ['Ieiet', goLogin, s.page === 'auth' && !isSignup]].map(([label, go, on]) => ({ label, go: () => label === 'Kā tas darbojas' ? go() : this.closeMenu(go), fg: on ? '#2f5538' : '#1d2329', fw: on ? 600 : 500 })),
       isHome: s.page === 'home', isMap: s.page === 'map', isProfile: s.page === 'profile', isListing: s.page === 'listing', isAuth: s.page === 'auth',
@@ -941,7 +1008,7 @@ class Component extends DCLogic {
       modeSegs: seg(modeLabels, modes.indexOf(s.mode), i => this.setState({ mode: modes[i], selected: null })), modeX: modes.indexOf(s.mode) * 100 + '%',
       q: s.q, onQ: e => this.setState({ q: e.target.value, selected: null }), mapPlaceholder: ph[modes.indexOf(s.mode)],
       onQFocus: () => { if (narrow && this.sp.ms) this.snapMs(0); },
-      catChips: [{ id: 'all', name: 'Visas', subs: [] }].concat(this.cats).map(c => { const on = s.cat === c.id, open = s.dd === c.id, cnt = on ? s.subs.length : 0; return { label: c.name + (cnt ? ' · ' + cnt : ''), hasSubs: c.subs.length > 0, rot: open ? '180deg' : '0deg',
+      catChips: [{ id: 'all', name: 'Visas', subs: [] }].concat(this.cats).map(c => { const on = s.cat === c.id, open = s.dd === c.id, cnt = on ? s.subs.length : 0; return { id: c.id, hasIcon: !!c.icon, icon: c.icon || '', iconFilter: on ? 'brightness(0) invert(1)' : 'none', padL: c.icon ? '10px' : '13px', label: c.name + (cnt ? ' · ' + cnt : ''), hasSubs: c.subs.length > 0, rot: open ? '180deg' : '0deg',
         set: e => { if (c.id === 'all') { this.setState({ cat: 'all', subs: [], selected: null }); return; } if (open) { this.closeDd(); return; } if (!on) this.setState({ cat: c.id, subs: [], selected: null }); this.openDd(c.id, e); },
         bg: on ? '#3f6e4a' : 'rgba(20,26,32,.06)', fg: on ? '#fff' : '#1d2329' }; }),
       ddOpen: !!s.dd, ddRef: this.ddRef, closeDd: () => this.closeDd(),
@@ -953,6 +1020,11 @@ class Component extends DCLogic {
           ddSubs: c.subs.map(([id, name]) => { const on = sel.includes(id); return { name, count: this.filterBy(c.id, [id]).length, bg: on ? '#3f6e4a' : 'transparent', ring: on ? 'none' : 'inset 0 0 0 1.5px #c3c9ce', fg: '#1d2329',
             toggle: () => this.setState(st => ({ subs: st.subs.includes(id) ? st.subs.filter(x => x !== id) : st.subs.concat(id), selected: null })) }; }),
           ddCta: nSel === 0 ? 'Nav rezultātu' : 'Rādīt ' + nSel + ' ' + (isProfileMode ? (nSel === 1 ? 'uzņēmumu' : 'uzņēmumus') : (nSel === 1 ? 'sludinājumu' : 'sludinājumus')) }; })(),
+      chipsRef: this.chipsRef, chipCanL: s.chipCanL, chipCanR: s.chipCanR, chipPrev: () => this.chipStep(-1), chipNext: () => this.chipStep(1),
+      chipMask: 'linear-gradient(to right,' + (s.chipCanL ? 'transparent 0,transparent 8px,#000 ' + (wide ? 56 : 36) + 'px' : '#000 0') + ',' + (s.chipCanR ? '#000 calc(100% - ' + (wide ? 56 : 36) + 'px),transparent calc(100% - 8px),transparent 100%' : '#000 100%') + ')',
+      tTop: narrow ? '10px' : '16px', tLeft: narrow ? '10px' : '432px', tRight: narrow ? '10px' : 'auto', tMaxW: narrow ? 'none' : 'min(620px, calc(100% - 448px))', tPad: narrow ? '10px 12px' : '14px 18px 14px 14px', tRadius: narrow ? '16px' : '20px',
+      tIcon: narrow ? '36px' : '46px', tH1: narrow ? '17px' : '22px', tDescSize: narrow ? '13px' : '14px', tClamp: narrow ? '2' : '3',
+      seo, seoH1: narrow ? '21px' : '24px', seoPad: narrow ? '6px 10px 12px' : '10px 10px 14px',
       resultLabel: n === 0 ? 'Nav rezultātu' : n + ' ' + noun, isProfileMode, isListingMode: !isProfileMode, empty: n === 0,
       profileResults: isProfileMode ? results.map(decP) : [], listingResults: isProfileMode ? [] : results.map(decL),
       resetFilters: () => this.setState({ cat: 'all', subs: [], q: '' }),

@@ -9,18 +9,24 @@ export function DashboardToast({ messages }: { messages: Record<string, string> 
   const router = useRouter();
   const pathname = usePathname();
   const key = searchParams.get("toast");
-  const [visible, setVisible] = useState(!!key);
+  // Hidden once its time is up; any change of ?toast= (including it being
+  // stripped and the same toast coming back) shows it again.
+  const [hidden, setHidden] = useState(false);
+  const [prevKey, setPrevKey] = useState(key);
+  if (key !== prevKey) {
+    setPrevKey(key);
+    setHidden(false);
+  }
+  const visible = !!key && !hidden;
 
   useEffect(() => {
     if (!key) return;
-    setVisible(true);
-    const hide = setTimeout(() => setVisible(false), 2400);
+    const hide = setTimeout(() => setHidden(true), 2400);
     const strip = setTimeout(() => {
       const next = new URLSearchParams(searchParams);
       next.delete("toast");
       const qs = next.toString();
       router.replace(pathname + (qs ? `?${qs}` : ""), { scroll: false });
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, 2500);
     return () => {
       clearTimeout(hide);

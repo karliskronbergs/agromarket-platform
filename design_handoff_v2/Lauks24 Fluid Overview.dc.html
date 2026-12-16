@@ -41,7 +41,7 @@
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
   renderVals() {
-    const pages = [['home', 'Sākumlapa'], ['map', 'Karte'], ['listing', 'Sludinājums'], ['profile', 'Profils'], ['auth', 'Reģistrācija']];
+    const pages = [['home', 'Sākumlapa'], ['map', 'Karte'], ['map&startMode=sell&startCat=teh', 'Karte — Lauksaimniecības tehnika'], ['listing', 'Sludinājums'], ['profile', 'Profils'], ['auth', 'Reģistrācija']];
     return {
       desk: pages.map(([p, label], i) => ({ id: 'd' + (i + 1), label, src: 'Lauks24 Fluid.dc.html?startPage=' + p })),
       phones: pages.map(([p, label], i) => ({ id: 'm' + (i + 1), label, src: 'Lauks24 Fluid.dc.html?startPage=' + p }))

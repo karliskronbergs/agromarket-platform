@@ -58,6 +58,11 @@ Implement this with a spring library (e.g. **Motion / Framer Motion**, `type:'sp
 - **Map:**
   - **Desktop:** a frosted results panel floats on the left over the full-bleed map. It contains search, the segmented control, category chips and the list.
   - **Mobile:** the same content sits in a **draggable bottom sheet with 3 stops** (peek / half / full). Drag the handle, with a ~8px dead zone first, or tap it to step up a stop. The search field expands the sheet to full.
+  - **Category chip carousel:**
+    - Each chip has its category icon (16px; white on the selected green chip).
+    - Edges fade out (CSS `mask-image`) only on a side where more chips are hidden, so people can tell the row continues.
+    - **Desktop:** round glass arrow buttons (30px) appear on that side and page by whole chips. The vertical mouse wheel scrolls the row sideways. No CSS scroll-snap on this row; it would fight the "scroll selected chip into view" behaviour.
+    - Selecting a chip scrolls it fully into view, also when the page is opened with a category already selected.
   - **Subcategory dropdown:**
     - Tapping a category chip opens a frosted dropdown anchored under that chip. It scales out of the chip and its chevron rotates.
     - It has multi-select checkboxes with a result count for each subcategory, "Visas apakškategorijas", "Notīrīt", and a "Rādīt N rezultātus" button.
@@ -81,6 +86,20 @@ Implement this with a spring library (e.g. **Motion / Framer Motion**, `type:'sp
 - **Listing labels:**
   - "Rezervācijai" is a dark-blue pill (`#3b5166`, white text). It appears on every listing card (home shelf, quick look, map list, pin card, profile grid, listing page) whenever the listing's availability is "Rezervācijai".
   - Pārdod/Pērk keep their green and amber colours.
+
+## 3b. Category heading on the map page (SEO)
+- The **`<h1>`** + live count sit at the **very top of the results panel**, above search, on both desktop and mobile. Example: "Lauksaimniecības tehnika Latvijā" with "24 sludinājumi" on its own line underneath. Latvian plural: 1/21/31 → "sludinājums".
+- **Desktop:** h1 22px, `letter-spacing:-.025em`, weight 600, `text-wrap:balance` (it may wrap onto 2 lines). **Mobile:** h1 18px, inside the sheet header under the drag handle, so it stays visible at every sheet stop. Never truncate it with an ellipsis. The count is 13–14px/600 in `#2f5538`.
+- **No visible description paragraph.** Use the category's `seo_description` for `<meta name="description">` instead. For Lauksaimniecības tehnika: "Traktori, kombaini un cita lauksaimniecības tehnika, ko pārdod un nomā saimniecības visā Latvijā."
+- Each category gets its own SEO fields, stored in the database or CMS: `seo_h1`, `seo_h1_companies` (used for the Uzņēmumi mode), `seo_description`, `meta_title`.
+- **For SEO this must be server-rendered** (SSR/SSG). Each category needs its own indexable URL (e.g. `/karte/lauksaimniecibas-tehnika`) with a matching `<title>`, meta description and canonical tag, and the h1 must be in the initial HTML. Selecting a chip updates the URL, title and h1. Only one `<h1>` per page.
+
+## 3c. "+ Pievienot sludinājumu" in the results panel
+- In the Pārdod/Pērk modes the button comes **right after the last listing**.
+- Its wrapper has `position: sticky` inside the scrolling list, with a negative `bottom` equal to the list's bottom padding (here `bottom:-16px`), so it sits flush with the panel edge. When there are only a few results it sits directly under them; when the list overflows it **sticks to the bottom of the panel** and listings scroll under it.
+- The wrapper has a white fade (`linear-gradient(to bottom, transparent, rgba(255,255,255,.94) 16px)`) so the scrolling items fade out behind the button. The button itself is a compact, centred pill: 38px tall, radius 999, padding `0 16px 0 13px`, 14px/500 text, a 14px stroke "+" icon, a glossy 3D fill: `linear-gradient(180deg,#5a8c64,#3f6e4a 52%,#335c3c)`, a 1px `#2f5538` border, a white inner highlight on top (`inset 0 1px 0 rgba(255,255,255,.35)`), a subtle text shadow and a soft green drop shadow. On hover it brightens (`filter:brightness(1.07)`); when pressed it scales to `.96` with an inset shadow. It is not full-width.
+
+- In the **Uzņēmumi** mode, logged-out users see **"+ Izveidot profilu"** in the same place and with the same sticky behaviour. It goes to registration. Hide it for logged-in users.
 
 ## 4. Dashboard
 - **Navigation:** a sidebar menu on desktop. On mobile it becomes a sticky glass row of pills plus a floating "+ Sludinājums" button. **No bottom tab bar.**
@@ -111,14 +130,15 @@ Implement this with a spring library (e.g. **Motion / Framer Motion**, `type:'sp
 - **Confirm and register dialogs:** they scale in on desktop and rise from the bottom on mobile. Their two buttons sit side by side at full width.
 
 ## 6. Checklist
-- [x] Shared tokens and components: glass header, segmented control with a sliding thumb, filled inputs, switch, press feedback, glass toast
-- [x] Spring utilities (Motion) + reduced-motion fallback
-- [x] Home + quick look
-- [x] Map: glass panel (desktop), 3-stop sheet (mobile), subcategory dropdown, pin cards
-- [x] Back bar + routing that restores state (URL params)
-- [x] Listing page: swipe gallery, sticky panel / mobile action bar
-- [x] Profile page, login/register with inline validation
-- [x] "Rezervācijai" label everywhere + `availability` field in the create/edit form
-- [x] Dashboard: nav, swipe rows, delete with undo, action sheet, form sections
-- [x] Auctions: lot panel drag-to-close, bid sheet, dialogs
-- [x] Screenshot comparison at 1440px and 390px against the Fluid files (VERIFY.md)
+- [ ] Shared tokens and components: glass header, segmented control with a sliding thumb, filled inputs, switch, press feedback, glass toast
+- [ ] Spring utilities (Motion) + reduced-motion fallback
+- [ ] Home + quick look
+- [ ] Map: glass panel (desktop), 3-stop sheet (mobile), subcategory dropdown, pin cards
+- [ ] Map category SEO heading (h1 + count + description), SSR + per-category URLs/meta
+- [ ] Back bar + routing that restores state (URL params)
+- [ ] Listing page: swipe gallery, sticky panel / mobile action bar
+- [ ] Profile page, login/register with inline validation
+- [ ] "Rezervācijai" label everywhere + `availability` field in the create/edit form
+- [ ] Dashboard: nav, swipe rows, delete with undo, action sheet, form sections
+- [ ] Auctions: lot panel drag-to-close, bid sheet, dialogs
+- [ ] Screenshot comparison at 1440px and 390px against the Fluid files (VERIFY.md)

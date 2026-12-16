@@ -50,6 +50,9 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
             >
               Mēģināt vēlreiz
             </button>
+            {/* A plain link on purpose: this page replaces a crashed root
+                layout, and a full page load is the reliable way back. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"
               style={{

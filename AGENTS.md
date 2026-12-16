@@ -87,6 +87,45 @@ installed but used ad hoc for manual visual verification (screenshot a local
   `/profiles/<slug>?plaukts=<category-slug>` (`src/lib/catalog-units.ts`).
   Grouping is off for searches, attribute filters and leaf categories. Home also caps it at 2
   cards per seller. The catalog paginates by cards (48 per page, `?page=N`).
+- **`updated_at`** on listings and profiles (migration 0053) feeds the
+  sitemap's `lastmod`. A trigger (`touch_updated_at`) bumps it only when
+  something a visitor sees changes: it ignores a list of bookkeeping columns
+  (view counters, `expires_at`, `expiry_notified_at`, the `search_*`
+  columns...). **Any new counter/bookkeeping column on these tables must be
+  added to that ignore list** (a new migration replacing the function), or
+  every page view will look like an edit. Changing a listing's photos bumps
+  the listing too.
+- **`search_*` columns** (migration 0054: `listings.search_title`,
+  `search_body`; `profiles.search_name`, `search_place`, `search_body`) are
+  lower-cased, accent-free copies made by `public.fold_text()`. They are
+  generated columns: never write to them.
+- **Expiry:** a listing expires by `expires_at` passing; nothing sets
+  `status = 'expired'`. An expired listing shows a "no longer active" page
+  (noindex, similar listings, owner gets a renew link) for
+  `INACTIVE_GRACE_DAYS` (60) after expiry, then 404. Removed/pending
+  listings and hidden sellers are a straight 404.
+
+## Search
+
+`src/lib/search.ts` (used by the map and the catalog; tests beside it). A
+query is split into words, filler dropped ("pārdodu", "lēti", "ar"...),
+Latvian endings stemmed and diacritics folded; **every word must match**.
+A word that names a category (by its name, any word form, LV or EN) matches
+that category and everything under it -- and then *not* descriptions (or
+"liellopi" finds grass seed "for cattle"). Place words match sellers'
+address/region. Clear matches (title, category, place) rank before
+description-only ones. It reads category names from the database, so new
+categories need no code change. Apply it with `applyListingSearch` /
+`applyProfileSearch`, never a raw `ilike` on one column.
+
+## SEO rules
+
+- Category pages (`/map/<mode>/<root>[/<sub>]`) are `noindex, follow`
+  while they have nothing on them and leave the sitemap; both switch back by
+  themselves once something is listed (`src/lib/category-content.ts`).
+- Their canonical is always the clean URL: filter, sort, search and
+  `?lat=&lng=&zoom=` params never make a separate page.
+- The sitemap reads every listing/profile page by page (no row cap).
 
 ## Sharp edges hit in production (don't reintroduce these)
 
@@ -165,6 +204,18 @@ green buttons). Each colour family has one job:
   and on hover. Pro status comes from `getProProfileIds` (`src/lib/pro.ts`).
 
 The admin panel has its own warm palette and is not tokenized yet.
+
+The design prototypes and specs in `design_handoff_v2/` predate the switch
+to one accent colour: their **green** buttons and pins are out of date. Take
+layout, spacing and motion from them, colours from the rules above.
+
+**Home hero:** a photo background (`public/hero-desktop.jpg`,
+`public/hero-mobile.jpg`, art-directed with `getImageProps` + `<picture>`,
+the tractor's number plate blurred). The crops and the phone's pixel
+`object-position` are tuned so the tractor clears the copy and search:
+re-check the screenshots at 360/390/430 and 1024/1440/1920 px after
+changing either. After swapping the photo, request each `srcSet` size once
+so Vercel's image cache is warm.
 
 ## Tooling notes
 
