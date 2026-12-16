@@ -268,6 +268,24 @@ export function MapView({
     return "half";
   }
 
+  // How much of the map the results UI covers, in px: the floating panel on
+  // the left (desktop) or the bottom sheet (phones). With the sheet fully
+  // open the map isn't visible at all, so frame for the half stop -- what
+  // the person sees when they pull it down.
+  function coveredMapEdges(): { left: number; bottom: number } {
+    // Same breakpoint as the panel/sheet switch (isDesktop, 900px).
+    if (window.innerWidth >= 900) return { left: 16 + 400 + 24, bottom: 0 };
+    const vh = window.innerHeight;
+    const half = Math.round(vh * 0.5);
+    let covered: number;
+    if (sheetInitializedRef.current) {
+      covered = vh - (72 + sheetY.get());
+    } else {
+      covered = readRememberedSheetStop() === "peek" ? 196 : half;
+    }
+    return { left: 0, bottom: Math.max(0, Math.min(covered, half)) };
+  }
+
   function rememberSheetStop(stop: "full" | "half" | "peek") {
     try {
       sessionStorage.setItem(SHEET_STOP_STORAGE_KEY, stop);
@@ -530,7 +548,7 @@ export function MapView({
           // Desktop: the floating panel sits over the map's left ~430px --
           // pan so a newly selected pin isn't hidden under it. Mobile: drop
           // the sheet to peek so the map (and the pin's popup) is visible.
-          if (window.innerWidth >= 640) {
+          if (window.innerWidth >= 900) {
             const panelRight = 16 + 400 + 24;
             const pt = map.latLngToContainerPoint([coord.lat, coord.lng]);
             if (pt.x < panelRight) {
@@ -543,7 +561,6 @@ export function MapView({
         });
         markersRef.current[point.id] = marker;
       });
-      cluster.addTo(map);
 
       const ids = points
         .map((p) => p.id)
@@ -557,6 +574,10 @@ export function MapView({
           skippedInitialFitRef.current = true;
         } else {
           markProgrammaticMove();
+          // Frame the results in the part of the map that is actually
+          // visible: on phones the results sheet covers the bottom, on
+          // desktop the floating panel covers the left.
+          const { left, bottom } = coveredMapEdges();
           if (points.length > 1) {
             const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number]));
             // Capped lower than the "fits nicely" zoom would otherwise go:
@@ -564,15 +585,28 @@ export function MapView({
             // nobody else requests, so it's cold at the tile server's own
             // cache, unlike a zoomed-out view that overlaps what countless
             // other map consumers already requested.
-            map.fitBounds(bounds.pad(0.2), { maxZoom: 10 });
+            map.fitBounds(bounds.pad(0.2), {
+              maxZoom: 10,
+              paddingTopLeft: [left + 16, 16],
+              paddingBottomRight: [16, bottom + 16],
+              animate: false,
+            });
           } else if (points.length === 1) {
-            map.setView([points[0].lat, points[0].lng], 10);
+            // One move to the centre that puts the pin in the middle of the
+            // visible area.
+            const zoom = 10;
+            const pinPx = map.project([points[0].lat, points[0].lng], zoom);
+            map.setView(map.unproject(pinPx.add([-left / 2, bottom / 2]), zoom), zoom, { animate: false });
           } else {
-            map.setView(LATVIA_CENTER, 7);
+            map.setView(LATVIA_CENTER, 7, { animate: false });
           }
         }
         prevPointIdsRef.current = ids;
       }
+      // Pins go on after the map is in place: added before an immediate
+      // view change, the cluster layer can miss its redraw and show nothing
+      // until the next zoom (seen on phones).
+      cluster.addTo(map);
     })();
 
     return () => {
