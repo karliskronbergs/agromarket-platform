@@ -105,6 +105,18 @@ installed but used ad hoc for manual visual verification (screenshot a local
   `INACTIVE_GRACE_DAYS` (60) after expiry, then 404. Removed/pending
   listings and hidden sellers are a straight 404.
 
+## Free vs Pro
+
+`src/lib/plan.ts`. Free profiles may have **4 live listings** (pending, or
+active and unexpired); Pro and admins are unlimited. The same cap is a
+database trigger (`enforce_free_listing_cap`, migration 0055): change
+`FREE_LISTING_CAP` and the SQL constant together. Businesses apply at
+`/dashboard/pro`; admins approve at `/admin/pro`, which sets `is_pro`,
+`pro_since` and `pro_until` (6 free months). `pro_until` is informational:
+Pro never switches off by itself; admins extend or remove it. Only admins
+can write `is_pro`/`pro_since`/`pro_until` (trigger). Hiding a listing sets
+`hidden_at`; hidden listings never get the public "no longer active" page.
+
 ## Search
 
 `src/lib/search.ts` (used by the map and the catalog; tests beside it). A
