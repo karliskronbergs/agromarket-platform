@@ -7,7 +7,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 // transient hover tint -- this needs the live pathname, so it has to be a
 // client component even though the rest of the header is server-only.
 const baseClass =
-  "rounded-full px-3 py-2 text-[15px] font-medium text-white transition hover:bg-white/[0.12] active:scale-[0.96]";
+  "rounded-full px-3 py-2 text-[15px] font-normal text-white transition hover:bg-white/[0.12] active:scale-[0.96]";
 
 // Shared by the desktop nav and the mobile menu.
 export function useMapNavActive() {

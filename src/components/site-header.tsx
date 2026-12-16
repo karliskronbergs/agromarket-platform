@@ -67,7 +67,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
     }
   }
 
-  const navItemClass = "rounded-full px-3 py-2 text-[15px] font-medium text-white transition hover:bg-white/[0.12]";
+  const navItemClass = "rounded-full px-3 py-2 text-[15px] font-normal text-white transition hover:bg-white/[0.12]";
 
   const navLinks = <SiteNavLinks mapLabel={t("map")} catalogLabel={t("catalog")} />;
 
@@ -78,7 +78,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
       locale={l}
       className={`px-1.5 py-1 text-sm ${
         l === locale
-          ? "border-b-2 border-white font-semibold text-white"
+          ? "border-b-2 border-white font-normal text-white"
           : "text-white/75 transition hover:text-white"
       }`}
     >
@@ -127,7 +127,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
           )}
         </Link>
         <div className="flex-1" />
-        <div className="flex flex-shrink-0 items-center overflow-hidden rounded-lg border border-white/30 text-[13px] font-semibold">
+        <div className="flex flex-shrink-0 items-center overflow-hidden rounded-lg border border-white/30 text-[13px] font-normal">
           {mobileLangLinks}
         </div>
         <MobileNavMenu
@@ -191,7 +191,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
                   "?"
                 )}
               </span>
-              <span className="text-sm font-medium text-white">{t("myProfile")}</span>
+              <span className="text-sm font-normal text-white">{t("myProfile")}</span>
             </Link>
             <form action={boundSignOut}>
               <button type="submit" className={`cursor-pointer ${navItemClass}`}>
@@ -206,7 +206,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
             </Link>
             <Link
               href="/auth/sign-up"
-              className="rounded-md bg-white px-4 py-2.5 text-[15px] font-semibold text-action transition hover:bg-action-soft"
+              className="rounded-md bg-white px-4 py-2.5 text-[15px] font-normal text-action transition hover:bg-action-soft"
             >
               {t("createProfile")}
             </Link>
