@@ -127,7 +127,7 @@ export function CategoryBar({
                       onMouseEnter={() => setSel(i)}
                       onFocus={() => setSel(i)}
                       className={`flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-[15px] text-ink ${
-                        i === sel ? "bg-action-soft font-semibold" : "hover:bg-canvas"
+                        i === sel ? "bg-action-soft text-action-ink" : "hover:bg-canvas"
                       }`}
                     >
                       <span className="min-w-0 flex-1">{s.name}</span>
@@ -143,7 +143,7 @@ export function CategoryBar({
               {current && (
                 <ul className="m-0 flex w-[360px] flex-shrink-0 list-none flex-col p-0">
                   <li>
-                    <Link href={current.href} className="flex min-h-11 items-center py-2 text-[15px] font-semibold text-ink hover:text-action-ink">
+                    <Link href={current.href} className="flex min-h-11 items-center py-2 text-[15px] font-normal text-ink hover:text-action-ink">
                       {labels.all.replace("{name}", current.name)}
                     </Link>
                   </li>

@@ -43,10 +43,10 @@ export function MobileNavMenu({
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const itemClass = "rounded-xl px-3.5 py-3 text-base font-medium text-ink";
-  // design_handoff_v2/Lauks24 Fluid.dc.html "menuItems": the current page
-  // is bold + green here, not a background tint like the desktop nav.
-  const activeItemClass = "rounded-xl px-3.5 py-3 text-base font-semibold text-action-ink";
+  const itemClass = "rounded-xl px-3.5 py-3 text-base font-normal text-ink";
+  // The current page: a light accent tint and accent text (all menu text is
+  // regular weight; it used to be bold).
+  const activeItemClass = "rounded-xl bg-action-soft px-3.5 py-3 text-base font-normal text-action-ink";
 
   return (
     <>
@@ -130,7 +130,7 @@ export function MobileNavMenu({
                 <Link
                   href="/auth/sign-up"
                   onClick={() => setOpen(false)}
-                  className="mt-1.5 rounded-md bg-action py-3.5 text-center text-base font-semibold text-white"
+                  className="mt-1.5 rounded-md bg-action py-3.5 text-center text-base font-normal text-white"
                 >
                   {labels.createProfile}
                 </Link>
