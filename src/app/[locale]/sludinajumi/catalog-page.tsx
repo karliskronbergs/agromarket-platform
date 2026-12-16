@@ -26,7 +26,7 @@ import { getSeedsCategoryIds } from "@/lib/seeds";
 import { getFeedCategoryIds } from "@/lib/feed";
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
-import { buildSearchFilter } from "@/lib/search";
+import { applyListingSearch, applyProfileSearch, buildSearch, byRank, rankListing, rankProfile } from "@/lib/search";
 import { resolveMapSeo } from "../map/shared";
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/structured-data";
 
@@ -181,8 +181,8 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
     .order("name_lv");
   const categoryById = new Map((allCategories ?? []).map((c) => [c.id, c]));
   const rootCategories = buildCategoryTree<CategoryRow>(allCategories ?? []);
-  // Names, descriptions, categories and places (src/lib/search.ts).
-  const search = await buildSearchFilter(supabase, q, allCategories ?? []);
+  // Words, categories and places (src/lib/search.ts).
+  const search = await buildSearch(supabase, q, allCategories ?? []);
   // Client-bound: resolve to one locale's name here so the unused
   // language's ~150 category names don't also cross the server/client
   // boundary (same reasoning as the map page's localizedCategories).
@@ -280,7 +280,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
           .not("region_code", "is", null)
           .in("profile_categories.category_id", categoryIds)
       : supabase.from("profiles").select("region_code, region_name").eq("status", "active").not("region_code", "is", null);
-    if (search) countsQuery = countsQuery.or(search.profileOr);
+    countsQuery = applyProfileSearch(countsQuery, search);
     const { data: countsData } = await countsQuery;
     for (const p of countsData ?? []) {
       if (!p.region_code) continue;
@@ -302,9 +302,11 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
           .select("id, business_name, slug, address, avatar_url, verified, admin_badge, region_code")
           .eq("status", "active");
     if (regionCode) query = query.eq("region_code", regionCode);
-    if (search) query = query.or(search.profileOr);
+    query = applyProfileSearch(query, search);
     const { data: allProfiles } = await query.order("business_name").limit(1000);
-    const pg = paginate(allProfiles ?? [], requestedPage, PER_PAGE);
+    // Searching: clear matches (name, category, place) first.
+    const orderedProfiles = search ? byRank(allProfiles ?? [], (p) => rankProfile(search, p)) : (allProfiles ?? []);
+    const pg = paginate(orderedProfiles, requestedPage, PER_PAGE);
     if (pg.outOfRange) notFound();
     pager = pg;
     const proProfileIds = await getProProfileIds(supabase, pg.items.map((p) => p.id));
@@ -329,7 +331,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
       .gt("expires_at", new Date().toISOString())
       .not("profiles.region_code", "is", null);
     if (categoryIds) countsQuery = countsQuery.in("category_id", categoryIds);
-    if (search) countsQuery = countsQuery.or(search.listingOr);
+    countsQuery = applyListingSearch(countsQuery, search);
     const { data: countsData } = await countsQuery;
     for (const l of countsData ?? []) {
       const profile = Array.isArray(l.profiles) ? l.profiles[0] : l.profiles;
@@ -355,7 +357,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
         .order("id");
       if (categoryIds) query = query.in("category_id", categoryIds);
       if (regionCode) query = query.eq("profiles.region_code", regionCode);
-      if (search) query = query.or(search.listingOr);
+      query = applyListingSearch(query, search);
       if (breed) query = query.eq("breed", breed);
       if (ageMin) query = query.gte("age_months", Number(ageMin));
       if (ageMax) query = query.lte("age_months", Number(ageMax));
@@ -383,7 +385,10 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
     const narrowed = [q, breed, ageMin, ageMax, quantityMin, priceMin, priceMax, condition, manufacturer, model, titleSearch, organic].some(
       Boolean,
     );
-    const units = buildCatalogUnits(rows, allCategories ?? [], {
+    // Searching: clear matches (title, category, place) before description-
+    // only ones, newest first within each.
+    const orderedRows = search ? byRank(rows, (l) => rankListing(search, l)) : rows;
+    const units = buildCatalogUnits(orderedRows, allCategories ?? [], {
       group: shouldGroupListings(allCategories ?? [], effectiveCategoryId, narrowed),
     });
     const pg = paginate(units, requestedPage, PER_PAGE);

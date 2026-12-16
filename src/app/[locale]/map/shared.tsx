@@ -17,7 +17,7 @@ import { getProProfileIds } from "@/lib/pro";
 import { buildCatalogUnits, describeGroup, shouldGroupListings } from "@/lib/catalog-units";
 import { fetchAllByIds, fetchAllRows } from "@/lib/supabase/fetch-all";
 import { categoryHasContent } from "@/lib/category-content";
-import { buildSearchFilter } from "@/lib/search";
+import { applyListingSearch, applyProfileSearch, buildSearch, byRank, rankListing, rankProfile } from "@/lib/search";
 import { pickMessages } from "@/lib/messages";
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/structured-data";
 
@@ -186,9 +186,9 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
     .order("sort_order")
     .order("name_lv");
 
-  // The search field matches names, descriptions, categories and places
-  // (src/lib/search.ts), not just titles.
-  const search = await buildSearchFilter(supabase, q, categories ?? []);
+  // The search field understands words, categories and places
+  // (src/lib/search.ts), not just exact titles.
+  const search = await buildSearch(supabase, q, categories ?? []);
 
   let points: MapPoint[] = [];
   const categoryIds =
@@ -225,7 +225,7 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
           .select("category_id, profiles!inner(status)")
           .in("category_id", subtreeIds)
           .eq("profiles.status", "active");
-        if (search) countQuery = countQuery.or(search.profileOr, { referencedTable: "profiles" });
+        countQuery = applyProfileSearch(countQuery, search, "profiles");
         const { data: countRows } = await countQuery;
         for (const row of countRows ?? []) {
           exactCounts[row.category_id] = (exactCounts[row.category_id] ?? 0) + 1;
@@ -238,7 +238,7 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
           .eq("status", "active")
           .eq("listing_type", mode)
           .gt("expires_at", new Date().toISOString());
-        if (search) countQuery = countQuery.or(search.listingOr);
+        countQuery = applyListingSearch(countQuery, search);
         const { data: countRows } = await countQuery;
         for (const row of countRows ?? []) {
           exactCounts[row.category_id] = (exactCounts[row.category_id] ?? 0) + 1;
@@ -274,7 +274,7 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
             )
             .eq("status", "active")
             .not("lat", "is", null);
-      if (search) query = query.or(search.profileOr);
+      query = applyProfileSearch(query, search);
       return query.order("id");
     };
     const data = await fetchAllRows((from, to) => profilesQuery().range(from, to));
@@ -297,9 +297,13 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
     const listingCount = new Map<string, number>();
     for (const r of listingRows) listingCount.set(r.profile_id, (listingCount.get(r.profile_id) ?? 0) + 1);
 
-    // Admin first, then businesses with live listings, then the rest; by
-    // views within each.
+    // Searching: clear matches (name, category, place) before description-
+    // only ones. Then admin first, businesses with live listings, the rest;
+    // by views within each.
+    const rankOf = new Map(search ? data.map((p) => [p.id, rankProfile(search, p)]) : []);
     data.sort((a, b) => {
+      const rankDiff = (rankOf.get(a.id) ?? 0) - (rankOf.get(b.id) ?? 0);
+      if (rankDiff !== 0) return rankDiff;
       const adminDiff = Number(b.admin_badge) - Number(a.admin_badge);
       if (adminDiff !== 0) return adminDiff;
       const activeDiff = Number((listingCount.get(b.id) ?? 0) > 0) - Number((listingCount.get(a.id) ?? 0) > 0);
@@ -378,7 +382,7 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
       if (manufacturer) query = query.ilike("manufacturer", `%${manufacturer}%`);
       if (model) query = query.ilike("model", `%${model}%`);
       if (titleSearch) query = query.ilike("title", `%${titleSearch}%`);
-      if (search) query = query.or(search.listingOr);
+      query = applyListingSearch(query, search);
       if (organic) query = query.eq("organic_certified", true);
 
       if (sort === "price-asc") query = query.order("price", { ascending: true, nullsFirst: false });
@@ -389,7 +393,21 @@ export async function MapPageBody({ locale, filters }: { locale: string; filters
       // group of listings sits in the list: at its newest one.
       return query.order("created_at", { ascending: false }).order("id");
     };
-    const data = await fetchAllRows((from, to) => listingsQuery().range(from, to));
+    const fetched = await fetchAllRows((from, to) => listingsQuery().range(from, to));
+    // Searching without a chosen sort: clear matches (title, category,
+    // place) before description-only ones, newest first within each.
+    const data =
+      search && !sort
+        ? byRank(fetched, (l) =>
+            rankListing(search, {
+              title: l.title as string,
+              category_id: l.category_id as string | null,
+              profile_id: l.profile_id as string,
+              manufacturer: l.manufacturer as string | null,
+              model: l.model as string | null,
+            }),
+          )
+        : fetched;
 
     const listingProfileIds = Array.from(
       new Set(
