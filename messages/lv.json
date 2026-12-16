@@ -538,12 +538,14 @@
     "proApprove": "Apstiprināt Pro",
     "proDecline": "Noraidīt",
     "proRemove": "Noņemt Pro",
-    "proExtend": "+6 mēn.",
     "proSince": "Pro kopš {date}",
     "proUntil": "Bezmaksas līdz {date}",
     "proExpired": "Bezmaksas periods beidzās {date}",
     "proRequested": "Pieteicās {date}",
-    "proImportCta": "Importēt e-veikalu"
+    "proImportCta": "Importēt e-veikalu",
+    "proUntilLabel": "Bezmaksas līdz",
+    "proSave": "Saglabāt",
+    "proSaved": "Saglabāts ✓"
   },
   "Share": {
     "listingsCount": "{count, plural, zero {# sludinājumi} one {# sludinājums} other {# sludinājumi}}"

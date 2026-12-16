@@ -86,16 +86,27 @@ export async function declinePro(locale: string, profileId: string) {
   refresh(locale);
 }
 
-export async function extendPro(locale: string, profileId: string) {
+export type ProUntilState = { saved: boolean; error: string | null };
+
+// Sets the end of a Pro profile's free period to a chosen date (the admin
+// list's date field). Returns its outcome so the form can say so.
+export async function setProUntil(
+  locale: string,
+  profileId: string,
+  _prev: ProUntilState,
+  formData: FormData,
+): Promise<ProUntilState> {
   const { supabase } = await adminContext();
-  const { data } = await supabase.from("profiles").select("pro_until").eq("id", profileId).maybeSingle();
-  const from = data?.pro_until && new Date(data.pro_until) > new Date() ? new Date(data.pro_until) : new Date();
-  await supabase
+  const raw = String(formData.get("until") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return { saved: false, error: "Invalid date" };
+  const { error } = await supabase
     .from("profiles")
-    .update({ pro_until: monthsFrom(from, PRO_FREE_MONTHS).toISOString() })
+    .update({ pro_until: new Date(`${raw}T12:00:00Z`).toISOString() })
     .eq("id", profileId);
-  await audit("pro_extended", profileId);
+  if (error) return { saved: false, error: error.message };
+  await audit("pro_until_set", profileId);
   refresh(locale);
+  return { saved: true, error: null };
 }
 
 export async function removePro(locale: string, profileId: string) {

@@ -538,12 +538,14 @@
     "proApprove": "Approve Pro",
     "proDecline": "Decline",
     "proRemove": "Remove Pro",
-    "proExtend": "+6 mo",
     "proSince": "Pro since {date}",
     "proUntil": "Free until {date}",
     "proExpired": "Free period ended {date}",
     "proRequested": "Applied {date}",
-    "proImportCta": "Import web shop"
+    "proImportCta": "Import web shop",
+    "proUntilLabel": "Free until",
+    "proSave": "Save",
+    "proSaved": "Saved ✓"
   },
   "Share": {
     "listingsCount": "{count, plural, one {# listing} other {# listings}}"

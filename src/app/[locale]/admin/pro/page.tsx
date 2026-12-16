@@ -2,12 +2,22 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { formatPlanDate } from "@/lib/plan";
-import { approvePro, declinePro, extendPro, removePro } from "./actions";
+import { PRO_FREE_MONTHS } from "@/lib/plan";
+import { approvePro, declinePro, removePro } from "./actions";
+import { PendingButton, ProUntilForm } from "./pro-controls";
 
 export const dynamic = "force-dynamic";
 
 function isPast(iso: string) {
   return new Date(iso).getTime() < Date.now();
+}
+
+// YYYY-MM-DD for the date field: the current end date, or 6 months from
+// today when none is set yet.
+function untilInputValue(iso: string | null): string {
+  const d = iso ? new Date(iso) : new Date();
+  if (!iso) d.setMonth(d.getMonth() + PRO_FREE_MONTHS);
+  return d.toISOString().slice(0, 10);
 }
 
 type Row = {
@@ -70,14 +80,12 @@ export default async function AdminProPage({ params }: { params: Promise<{ local
             {r.pro_request_note && <p className="m-0 whitespace-pre-line text-sm text-[#55503f]">{r.pro_request_note}</p>}
             <div className="flex flex-wrap gap-2 pt-1">
               <form action={approvePro.bind(null, locale, r.id)}>
-                <button type="submit" className={`${button} border-[#3b5166] bg-[#3b5166] text-white`}>
+                <PendingButton className={`${button} border-[#3b5166] bg-[#3b5166] text-white`}>
                   {t("proApprove")}
-                </button>
+                </PendingButton>
               </form>
               <form action={declinePro.bind(null, locale, r.id)}>
-                <button type="submit" className={`${button} border-[#d9d3c7] text-[#55503f]`}>
-                  {t("proDecline")}
-                </button>
+                <PendingButton className={`${button} border-[#d9d3c7] text-[#55503f]`}>{t("proDecline")}</PendingButton>
               </form>
             </div>
           </div>
@@ -108,19 +116,19 @@ export default async function AdminProPage({ params }: { params: Promise<{ local
                     .join(" · ")}
                 </span>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <ProUntilForm
+                  locale={locale}
+                  profileId={r.id}
+                  defaultDate={untilInputValue(r.pro_until)}
+                  labels={{ until: t("proUntilLabel"), save: t("proSave"), saved: t("proSaved") }}
+                  buttonClassName={`${button} ${ended ? "border-[#b3261e] text-[#b3261e]" : "border-[#d9d3c7] text-[#55503f]"}`}
+                />
                 <Link href="/admin/import" className={`${button} border-[#d9d3c7] text-[#55503f]`}>
                   {t("proImportCta")}
                 </Link>
-                <form action={extendPro.bind(null, locale, r.id)}>
-                  <button type="submit" className={`${button} ${ended ? "border-[#b3261e] text-[#b3261e]" : "border-[#d9d3c7] text-[#55503f]"}`}>
-                    {t("proExtend")}
-                  </button>
-                </form>
                 <form action={removePro.bind(null, locale, r.id)}>
-                  <button type="submit" className={`${button} border-[#d9d3c7] text-[#55503f]`}>
-                    {t("proRemove")}
-                  </button>
+                  <PendingButton className={`${button} border-[#d9d3c7] text-[#55503f]`}>{t("proRemove")}</PendingButton>
                 </form>
               </div>
             </div>
