@@ -22,32 +22,13 @@ async function resolve(categorySlug: string, subcategorySlug: string) {
   return resolveSubcategoryPath(data ?? [], categorySlug, subcategorySlug);
 }
 
-function queryStringOf(searchParams: Record<string, string | undefined>): string {
-  const qs = new URLSearchParams();
-  for (const [key, value] of Object.entries(searchParams)) {
-    if (value && key !== "subcategories" && key !== "category" && key !== "mode") qs.set(key, value);
-  }
-  return qs.toString();
-}
-
-export async function generateMetadata({
-  params,
-  searchParams,
-}: {
-  params: Promise<Params>;
-  searchParams: Promise<Search>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { locale, mode, categorySlug, subcategorySlug } = await params;
   if (!VALID_MODES.includes(mode as MapMode)) return {};
   const match = await resolve(categorySlug, subcategorySlug);
   if (!match) return {};
-  const qs = queryStringOf(await searchParams);
-  return buildMapMetadata(
-    locale,
-    mode as MapMode,
-    match.sub.id,
-    `/map/${mode}/${categorySlug}/${subcategorySlug}${qs ? `?${qs}` : ""}`,
-  );
+  // Canonical is always the clean URL, whatever filters/sort/zoom are set.
+  return buildMapMetadata(locale, mode as MapMode, match.sub.id, `/map/${mode}/${categorySlug}/${subcategorySlug}`);
 }
 
 export default async function MapSubcategoryPage({

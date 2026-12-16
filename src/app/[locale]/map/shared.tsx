@@ -16,6 +16,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { getProProfileIds } from "@/lib/pro";
 import { buildCatalogUnits, describeGroup, shouldGroupListings } from "@/lib/catalog-units";
 import { fetchAllByIds, fetchAllRows } from "@/lib/supabase/fetch-all";
+import { categoryHasContent } from "@/lib/category-content";
 import { pickMessages } from "@/lib/messages";
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/structured-data";
 
@@ -112,6 +113,15 @@ export async function buildMapMetadata(
 ): Promise<Metadata> {
   const { h1, description, metaTitle } = await resolveMapSeo(mode, category, locale);
   const metadata = pageMetadata({ locale, pathAndQuery, title: metaTitle ?? h1, description });
+  // A category page with nothing on it stays out of the index (its links
+  // are still followed) until something is listed there.
+  if (category) {
+    const supabase = await createClient();
+    const { data: all } = await supabase.from("categories").select("id, parent_id");
+    if (!(await categoryHasContent(supabase, all ?? [], category, mode))) {
+      metadata.robots = { index: false, follow: true };
+    }
+  }
   // meta_title is an admin-authored override (categories.meta_title) that
   // already has its own "| lauks24.lv"-style suffix baked in -- going
   // through the root layout's title template on top of that doubles it.

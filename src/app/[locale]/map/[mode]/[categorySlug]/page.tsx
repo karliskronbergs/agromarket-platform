@@ -33,10 +33,8 @@ function buildQueryString(searchParams: Record<string, string | undefined>): str
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string; mode: string; categorySlug: string }>;
-  searchParams: Promise<Omit<MapFilters, "mode" | "category">>;
 }): Promise<Metadata> {
   const { locale, mode: rawMode, categorySlug } = await params;
   if (!VALID_MODES.includes(rawMode as MapMode)) return {};
@@ -44,11 +42,9 @@ export async function generateMetadata({
   const category = await resolveRootCategory(categorySlug);
   if (!category) return {};
 
-  const sp = await searchParams;
-  const queryString = buildQueryString(sp);
-  const pathAndQuery = `/map/${rawMode}/${categorySlug}${queryString ? `?${queryString}` : ""}`;
-
-  return buildMapMetadata(locale, rawMode as MapMode, category.id, pathAndQuery);
+  // Canonical is always the clean category URL: filtered, sorted, searched
+  // and zoomed (?lat=&lng=&zoom=) views are the same page to a search engine.
+  return buildMapMetadata(locale, rawMode as MapMode, category.id, `/map/${rawMode}/${categorySlug}`);
 }
 
 export default async function MapCategoryPage({
