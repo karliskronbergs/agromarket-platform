@@ -14,7 +14,7 @@ import { ProPill, VerifiedPill } from "@/components/pro-avatar";
 import { getProProfileIds } from "@/lib/pro";
 import { formatRelativeDays, priceUnitSuffix } from "@/lib/format";
 import { getAnimalGroupForCategory, breedLabel } from "@/lib/livestock";
-import { buildCategoryTree, categoryMapPath, findCategoryPath } from "@/lib/categories";
+import { buildCategoryTree, categoryMapPath, findCategoryPath, getSelfAndDescendantIds } from "@/lib/categories";
 import { conditionLabel } from "@/lib/equipment";
 import { Gallery } from "./gallery";
 import { ViewTracker } from "./view-tracker";
@@ -49,7 +49,7 @@ export async function generateMetadata({
     supabase
       .from("listings")
       .select(
-        "title, description, listing_type, price, price_unit, price_plus_vat, category_id, profiles(business_name, avatar_url, region_name)",
+        "title, description, listing_type, price, price_unit, price_plus_vat, category_id, expires_at, profiles(business_name, avatar_url, region_name)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -59,7 +59,7 @@ export async function generateMetadata({
   if (!listing) return {};
   const title =
     listing.listing_type === "sell" && listing.price != null ? `${listing.title} — €${listing.price}` : listing.title;
-  return pageMetadata({
+  const metadata = pageMetadata({
     locale,
     pathAndQuery: `/listings/${id}`,
     title,
@@ -83,6 +83,40 @@ export async function generateMetadata({
       },
     ],
   });
+  // An expired listing shows the "no longer active" page: out of the index,
+  // its links (similar listings, the seller) still followed.
+  if (!listing.expires_at || new Date(listing.expires_at) <= new Date()) {
+    metadata.robots = { index: false, follow: true };
+  }
+  return metadata;
+}
+
+// How long an expired listing keeps its "no longer active" page (for people
+// arriving from old search results or shared links) before it is a 404.
+const INACTIVE_GRACE_DAYS = 60;
+
+type InactiveListingData = NonNullable<Awaited<ReturnType<typeof loadInactiveListing>>>;
+
+// An expired listing (still status active, past expires_at) whose seller is
+// active and which expired within the grace period; null otherwise (removed,
+// pending, hidden seller, or expired long ago -> 404).
+async function loadInactiveListing(supabase: Awaited<ReturnType<typeof createClient>>, id: string) {
+  const now = new Date();
+  const { data } = await supabase
+    .from("listings")
+    .select(
+      "id, listing_type, title, price, price_unit, price_plus_vat, category_id, expires_at, profiles(id, user_id, business_name, slug, avatar_url, verified, admin_badge, address, status)",
+    )
+    .eq("id", id)
+    .eq("status", "active")
+    .lte("expires_at", now.toISOString())
+    .maybeSingle();
+  if (!data?.expires_at) return null;
+  const profile = Array.isArray(data.profiles) ? data.profiles[0] : data.profiles;
+  if (!profile || profile.status !== "active") return null;
+  const graceEnds = new Date(data.expires_at).getTime() + INACTIVE_GRACE_DAYS * 24 * 60 * 60 * 1000;
+  if (now.getTime() > graceEnds) return null;
+  return { ...data, profile };
 }
 
 export default async function ListingDetailPage({
@@ -125,7 +159,11 @@ export default async function ListingDetailPage({
     : null;
   const listing = !isAdmin && rawProfile?.status !== "active" ? null : rawListing;
 
-  if (!listing) notFound();
+  if (!listing) {
+    const inactive = await loadInactiveListing(supabase, id);
+    if (!inactive) notFound();
+    return <InactiveListing listing={inactive} locale={locale} viewerId={viewer?.id ?? null} />;
+  }
 
   const [{ data: images }, { data: allCategories }] = await Promise.all([
     supabase.from("listing_images").select("url").eq("listing_id", id).order("sort_order"),
@@ -458,6 +496,164 @@ export default async function ListingDetailPage({
           }
         />
       )}
+    </div>
+  );
+}
+
+// "No longer active" page for a recently expired listing: what it was (one
+// greyed photo, title, last price), the seller, and live alternatives from
+// the same part of the catalog. No contact buttons, no description.
+async function InactiveListing({
+  listing,
+  locale,
+  viewerId,
+}: {
+  listing: InactiveListingData;
+  locale: string;
+  viewerId: string | null;
+}) {
+  const t = await getTranslations("Listing");
+  const tProfile = await getTranslations("Profile");
+  const tNav = await getTranslations("Nav");
+  const supabase = await createClient();
+  const { profile } = listing;
+  const isSell = listing.listing_type === "sell";
+
+  const [{ data: firstImage }, { data: allCategories }, { count: sellerActiveCount }, proIds] = await Promise.all([
+    supabase.from("listing_images").select("url").eq("listing_id", listing.id).order("sort_order").limit(1),
+    supabase.from("categories").select("id, slug, name_lv, name_en, parent_id"),
+    supabase
+      .from("listings")
+      .select("id", { count: "exact", head: true })
+      .eq("profile_id", profile.id)
+      .eq("status", "active")
+      .gt("expires_at", new Date().toISOString()),
+    getProProfileIds(supabase, [profile.id]),
+  ]);
+  const categories = allCategories ?? [];
+  const category = categories.find((c) => c.id === listing.category_id);
+  const categoryLabel = category ? (locale === "lv" ? category.name_lv : category.name_en) : null;
+
+  // Alternatives: live listings of the same type from the listing's own
+  // category and its siblings (the parent's whole branch), newest first.
+  const scopeId = category?.parent_id ?? category?.id;
+  const scopeIds = scopeId ? getSelfAndDescendantIds(categories, scopeId) : null;
+  let similarQuery = supabase
+    .from("listings")
+    .select("id, title, price, price_unit, listing_images(url, sort_order), profiles!inner(address, status)")
+    .eq("status", "active")
+    .eq("listing_type", listing.listing_type)
+    .eq("profiles.status", "active")
+    .neq("id", listing.id)
+    .gt("expires_at", new Date().toISOString());
+  if (scopeIds) similarQuery = similarQuery.in("category_id", scopeIds);
+  const { data: similarData } = await similarQuery.order("created_at", { ascending: false }).limit(8);
+  const similar = (similarData ?? []).map((l) => ({
+    ...l,
+    listing_images: [...(l.listing_images ?? [])].sort((a, b) => a.sort_order - b.sort_order),
+  }));
+
+  const categoryHref = listing.category_id
+    ? (categoryMapPath(categories, listing.category_id, listing.listing_type) ?? `/map?mode=${listing.listing_type}`)
+    : `/map?mode=${listing.listing_type}`;
+  // Latvian: 28.12.2026 (a spelled-out month would need the locative case
+  // after "beidzās"); English: 28 December 2026.
+  const expiredDate = new Date(listing.expires_at!);
+  const expiredOn =
+    locale === "lv"
+      ? `${String(expiredDate.getDate()).padStart(2, "0")}.${String(expiredDate.getMonth() + 1).padStart(2, "0")}.${expiredDate.getFullYear()}`
+      : expiredDate.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const priceText =
+    listing.price != null
+      ? `€${listing.price}${priceUnitSuffix(listing.price_unit, locale)}${listing.price_plus_vat ? ` ${t("plusVat")}` : ""}`
+      : null;
+  const thumb = firstImage?.[0]?.url;
+  const isOwner = !!viewerId && viewerId === profile.user_id;
+
+  return (
+    <div>
+      <BackBar
+        fallbackHref={`/${locale}/map?mode=${listing.listing_type}`}
+        fallbackLabel={tNav("listings")}
+        labels={{ map: tNav("map"), listings: tNav("listings"), home: tNav("tabHome") }}
+      />
+      <div className="mx-auto flex w-full max-w-[1248px] flex-col gap-6 px-4 py-6 sm:gap-8 sm:px-6">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
+          <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-2xl border border-line bg-white p-4 sm:flex-row sm:gap-6 sm:rounded-[18px] sm:p-6">
+            <div
+              style={!thumb ? STRIPE_BG : undefined}
+              className="relative aspect-[4/3] w-full flex-shrink-0 overflow-hidden rounded-xl sm:w-[260px]"
+            >
+              {thumb && (
+                <Image src={thumb} alt={listing.title} fill sizes="(min-width: 640px) 260px, 100vw" className="object-cover opacity-70 grayscale" />
+              )}
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+              <span className="w-fit rounded-full bg-subtle px-2.5 py-1 text-xs font-semibold text-muted">
+                {t("inactiveTitle")}
+              </span>
+              <TypeAndCategoryRow isSell={isSell} categoryLabel={categoryLabel} organic={false} t={t} />
+              <h1 className="m-0 text-balance text-[22px] font-semibold leading-[1.25] tracking-[-0.01em] text-ink/70 sm:text-[26px]">
+                {listing.title}
+              </h1>
+              {priceText && (
+                <div className="text-sm text-muted">
+                  {t("inactiveLastPrice")}: <span className="font-semibold text-ink/70">{priceText}</span>
+                </div>
+              )}
+              <p className="m-0 text-pretty text-[15px] leading-[1.55] text-muted">{t("inactiveBody", { date: expiredOn })}</p>
+              <div className="mt-1 flex flex-wrap gap-2">
+                {isOwner ? (
+                  <Link
+                    href="/dashboard/listings"
+                    className="inline-flex h-11 items-center rounded-md bg-action px-5 text-[15px] font-medium text-white transition hover:bg-action-hover"
+                  >
+                    {t("inactiveOwnerCta")}
+                  </Link>
+                ) : (
+                  <Link
+                    href={categoryHref}
+                    className="inline-flex h-11 items-center rounded-md bg-action px-5 text-[15px] font-medium text-white transition hover:bg-action-hover"
+                  >
+                    {categoryLabel ? t("inactiveSeeCategory", { category: categoryLabel }) : t("inactiveSeeAll")}
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <Link
+            href={`/profiles/${profile.slug}`}
+            className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3.5 transition sm:w-full sm:max-w-[400px] sm:gap-3.5 sm:rounded-[18px] sm:p-[18px] sm:hover:border-action"
+          >
+            <SellerAvatar profile={profile} size={48} pro={proIds.has(profile.id)} />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <span className="truncate text-[15px] font-semibold text-ink">{profile.business_name}</span>
+                {proIds.has(profile.id) ? <ProPill /> : profile.verified && <VerifiedPill title={tProfile("verifiedShort")} />}
+              </div>
+              <div className="mt-0.5 text-[13px] text-muted">
+                {(sellerActiveCount ?? 0) > 0
+                  ? `${sellerActiveCount} ${t("activeListings")}`
+                  : (profile.address ?? "")}
+              </div>
+            </div>
+            <span className="text-lg text-action sm:hidden">→</span>
+            <span className="hidden flex-shrink-0 text-sm font-medium text-action sm:inline">{t("viewProfile")}</span>
+          </Link>
+        </div>
+
+        {similar.length > 0 && (
+          <div className="flex flex-col gap-3">
+            <h2 className="m-0 text-lg font-semibold text-ink sm:text-2xl">{t("similarListings")}</h2>
+            <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:gap-4 sm:px-6 [&::-webkit-scrollbar]:hidden">
+              {similar.map((l) => (
+                <SimilarCard key={l.id} listing={l} locale={locale} />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
