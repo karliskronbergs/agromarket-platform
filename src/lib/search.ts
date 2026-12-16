@@ -8,6 +8,7 @@ import { getSelfAndDescendantIds } from "@/lib/categories";
 //   businesses whose address/region matches (a place: "Dobele").
 // - businesses: name, description, address, region; businesses in a
 //   matching category (and everything under it).
+// Descriptions are left out when the query names a category (see below).
 // The result is PostgREST `or` filters to put on the listings / profiles
 // query: `.or(search.listingOr)` / `.or(search.profileOr)`.
 
@@ -82,9 +83,15 @@ export async function buildSearchFilter(
   const profileIdsByCategory = [...new Set((byCategory.data ?? []).map((r) => r.profile_id))].slice(0, MAX_IDS);
   const profileIdsByPlace = (byPlace.data ?? []).map((r) => r.id);
 
+  // A query that names a category ("liellopi") means that category: its
+  // descriptions are not searched, or every grass-seed mix "for dairy
+  // cattle" would turn up too. Other words ("āboliņš", "ganībām") still
+  // search descriptions.
+  const searchDescriptions = categoryIds.length === 0;
+
   const listingOr = [
     `title.ilike.${like}`,
-    `description.ilike.${like}`,
+    ...(searchDescriptions ? [`description.ilike.${like}`] : []),
     `manufacturer.ilike.${like}`,
     `model.ilike.${like}`,
     ...(categoryIds.length > 0 ? [`category_id.in.(${categoryIds.join(",")})`] : []),
@@ -93,7 +100,7 @@ export async function buildSearchFilter(
 
   const profileOr = [
     `business_name.ilike.${like}`,
-    `description.ilike.${like}`,
+    ...(searchDescriptions ? [`description.ilike.${like}`] : []),
     `address.ilike.${like}`,
     `region_name.ilike.${like}`,
     ...(profileIdsByCategory.length > 0 ? [`id.in.(${profileIdsByCategory.join(",")})`] : []),
