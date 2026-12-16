@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requestVerification, deleteProfile } from "../profile/actions";
 import { ConfirmButton } from "@/components/confirm-button";
 import { SignOutButton } from "./sign-out-button";
+import { NewsletterForm } from "./newsletter-form";
 
 export default async function AccountPage({
   params,
@@ -13,6 +14,7 @@ export default async function AccountPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations("Dashboard");
+  const tAuth = await getTranslations("Auth");
   const supabase = await createClient();
   const {
     data: { user },
@@ -55,6 +57,16 @@ export default async function AccountPage({
             {t("accountChangePassword")}
           </Link>
         </div>
+        <NewsletterForm
+          locale={locale}
+          initial={user!.user_metadata?.newsletter_consent === true}
+          labels={{
+            title: t("accountNewsletter"),
+            checkbox: tAuth("newsletterConsent"),
+            save: t("accountNewsletterSave"),
+            saved: t("accountNewsletterSaved"),
+          }}
+        />
         <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
           <div className="min-w-[220px] flex-1">
             <div className="mb-0.5 text-[15px] font-semibold text-ink">{t("accountVerification")}</div>

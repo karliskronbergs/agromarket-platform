@@ -274,7 +274,10 @@
     "limitCounter": "{count} no {cap} aktīviem sludinājumiem",
     "limitProCta": "Kļūt par Pro",
     "limitBackCta": "Uz maniem sludinājumiem",
-    "toastListingLimit": "Sasniegts {cap} aktīvu sludinājumu limits"
+    "toastListingLimit": "Sasniegts {cap} aktīvu sludinājumu limits",
+    "accountNewsletter": "Jaunumi e-pastā",
+    "accountNewsletterSave": "Saglabāt",
+    "accountNewsletterSaved": "Saglabāts ✓"
   },
   "Contact": {
     "reveal": "Rādīt kontaktus",
@@ -548,7 +551,13 @@
     "proImportCta": "Importēt e-veikalu",
     "proUntilLabel": "Bezmaksas līdz",
     "proSave": "Saglabāt",
-    "proSaved": "Saglabāts ✓"
+    "proSaved": "Saglabāts ✓",
+    "newsletter": "Jaunumi",
+    "newsletterIntro": "Lietotāji, kas piekrituši saņemt jaunumus e-pastā (reģistrējoties vai sava konta iestatījumos). Sūti jaunumus tikai viņiem; ja kāds atsakās, viņš no šī saraksta pazūd.",
+    "newsletterCount": "{count, plural, one {# piekritis} other {# piekrituši}}",
+    "newsletterNone": "Vēl neviens nav piekritis saņemt jaunumus.",
+    "newsletterLanguage": "Valoda",
+    "newsletterSince": "Piekrita"
   },
   "Share": {
     "listingsCount": "{count, plural, zero {# sludinājumi} one {# sludinājums} other {# sludinājumi}}"

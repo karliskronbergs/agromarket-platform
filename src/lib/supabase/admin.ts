@@ -22,6 +22,33 @@ export async function getUserEmail(userId: string): Promise<string | null> {
   return data.user.email ?? null;
 }
 
+export type NewsletterSubscriber = { email: string; locale: string; consentAt: string | null; createdAt: string };
+
+// Every account that agreed to receive news by email (sign-up checkbox or
+// the Konts page), read page by page. Admin-only: callers must check.
+export async function getNewsletterSubscribers(): Promise<NewsletterSubscriber[]> {
+  const admin = createAdminClient();
+  if (!admin) return [];
+  const out: NewsletterSubscriber[] = [];
+  for (let page = 1; page <= 100; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) break;
+    for (const u of data.users) {
+      const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
+      if (meta.newsletter_consent === true && u.email) {
+        out.push({
+          email: u.email,
+          locale: typeof meta.locale === "string" ? meta.locale : "lv",
+          consentAt: typeof meta.newsletter_consent_at === "string" ? meta.newsletter_consent_at : null,
+          createdAt: u.created_at,
+        });
+      }
+    }
+    if (data.users.length < 1000) break;
+  }
+  return out.sort((a, b) => (b.consentAt ?? "").localeCompare(a.consentAt ?? ""));
+}
+
 // Real login emails for every account in the admins table, so admin
 // notifications land in an inbox someone actually checks instead of a
 // hardcoded address. Falls back to ADMIN_NOTIFICATION_EMAIL only if no

@@ -274,7 +274,10 @@
     "limitCounter": "{count} of {cap} active listings",
     "limitProCta": "Go Pro",
     "limitBackCta": "Back to my listings",
-    "toastListingLimit": "You've reached the limit of {cap} active listings"
+    "toastListingLimit": "You've reached the limit of {cap} active listings",
+    "accountNewsletter": "News by email",
+    "accountNewsletterSave": "Save",
+    "accountNewsletterSaved": "Saved ✓"
   },
   "Contact": {
     "reveal": "Show contact",
@@ -548,7 +551,13 @@
     "proImportCta": "Import web shop",
     "proUntilLabel": "Free until",
     "proSave": "Save",
-    "proSaved": "Saved ✓"
+    "proSaved": "Saved ✓",
+    "newsletter": "Newsletter",
+    "newsletterIntro": "Users who agreed to receive news by email (at sign-up or in their account settings). Send news only to them; anyone who opts out drops off this list.",
+    "newsletterCount": "{count, plural, one {# subscriber} other {# subscribers}}",
+    "newsletterNone": "Nobody has agreed to receive news yet.",
+    "newsletterLanguage": "Language",
+    "newsletterSince": "Agreed"
   },
   "Share": {
     "listingsCount": "{count, plural, one {# listing} other {# listings}}"
