@@ -270,7 +270,7 @@ export default async function Home({
           <img
             {...heroImgProps}
             alt=""
-            className="absolute inset-0 -z-20 h-full w-full object-cover object-[42%_50%] brightness-[.92] contrast-[.95] saturate-[.6] lg:object-left"
+            className="absolute inset-0 -z-20 h-[452px] w-full object-cover object-[-76px_0px] brightness-[.92] contrast-[.95] saturate-[.6] sm:h-full sm:object-[42%_50%] lg:object-left"
           />
         </picture>
         {/* Soft light from the top-right corner (under the dark text wash). */}
