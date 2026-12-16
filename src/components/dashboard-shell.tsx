@@ -1,17 +1,15 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { signOut } from "@/app/[locale]/auth/actions";
 
 type NavId = "overview" | "listings" | "profile" | "pro" | "account";
 
+// The dashboard's menu (sidebar on desktop, pill row on phones) around the
+// page. No logo/name block here: the overview page already shows them.
 export function DashboardShell({
   locale,
-  name,
-  email,
-  avatarUrl,
   listingsCount,
   signOutLabel,
   newListingLabel,
@@ -19,9 +17,6 @@ export function DashboardShell({
   children,
 }: {
   locale: string;
-  name: string;
-  email: string;
-  avatarUrl: string | null;
   listingsCount: number;
   signOutLabel: string;
   newListingLabel: string;
@@ -43,7 +38,6 @@ export function DashboardShell({
             ? "account"
             : "overview";
 
-  const initials = (name || "?").slice(0, 1).toUpperCase();
   const boundSignOut = signOut.bind(null, locale);
 
   return (
@@ -69,22 +63,6 @@ export function DashboardShell({
       <div className="mx-auto flex w-full max-w-[1200px] flex-1 items-start gap-8 px-4 pb-[104px] pt-4 sm:px-6 sm:pb-[72px] sm:pt-8">
         {/* Desktop sidebar */}
         <aside className="sticky top-[calc(6rem_+_var(--cat-bar))] hidden w-[232px] flex-shrink-0 flex-col gap-1 sm:flex">
-          <div className="flex items-center gap-3 px-2 pb-[18px]">
-            <div className={`relative h-11 w-11 flex-shrink-0 overflow-hidden rounded-full ${avatarUrl ? "bg-white" : "bg-avatar"}`}>
-              {avatarUrl ? (
-                <Image src={avatarUrl} alt="" fill sizes="44px" className="object-cover" />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center font-semibold text-brand">
-                  {initials}
-                </div>
-              )}
-            </div>
-            <div className="min-w-0">
-              <div className="truncate text-[15px] font-semibold text-ink">{name}</div>
-              <div className="truncate text-xs text-muted">{email}</div>
-            </div>
-          </div>
-
           {nav.map((n) => {
             const on = n.id === active;
             return (

@@ -27,7 +27,7 @@ export default async function DashboardLayout({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, business_name, avatar_url")
+    .select("id")
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -49,9 +49,6 @@ export default async function DashboardLayout({
       <div className="flex flex-1 flex-col bg-white">
         <DashboardShell
           locale={locale}
-          name={profile?.business_name ?? user.email ?? ""}
-          email={user.email ?? ""}
-          avatarUrl={profile?.avatar_url ?? null}
           listingsCount={listingsCount ?? 0}
           signOutLabel={t("signOut")}
           newListingLabel={t("addListingFab")}
