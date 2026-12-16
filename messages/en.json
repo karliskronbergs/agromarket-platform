@@ -110,7 +110,8 @@
     "newPassword": "New password",
     "updatePassword": "Save new password",
     "passwordUpdated": "Password saved. Redirecting to your dashboard...",
-    "resetLinkInvalid": "This link is no longer valid. Request a new password reset link."
+    "resetLinkInvalid": "This link is no longer valid. Request a new password reset link.",
+    "newsletterConsent": "I agree to receive news by email"
   },
   "Profile": {
     "createTitle": "Create your business profile",

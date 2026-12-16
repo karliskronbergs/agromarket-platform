@@ -54,6 +54,9 @@ export async function signUp(
   const origin = headersList.get("origin") ?? `https://${headersList.get("host")}`;
   const captchaToken = (formData.get("cf-turnstile-response") as string) || undefined;
 
+  // "Piekrītu saņemt jaunumus savā e-pastā" (optional, unticked by default).
+  const newsletter = formData.get("newsletter") === "yes";
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
@@ -61,9 +64,15 @@ export async function signUp(
     options: {
       emailRedirectTo: `${origin}/${locale}/auth/confirmed`,
       captchaToken,
-      // Read by the Supabase auth email templates (supabase/templates/) to
-      // pick Latvian or English -- users without it get Latvian.
-      data: { locale },
+      // locale: read by the Supabase auth email templates (supabase/templates/)
+      // to pick Latvian or English -- users without it get Latvian.
+      // newsletter_consent(_at): the sign-up choice and when it was made, the
+      // record needed to email news to this person (GDPR).
+      data: {
+        locale,
+        newsletter_consent: newsletter,
+        newsletter_consent_at: newsletter ? new Date().toISOString() : null,
+      },
     },
   });
 
@@ -86,6 +95,7 @@ export async function signUp(
       html: emailLayout(
         "lv",
         `<p>Reģistrējies jauns lietotājs: <strong>${escapeHtml(parsed.data.email)}</strong> (${locale === "en" ? "angliski" : "latviski"}).</p>
+         <p>Piekrīt saņemt jaunumus: ${newsletter ? "jā" : "nē"}.</p>
          <p>Kad lietotājs izveidos uzņēmuma profilu, saņemsi vēl vienu e-pastu.</p>
          ${emailButton(`${siteUrl}/lv/admin/profiles`, "Atvērt administrēšanu")}`,
       ),

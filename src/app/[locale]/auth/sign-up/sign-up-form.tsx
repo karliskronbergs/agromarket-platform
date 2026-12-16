@@ -96,6 +96,17 @@ export function SignUpForm({ locale }: { locale: string }) {
         />
         {confirmError && <span className="text-xs text-red-600">{confirmError}</span>}
       </div>
+      {/* Optional and unticked by default: consent must be an active
+          choice (GDPR). Stored on the account with its date (actions.ts). */}
+      <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink">
+        <input
+          type="checkbox"
+          name="newsletter"
+          value="yes"
+          className="mt-0.5 h-[18px] w-[18px] flex-shrink-0 cursor-pointer rounded accent-[var(--color-action)]"
+        />
+        <span>{t("newsletterConsent")}</span>
+      </label>
       <TurnstileWidget resetSignal={state} />
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
       <p className="text-center text-xs text-muted">

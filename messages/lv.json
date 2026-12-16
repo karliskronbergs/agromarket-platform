@@ -110,7 +110,8 @@
     "newPassword": "Jaunā parole",
     "updatePassword": "Saglabāt jauno paroli",
     "passwordUpdated": "Parole saglabāta. Tiec novirzīts uz savu profilu...",
-    "resetLinkInvalid": "Šī saite vairs nav derīga. Pieprasi jaunu paroles atjaunošanas saiti."
+    "resetLinkInvalid": "Šī saite vairs nav derīga. Pieprasi jaunu paroles atjaunošanas saiti.",
+    "newsletterConsent": "Piekrītu saņemt jaunumus savā e-pastā"
   },
   "Profile": {
     "createTitle": "Izveido sava uzņēmuma profilu",
