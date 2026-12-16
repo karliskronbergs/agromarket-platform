@@ -58,7 +58,9 @@
     "ctaBody": "Profila izveide aizņem pāris minūtes. Pievieno savu saimniecību kartei un sāc publicēt sludinājumus.",
     "ctaBodyShort": "Profila izveide aizņem tikai pāris minūtes.",
     "ctaPrimary": "Izveidot profilu",
-    "ctaYourFarm": "Tava saimniecība"
+    "ctaYourFarm": "Tava saimniecība",
+    "ctaFree": "Izveidot profilu bezmaksas",
+    "popupClose": "Aizvērt"
   },
   "Language": {
     "lv": "Latviešu",

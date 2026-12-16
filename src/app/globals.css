@@ -320,3 +320,16 @@ body {
   .map-pin, .map-cluster { transition: none; }
   .map-pin-hit:hover .map-pin:not(.map-pin--selected), .map-pin-hit:hover .map-cluster { transform: none; }
 }
+
+/* Exit popup (components/exit-intent-popup.tsx): backdrop fades in; the
+   panel rises from the bottom on phones, scales in on desktop. */
+@media (prefers-reduced-motion: no-preference) {
+  .exit-popup-backdrop { animation: exit-popup-fade 0.25s ease-out both; }
+  .exit-popup-panel { animation: exit-popup-rise 0.35s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+  @media (min-width: 40rem) {
+    .exit-popup-panel { animation-name: exit-popup-pop; }
+  }
+}
+@keyframes exit-popup-fade { from { opacity: 0; } }
+@keyframes exit-popup-rise { from { transform: translateY(100%); } }
+@keyframes exit-popup-pop { from { opacity: 0; transform: translateY(12px) scale(0.96); } }

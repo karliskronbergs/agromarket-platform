@@ -58,7 +58,9 @@
     "ctaBody": "Creating a profile takes a couple of minutes. Add your farm to the map and start posting listings.",
     "ctaBodyShort": "Creating a profile only takes a couple of minutes.",
     "ctaPrimary": "Create a profile",
-    "ctaYourFarm": "Your farm"
+    "ctaYourFarm": "Your farm",
+    "ctaFree": "Create a free profile",
+    "popupClose": "Close"
   },
   "Language": {
     "lv": "Latviešu",

@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import { getActiveRegions } from "@/lib/regions";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
 // Public data that every page needs but that rarely changes, cached across
 // requests so the header and footer don't query (and re-process) it on every
@@ -47,6 +48,28 @@ export const getLogoUrlCached = unstable_cache(
   },
   ["site-logo-v1"],
   { revalidate: 300, tags: [CACHE_TAGS.siteSettings] },
+);
+
+// Every active business's map position (the exit popup's map, shown to
+// logged-out visitors on any page).
+export const getMapPointsCached = unstable_cache(
+  async (): Promise<{ lat: number; lng: number }[]> => {
+    const supabase = createPublicClient();
+    const rows = await fetchAllRows<{ lat: number | null; lng: number | null }>((from, to) =>
+      supabase
+        .from("profiles")
+        .select("id, lat, lng")
+        .eq("status", "active")
+        .not("lat", "is", null)
+        .order("id")
+        .range(from, to),
+    );
+    return rows
+      .filter((r) => r.lat != null && r.lng != null)
+      .map((r) => ({ lat: Math.round(r.lat! * 1e4) / 1e4, lng: Math.round(r.lng! * 1e4) / 1e4 }));
+  },
+  ["map-points-v1"],
+  { revalidate: 600 },
 );
 
 export const getActiveRegionsCached = unstable_cache(

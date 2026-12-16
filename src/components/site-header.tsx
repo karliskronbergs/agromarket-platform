@@ -8,7 +8,8 @@ import { MobileNavMenu } from "@/components/mobile-nav-menu";
 import { SiteNavLinks } from "@/components/site-nav-links";
 import { CategoryBar, type CategoryBarNode } from "@/components/category-bar";
 import { buildCategoryTree, categoryMapPath, type CategoryNode, type CategoryRow } from "@/lib/categories";
-import { getCategoriesCached, getLogoUrlCached } from "@/lib/cached-data";
+import { getCategoriesCached, getLogoUrlCached, getMapPointsCached } from "@/lib/cached-data";
+import { ExitIntentPopup } from "@/components/exit-intent-popup";
 
 function initialsFor(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -96,7 +97,25 @@ export async function SiteHeader({ locale }: { locale: string }) {
     </Link>
   ));
 
+  // Logged-out visitors about to leave get the sign-up popup. It sits beside
+  // the header, not in it: the header's backdrop-filter would trap its
+  // full-screen overlay inside the header bar.
+  let exitPopup: React.ReactNode = null;
+  if (!user) {
+    const tHome = await getTranslations("Home");
+    exitPopup = (
+      <ExitIntentPopup
+        title={tHome("ctaTitle")}
+        cta={tHome("ctaFree")}
+        yourFarm={tHome("ctaYourFarm")}
+        closeLabel={tHome("popupClose")}
+        points={await getMapPointsCached()}
+      />
+    );
+  }
+
   return (
+    <>
     <header className="sticky top-0 z-[2000] bg-[rgba(59,81,102,.95)] shadow-[0_1px_0_rgba(20,26,32,.08)] backdrop-blur-[20px] backdrop-saturate-[1.8]">
       {/* Mobile row */}
       <div className="flex h-14 items-center gap-2.5 px-4 sm:hidden">
@@ -197,5 +216,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
 
       <CategoryBar roots={categoryBarRoots} labels={{ nav: t("categories"), all: t.raw("categoriesAll") }} />
     </header>
+    {exitPopup}
+    </>
   );
 }
