@@ -26,6 +26,7 @@ import { getSeedsCategoryIds } from "@/lib/seeds";
 import { getFeedCategoryIds } from "@/lib/feed";
 import { priceUnitSuffix, formatRelativeDays } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
+import { buildSearchFilter } from "@/lib/search";
 import { resolveMapSeo } from "../map/shared";
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, safeJsonLd } from "@/lib/structured-data";
 
@@ -180,6 +181,8 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
     .order("name_lv");
   const categoryById = new Map((allCategories ?? []).map((c) => [c.id, c]));
   const rootCategories = buildCategoryTree<CategoryRow>(allCategories ?? []);
+  // Names, descriptions, categories and places (src/lib/search.ts).
+  const search = await buildSearchFilter(supabase, q, allCategories ?? []);
   // Client-bound: resolve to one locale's name here so the unused
   // language's ~150 category names don't also cross the server/client
   // boundary (same reasoning as the map page's localizedCategories).
@@ -277,7 +280,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
           .not("region_code", "is", null)
           .in("profile_categories.category_id", categoryIds)
       : supabase.from("profiles").select("region_code, region_name").eq("status", "active").not("region_code", "is", null);
-    if (q) countsQuery = countsQuery.ilike("business_name", `%${q}%`);
+    if (search) countsQuery = countsQuery.or(search.profileOr);
     const { data: countsData } = await countsQuery;
     for (const p of countsData ?? []) {
       if (!p.region_code) continue;
@@ -299,7 +302,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
           .select("id, business_name, slug, address, avatar_url, verified, admin_badge, region_code")
           .eq("status", "active");
     if (regionCode) query = query.eq("region_code", regionCode);
-    if (q) query = query.ilike("business_name", `%${q}%`);
+    if (search) query = query.or(search.profileOr);
     const { data: allProfiles } = await query.order("business_name").limit(1000);
     const pg = paginate(allProfiles ?? [], requestedPage, PER_PAGE);
     if (pg.outOfRange) notFound();
@@ -326,7 +329,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
       .gt("expires_at", new Date().toISOString())
       .not("profiles.region_code", "is", null);
     if (categoryIds) countsQuery = countsQuery.in("category_id", categoryIds);
-    if (q) countsQuery = countsQuery.ilike("title", `%${q}%`);
+    if (search) countsQuery = countsQuery.or(search.listingOr);
     const { data: countsData } = await countsQuery;
     for (const l of countsData ?? []) {
       const profile = Array.isArray(l.profiles) ? l.profiles[0] : l.profiles;
@@ -352,7 +355,7 @@ export async function CatalogPageBody({ locale, filters }: { locale: string; fil
         .order("id");
       if (categoryIds) query = query.in("category_id", categoryIds);
       if (regionCode) query = query.eq("profiles.region_code", regionCode);
-      if (q) query = query.ilike("title", `%${q}%`);
+      if (search) query = query.or(search.listingOr);
       if (breed) query = query.eq("breed", breed);
       if (ageMin) query = query.gte("age_months", Number(ageMin));
       if (ageMax) query = query.lte("age_months", Number(ageMax));
