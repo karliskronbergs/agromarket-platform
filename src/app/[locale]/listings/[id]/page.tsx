@@ -390,7 +390,7 @@ export default async function ListingDetailPage({
             </div>
 
             {shopUrl && (
-              <div className="sm:hidden">
+              <div className="my-3.5 sm:hidden">
                 <ShopButton href={shopUrl} label={t("buyInShop")} />
               </div>
             )}
@@ -785,13 +785,15 @@ function shopLink(raw: string | null): string | null {
   }
 }
 
+// "Buy in the online shop": one button for every seller with a web shop, in
+// the same metallic style as the other main buttons (btn-metal).
 function ShopButton({ href, label }: { href: string; label: string }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener"
-      className="flex items-center justify-center gap-1.5 rounded-md bg-action px-4 py-3.5 text-base font-semibold text-white transition hover:bg-action-hover"
+      className="flex items-center justify-center gap-1.5 btn-metal rounded-md px-4 py-3.5 text-base font-normal text-white/95"
     >
       {label}
     </a>
