@@ -26,9 +26,10 @@ export type AuthState = { error: string | null; success?: boolean };
 // `next` comes from a URL query param (attacker-controllable), so it must be
 // a same-site relative path, never an absolute/protocol-relative URL --
 // otherwise this becomes an open redirect (e.g. ?next=https://evil.com or
-// ?next=//evil.com).
+// ?next=//evil.com). Backslashes are refused too: browsers read "/\evil.com"
+// as "//evil.com".
 function isSafeNextPath(next: string | null): next is string {
-  return !!next && next.startsWith("/") && !next.startsWith("//");
+  return !!next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\");
 }
 
 export async function signUp(

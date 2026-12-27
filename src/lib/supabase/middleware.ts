@@ -26,7 +26,9 @@ export async function updateSession(request: NextRequest, response: NextResponse
   );
 
   // Refreshes the auth token if needed so Server Components see a valid session.
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  return response;
+  return { response, user };
 }
