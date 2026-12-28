@@ -184,7 +184,8 @@
     "locationMode_hidden": "Nerādīt kartē",
     "locationModeHint_hidden": "Ne profils, ne sludinājumi nav kartē. Redzams tikai novads.",
     "locationHiddenPreview": "Tavs profils un sludinājumi kartē netiek rādīti.",
-    "approxLocationNote": "Aptuvena atrašanās vieta. Precīzu adresi uzzini, sazinoties ar pārdevēju."
+    "approxLocationNote": "Aptuvena atrašanās vieta. Precīzu adresi uzzini, sazinoties ar pārdevēju.",
+    "errorLocationLookup": "Šobrīd neizdevās atrast adresi kartē, tāpēc nekas netika mainīts. Mēģini saglabāt vēlreiz pēc brīža."
   },
   "Dashboard": {
     "title": "Profils",

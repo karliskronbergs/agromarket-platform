@@ -7,7 +7,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail, emailLayout, emailButton, ADMIN_NOTIFICATION_EMAIL } from "@/lib/email";
 import { getAdminEmails } from "@/lib/supabase/admin";
-import { blurCoords, parseLocationMode } from "@/lib/location-privacy";
+import { parseLocationMode, resolveLocation } from "@/lib/location-privacy";
 
 export type ProfileState = { error: string | null };
 
@@ -168,22 +168,17 @@ export async function saveProfile(
     previousFullAddress = c?.street_address ?? existing.address;
   }
 
-  // Look the address up again when it changed, when the profile still has no
-  // map point (the last lookup found nothing, or OpenStreetMap didn't answer
-  // -- otherwise resaving the same address never retries), and when the
-  // stored point isn't the exact one (approx/hidden keep no exact point).
   const addressChanged = !existing || previousFullAddress !== parsed.data.address;
-  const needsLookup = addressChanged || previousMode !== "exact" || existing?.lat == null || existing?.lng == null;
-  const geo = needsLookup
-    ? await geocode(parsed.data.address)
-    : { lat: existing?.lat, lng: existing?.lng, regionName: existing?.region_name, regionCode: existing?.region_code };
-  const regionName = geo?.regionName ?? (addressChanged ? null : existing?.region_name) ?? null;
-  const regionCode = geo?.regionCode ?? (addressChanged ? null : existing?.region_code) ?? null;
-
-  // What visitors can see: exact = as typed; approx = a ~5 km grid cell and
-  // the municipality; hidden = no point at all, municipality only.
-  const exact = geo?.lat != null && geo?.lng != null ? { lat: geo.lat, lng: geo.lng } : null;
-  const point = !exact || locationMode === "hidden" ? null : locationMode === "approx" ? blurCoords(exact.lat, exact.lng) : exact;
+  const location = await resolveLocation({
+    addressChanged,
+    previousMode,
+    mode: locationMode,
+    stored: existing?.lat != null && existing?.lng != null ? { lat: existing.lat, lng: existing.lng } : null,
+    storedRegion: { name: existing?.region_name ?? null, code: existing?.region_code ?? null },
+    lookup: () => geocode(parsed.data.address),
+  });
+  if (location === "unchanged") return { error: t("errorLocationLookup") };
+  const { point, regionName, regionCode } = location;
   const publicAddress = locationMode === "exact" ? parsed.data.address : regionName;
 
   const avatarFile = formData.get("avatar") as File | null;

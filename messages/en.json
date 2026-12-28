@@ -184,7 +184,8 @@
     "locationMode_hidden": "Don't show on map",
     "locationModeHint_hidden": "Neither your profile nor your listings are on the map. Only the municipality is shown.",
     "locationHiddenPreview": "Your profile and listings aren't shown on the map.",
-    "approxLocationNote": "Approximate location. Contact the seller for the exact address."
+    "approxLocationNote": "Approximate location. Contact the seller for the exact address.",
+    "errorLocationLookup": "We couldn't look up your address on the map right now, so nothing was changed. Please try saving again in a moment."
   },
   "Dashboard": {
     "title": "Dashboard",
