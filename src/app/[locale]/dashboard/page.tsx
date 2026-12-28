@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getLocationModes } from "@/lib/location-privacy";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
@@ -57,6 +58,8 @@ export default async function DashboardPage({
     );
   }
 
+  const locationMode = (await getLocationModes(supabase, [profile.id])).get(profile.id) ?? "exact";
+
   const [{ data: primaryCategory }, { data: listings }] = await Promise.all([
     supabase
       .from("profile_categories")
@@ -105,7 +108,7 @@ export default async function DashboardPage({
         </Link>
       </div>
 
-      {(profile.lat == null || profile.lng == null) && (
+      {locationMode !== "hidden" && (profile.lat == null || profile.lng == null) && (
         <Link
           href="/dashboard/profile"
           className="block rounded-xl border border-accent bg-accent-soft px-4 py-3.5 text-[14px] leading-[1.5] text-ink transition hover:border-action"

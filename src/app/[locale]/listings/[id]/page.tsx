@@ -8,6 +8,7 @@ import { MessageSellerButton } from "@/components/message-seller-button";
 import { MobileActionBar } from "@/components/mobile-action-bar";
 import { ContactReveal } from "@/components/contact-reveal";
 import { MiniMap } from "@/components/mini-map";
+import { getLocationModes } from "@/lib/location-privacy";
 import { DirectionsLinks } from "@/components/directions-links";
 import { IconShield, IconLeaf } from "@/components/icons";
 import { ProPill, VerifiedPill } from "@/components/pro-avatar";
@@ -172,6 +173,10 @@ export default async function ListingDetailPage({
     if (!inactive) notFound();
     return <InactiveListing listing={inactive} locale={locale} viewerId={viewer?.id ?? null} />;
   }
+
+  const approximate = rawProfile?.id
+    ? (await getLocationModes(supabase, [rawProfile.id])).get(rawProfile.id) === "approx"
+    : false;
 
   const [{ data: images }, { data: allCategories }] = await Promise.all([
     supabase.from("listing_images").select("url").eq("listing_id", id).order("sort_order"),
@@ -436,9 +441,14 @@ export default async function ListingDetailPage({
                     lat={listing.lat}
                     lng={listing.lng}
                     color={isSell ? "var(--color-action)" : "var(--color-accent)"}
+                    approximate={approximate}
                   />
                 </div>
-                <DirectionsLinks lat={listing.lat} lng={listing.lng} label={t("getDirections")} />
+                {approximate ? (
+                  <div className="px-4 py-3 text-[13px] text-muted">{tProfile("approxLocationNote")}</div>
+                ) : (
+                  <DirectionsLinks lat={listing.lat} lng={listing.lng} label={t("getDirections")} />
+                )}
               </div>
             )}
 

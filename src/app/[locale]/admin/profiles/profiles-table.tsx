@@ -12,6 +12,7 @@ export type AdminProfileRow = {
   slug: string;
   address: string | null;
   onMap: boolean;
+  locationMode: "exact" | "approx" | "hidden";
   status: "active" | "suspended";
   verified: boolean;
   adminBadge: boolean;
@@ -152,11 +153,19 @@ export function ProfilesTable({ locale, profiles }: { locale: string; profiles: 
                       {p.businessName}
                     </Link>
                     {p.address && <div className="text-xs text-[#7a7566]">{p.address}</div>}
-                    {!p.onMap && (
+                    {p.locationMode === "hidden" ? (
+                      <span className="mt-1 inline-block rounded-full bg-[#ece8dc] px-2 py-0.5 text-[11px] font-semibold text-[#55503f]">
+                        {t("profileHiddenFromMap")}
+                      </span>
+                    ) : !p.onMap ? (
                       <span className="mt-1 inline-block rounded-full bg-[#fbe3dc] px-2 py-0.5 text-[11px] font-semibold text-[#8a2f1e]">
                         {t("profileNotOnMap")}
                       </span>
-                    )}
+                    ) : p.locationMode === "approx" ? (
+                      <span className="mt-1 inline-block rounded-full bg-[#ece8dc] px-2 py-0.5 text-[11px] font-semibold text-[#55503f]">
+                        {t("profileApproxOnMap")}
+                      </span>
+                    ) : null}
                   </td>
                   <td className="max-w-48 px-4 py-3 text-[#55503f]">
                     {p.categories.length > 0 ? p.categories.join(", ") : "—"}

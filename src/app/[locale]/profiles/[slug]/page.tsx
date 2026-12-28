@@ -7,6 +7,7 @@ import { MessageSellerButton } from "@/components/message-seller-button";
 import { IconPin, IconPhone, IconMail, IconCheckmark, IconShield, IconGlobe } from "@/components/icons";
 import { websiteLink } from "@/lib/website";
 import { MiniMap } from "@/components/mini-map";
+import { getLocationModes } from "@/lib/location-privacy";
 import { DirectionsLinks } from "@/components/directions-links";
 import { ViewTracker } from "./view-tracker";
 import Image from "next/image";
@@ -98,6 +99,8 @@ export default async function PublicProfilePage({
     .maybeSingle();
 
   if (!profile) notFound();
+
+  const approximate = (await getLocationModes(supabase, [profile.id])).get(profile.id) === "approx";
 
   const {
     data: { user: viewer },
@@ -252,9 +255,13 @@ export default async function PublicProfilePage({
       {profile.lat != null && profile.lng != null && (
         <div className="overflow-hidden rounded-2xl border border-line bg-white sm:hidden">
           <div className="h-[200px] bg-map-bg">
-            <MiniMap lat={profile.lat} lng={profile.lng} />
+            <MiniMap lat={profile.lat} lng={profile.lng} approximate={approximate} />
           </div>
-          <DirectionsLinks lat={profile.lat} lng={profile.lng} label={t("getDirections")} />
+          {approximate ? (
+            <div className="px-4 py-3 text-[13px] text-muted">{tProfile("approxLocationNote")}</div>
+          ) : (
+            <DirectionsLinks lat={profile.lat} lng={profile.lng} label={t("getDirections")} />
+          )}
         </div>
       )}
     </div>
@@ -364,9 +371,13 @@ export default async function PublicProfilePage({
             {profile.lat != null && profile.lng != null && (
               <div className="overflow-hidden rounded-2xl border border-line bg-white">
                 <div className="h-[240px] bg-map-bg">
-                  <MiniMap lat={profile.lat} lng={profile.lng} />
+                  <MiniMap lat={profile.lat} lng={profile.lng} approximate={approximate} />
                 </div>
-                <DirectionsLinks lat={profile.lat} lng={profile.lng} label={t("getDirections")} />
+                {approximate ? (
+                  <div className="px-4 py-3 text-[13px] text-muted">{tProfile("approxLocationNote")}</div>
+                ) : (
+                  <DirectionsLinks lat={profile.lat} lng={profile.lng} label={t("getDirections")} />
+                )}
               </div>
             )}
             {viewer && (

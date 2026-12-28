@@ -99,6 +99,7 @@ installed but used ad hoc for manual visual verification (screenshot a local
   `search_body`; `profiles.search_name`, `search_place`, `search_body`) are
   lower-cased, accent-free copies made by `public.fold_text()`. They are
   generated columns: never write to them.
+- **Location privacy** (migration 0056, `src/lib/location-privacy.ts`): `profiles.location_mode` is `exact` / `approx` / `hidden`. For approx the saved lat/lng is already a ~5 km grid-cell centre and `profiles.address` only the municipality; hidden has no lat/lng. The full address is owner-only in `profile_contacts.street_address`. Listings copy the profile point, so the profile save moves them too: **never write an exact point or street address into a public column for an approx/hidden profile.**
 - **Expiry:** a listing expires by `expires_at` passing; nothing sets
   `status = 'expired'`. An expired listing shows a "no longer active" page
   (noindex, similar listings, owner gets a renew link) for

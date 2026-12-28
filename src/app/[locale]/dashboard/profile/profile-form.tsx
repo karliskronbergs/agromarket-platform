@@ -11,6 +11,7 @@ import { Spinner } from "@/components/spinner";
 import { saveProfile, type ProfileState } from "./actions";
 import { ProfileMediaEditor } from "./media-editor";
 import { AddressAutocomplete } from "./address-autocomplete";
+import { LOCATION_MODES, type LocationMode } from "@/lib/location-privacy";
 
 type Category = CategoryRow;
 type Attribute = AttributeInfo & { id: string };
@@ -27,6 +28,8 @@ export function ProfileForm({
   initial,
   lat,
   lng,
+  locationMode: initialLocationMode = "exact",
+  locationModeSupported = true,
 }: {
   locale: string;
   categories: Category[];
@@ -35,6 +38,8 @@ export function ProfileForm({
   selectedAttributeIds: string[];
   lat: number | null;
   lng: number | null;
+  locationMode?: LocationMode;
+  locationModeSupported?: boolean;
   initial?: {
     businessName: string;
     description: string;
@@ -54,6 +59,9 @@ export function ProfileForm({
     error: null,
   });
   const [businessName, setBusinessName] = useState(initial?.businessName ?? "");
+  const [locationMode, setLocationMode] = useState<LocationMode>(initialLocationMode);
+  // The preview shows what's saved; a changed choice applies on save.
+  const savedMode = initialLocationMode;
 
   return (
     <form action={formAction} encType="multipart/form-data" className="flex flex-col gap-5">
@@ -146,9 +154,39 @@ export function ProfileForm({
 
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-ink">{td("profileMapTitle")}</span>
-          {lat != null && lng != null ? (
+          {locationModeSupported && (
+            <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+              <legend className="sr-only">{t("locationModeTitle")}</legend>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {LOCATION_MODES.map((mode) => (
+                  <label
+                    key={mode}
+                    className="flex cursor-pointer flex-col gap-0.5 rounded-xl border border-line-strong bg-white px-3.5 py-3 transition has-checked:border-action has-checked:bg-action-soft has-focus-visible:outline-2 has-focus-visible:outline-action"
+                  >
+                    <span className="flex items-center gap-2 text-[14px] font-semibold text-ink">
+                      <input
+                        type="radio"
+                        name="locationMode"
+                        value={mode}
+                        checked={locationMode === mode}
+                        onChange={() => setLocationMode(mode)}
+                        className="h-4 w-4 accent-[var(--color-action)]"
+                      />
+                      {t(`locationMode_${mode}`)}
+                    </span>
+                    <span className="pl-6 text-[12.5px] leading-[1.45] text-muted">{t(`locationModeHint_${mode}`)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {savedMode === "hidden" ? (
+            <div className="flex h-[120px] items-center justify-center rounded-xl bg-subtle px-4 text-center text-[13px] text-muted">
+              {t("locationHiddenPreview")}
+            </div>
+          ) : lat != null && lng != null ? (
             <div className="h-[180px] overflow-hidden rounded-xl border border-line bg-map-bg">
-              <MiniMap lat={lat} lng={lng} />
+              <MiniMap lat={lat} lng={lng} approximate={savedMode === "approx"} />
             </div>
           ) : (
             <div className="flex h-[180px] items-center justify-center rounded-xl bg-subtle px-4 text-center text-[13px] text-muted">

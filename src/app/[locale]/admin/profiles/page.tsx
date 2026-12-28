@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { ProfilesTable, type AdminProfileRow } from "./profiles-table";
+import { parseLocationMode } from "@/lib/location-privacy";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,12 @@ export default async function AdminProfilesPage({
       supabase.from("profile_contacts").select("profile_id, phone, contact_email"),
     ]);
 
+  // Own query: before migration 0056 the column is missing (then all "exact").
+  const { data: modeRows } = await supabase.from("profiles").select("id, location_mode");
+  const modeByProfile = new Map(
+    ((modeRows ?? []) as { id: string; location_mode: string | null }[]).map((r) => [r.id, parseLocationMode(r.location_mode)]),
+  );
+
   const contactByProfile = new Map((contacts ?? []).map((c) => [c.profile_id, c]));
 
   const categoriesByProfile = new Map<string, string[]>();
@@ -46,6 +53,7 @@ export default async function AdminProfilesPage({
     slug: p.slug,
     address: p.address,
     onMap: p.lat != null && p.lng != null,
+    locationMode: modeByProfile.get(p.id) ?? "exact",
     status: p.status,
     verified: p.verified,
     adminBadge: p.admin_badge,

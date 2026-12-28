@@ -175,7 +175,16 @@
     "notOnMapTitle": "Your profile isn't on the map yet.",
     "notOnMapText": "We couldn’t find the address “{address}” on the map. Start typing your address, pick it from the suggestions, then save again.",
     "notOnMapShort": "We couldn't find your address.",
-    "notOnMapFix": "Fix the address"
+    "notOnMapFix": "Fix the address",
+    "locationModeTitle": "Location on the map",
+    "locationMode_exact": "Exact",
+    "locationModeHint_exact": "Your address is shown on the map.",
+    "locationMode_approx": "Approximate",
+    "locationModeHint_approx": "Only the area (~5 km) and municipality are shown. No street or house.",
+    "locationMode_hidden": "Don't show on map",
+    "locationModeHint_hidden": "Neither your profile nor your listings are on the map. Only the municipality is shown.",
+    "locationHiddenPreview": "Your profile and listings aren't shown on the map.",
+    "approxLocationNote": "Approximate location. Contact the seller for the exact address."
   },
   "Dashboard": {
     "title": "Dashboard",
@@ -570,7 +579,9 @@
     "newsletterNone": "Nobody has agreed to receive news yet.",
     "newsletterLanguage": "Language",
     "newsletterSince": "Agreed",
-    "profileNotOnMap": "Not on map"
+    "profileNotOnMap": "Not on map",
+    "profileHiddenFromMap": "Hidden from map",
+    "profileApproxOnMap": "Approximate"
   },
   "Share": {
     "listingsCount": "{count, plural, one {# listing} other {# listings}}"

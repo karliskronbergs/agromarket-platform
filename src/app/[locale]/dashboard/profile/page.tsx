@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ProfileForm } from "./profile-form";
+import { getLocationModes } from "@/lib/location-privacy";
 
 export default async function ProfilePage({
   params,
@@ -46,6 +47,23 @@ export default async function ProfilePage({
     ? await supabase.from("profile_contacts").select("phone, contact_email").eq("profile_id", profile.id).maybeSingle()
     : { data: null };
 
+  // "Atrašanās vieta kartē" (migration 0056), in separate queries so a
+  // database without the migration yet still shows the rest of the form.
+  const { error: modeErr } = await supabase.from("profiles").select("location_mode").limit(1);
+  const locationModeSupported = !modeErr;
+  const locationMode = profile ? ((await getLocationModes(supabase, [profile.id])).get(profile.id) ?? "exact") : "exact";
+  // approx/hidden: the public address is only the municipality; the full one
+  // the business typed is kept owner-only in profile_contacts.
+  let fullAddress = profile?.address ?? "";
+  if (profile && locationMode !== "exact") {
+    const { data: c } = await supabase
+      .from("profile_contacts")
+      .select("street_address")
+      .eq("profile_id", profile.id)
+      .maybeSingle();
+    fullAddress = c?.street_address ?? fullAddress;
+  }
+
   let selectedCategoryIds: string[] = [];
   let selectedAttributeIds: string[] = [];
   if (profile) {
@@ -72,7 +90,7 @@ export default async function ProfilePage({
           </Link>
         )}
       </div>
-      {profile && (profile.lat == null || profile.lng == null) && (
+      {profile && locationMode !== "hidden" && (profile.lat == null || profile.lng == null) && (
         <div
           role="status"
           className={`mt-3 rounded-xl border px-4 py-3.5 text-[14px] leading-[1.5] text-ink ${
@@ -80,7 +98,7 @@ export default async function ProfilePage({
           }`}
         >
           <div className="font-semibold">{t("notOnMapTitle")}</div>
-          <div className="mt-1 text-muted">{t("notOnMapText", { address: profile.address ?? "" })}</div>
+          <div className="mt-1 text-muted">{t("notOnMapText", { address: fullAddress })}</div>
         </div>
       )}
       <div className="mt-2.5">
@@ -92,6 +110,8 @@ export default async function ProfilePage({
           selectedAttributeIds={selectedAttributeIds}
           lat={profile?.lat ?? null}
           lng={profile?.lng ?? null}
+          locationMode={locationMode}
+          locationModeSupported={locationModeSupported}
           initial={
             profile
               ? {
@@ -100,7 +120,7 @@ export default async function ProfilePage({
                   phone: contact?.phone ?? "",
                   contactEmail: contact?.contact_email ?? "",
                   website: profile.website ?? "",
-                  address: profile.address ?? "",
+                  address: fullAddress,
                   country: profile.country ?? "LV",
                   avatarUrl: profile.avatar_url ?? "",
                   coverUrl: profile.cover_url ?? "",

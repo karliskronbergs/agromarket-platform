@@ -175,7 +175,16 @@
     "notOnMapTitle": "Tavs profils vēl nav redzams kartē.",
     "notOnMapText": "Mēs neatradām kartē adresi „{address}”. Sāc rakstīt adresi un izvēlies to no ieteikumiem, tad saglabā vēlreiz.",
     "notOnMapShort": "Mēs neatradām Tavu adresi.",
-    "notOnMapFix": "Labot adresi"
+    "notOnMapFix": "Labot adresi",
+    "locationModeTitle": "Atrašanās vieta kartē",
+    "locationMode_exact": "Precīza",
+    "locationModeHint_exact": "Kartē redzama Tava adrese.",
+    "locationMode_approx": "Aptuvena",
+    "locationModeHint_approx": "Kartē redzams tikai apvidus (~5 km) un novads. Iela un māja netiek rādīta.",
+    "locationMode_hidden": "Nerādīt kartē",
+    "locationModeHint_hidden": "Ne profils, ne sludinājumi nav kartē. Redzams tikai novads.",
+    "locationHiddenPreview": "Tavs profils un sludinājumi kartē netiek rādīti.",
+    "approxLocationNote": "Aptuvena atrašanās vieta. Precīzu adresi uzzini, sazinoties ar pārdevēju."
   },
   "Dashboard": {
     "title": "Profils",
@@ -570,7 +579,9 @@
     "newsletterNone": "Vēl neviens nav piekritis saņemt jaunumus.",
     "newsletterLanguage": "Valoda",
     "newsletterSince": "Piekrita",
-    "profileNotOnMap": "Nav kartē"
+    "profileNotOnMap": "Nav kartē",
+    "profileHiddenFromMap": "Paslēpts no kartes",
+    "profileApproxOnMap": "Aptuvena vieta"
   },
   "Share": {
     "listingsCount": "{count, plural, zero {# sludinājumi} one {# sludinājums} other {# sludinājumi}}"
