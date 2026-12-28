@@ -20,12 +20,17 @@ export async function GET(request: NextRequest) {
   // Auto-renew opted-in listings before the notify query below runs, so a
   // renewed listing's new (future) expires_at excludes it from that query
   // naturally -- no separate "already renewed" bookkeeping needed.
+  // Renew ahead of time: this runs once a day, so renewing only what has
+  // already expired left a listing that expired just after a run hidden until
+  // the next one (a whole imported shop dark for ~15 h every 21 days). Two
+  // days' margin also covers a skipped or failed run.
+  const renewBefore = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000);
   const { data: renewed } = await supabase
     .from("listings")
     .update({ expires_at: nextExpiry.toISOString() })
     .eq("status", "active")
     .eq("auto_renew", true)
-    .lt("expires_at", now.toISOString())
+    .lt("expires_at", renewBefore.toISOString())
     .select("id");
 
   const { data: expired } = await supabase
