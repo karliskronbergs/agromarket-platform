@@ -30,7 +30,7 @@ const fold = (s: string) =>
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "");
 
-// Pro profile listings: a sticky bar of category chips + search, then one
+// Pro profile listings: a bar of category chips + search, then one
 // shelf per category. Desktop shows each shelf's first row with "Visi N →"
 // (opens the whole category as a grid); phones swipe through the shelf.
 // Every listing is in the server HTML (rows only hide extra cards with
@@ -72,9 +72,10 @@ export function ProListingShelves({
 
   return (
     <div ref={topRef} className="flex scroll-mt-[calc(120px_+_var(--cat-bar))] flex-col gap-5">
-      {/* Same search box and chip row as the map panel (MAP_PANEL_SPEC.md),
-          stuck under the back bar while the shelves scroll. */}
-      <div className="sticky top-[105px] z-[800] -mx-4 flex flex-col gap-2.5 bg-white/95 px-4 py-2.5 backdrop-blur sm:top-[calc(115px_+_var(--cat-bar))]">
+      {/* Same search box and chip row as the map panel (MAP_PANEL_SPEC.md).
+          Not sticky on purpose: stuck under the header it took too much of
+          the screen while scrolling the shelves (owner's call, 2026-12-28). */}
+      <div className="-mx-4 flex flex-col gap-2.5 px-4 py-2.5">
         <MapSearchBar key={searchKey} id="pro-shelves-search" value={query} placeholder={labels.search} onSearch={setQuery} live compact />
         <ChipScroller activeKey={results ? "" : (active ?? "all")}>
           <button data-chip="all" type="button" onClick={() => choose(null)} className={chipClass(!active && !results, false)}>
