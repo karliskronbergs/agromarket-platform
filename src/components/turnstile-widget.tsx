@@ -1,12 +1,21 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
+import { useTranslations } from "next-intl";
+import * as Sentry from "@sentry/nextjs";
 
 declare global {
   interface Window {
     turnstile?: {
-      render: (container: HTMLElement, options: { sitekey: string }) => string;
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          "error-callback"?: (code: string) => boolean | void;
+          callback?: (token: string) => void;
+        },
+      ) => string;
       reset: (widgetId?: string) => void;
       remove: (widgetId: string) => void;
     };
@@ -22,15 +31,46 @@ declare global {
 // on a page reached by client-side navigation (login -> "forgot password")
 // never rendered. Every reset/remove targets this widget's own id -- a bare
 // reset() with no widget on the page throws and took down the whole page.
+//
+// When the check can't run in the visitor's browser (error codes 300xxx /
+// 600xxx: privacy or ad-blocking settings, e.g. Samsung Internet's), Turnstile
+// calls error-callback. Without one it throws an unhandled error and the
+// form just fails with no token and no explanation. We show what to do and
+// a retry button, and log it to Sentry as a warning with the code.
 export function TurnstileWidget({ resetSignal }: { resetSignal?: unknown }) {
+  const t = useTranslations("Auth");
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
   const isFirstSignal = useRef(true);
+  const [failed, setFailed] = useState(false);
 
   function renderWidget() {
     if (!siteKey || !containerRef.current || !window.turnstile || widgetId.current !== null) return;
-    widgetId.current = window.turnstile.render(containerRef.current, { sitekey: siteKey });
+    widgetId.current = window.turnstile.render(containerRef.current, {
+      sitekey: siteKey,
+      callback: () => setFailed(false),
+      "error-callback": (code) => {
+        setFailed(true);
+        Sentry.captureMessage(`Turnstile check failed in the browser (${code})`, {
+          level: "warning",
+          tags: { turnstile_error: code },
+        });
+        return true; // handled: don't throw
+      },
+    });
+  }
+
+  function retry() {
+    setFailed(false);
+    if (widgetId.current === null) return renderWidget();
+    try {
+      window.turnstile?.reset(widgetId.current);
+    } catch {
+      // widget gone: render a new one
+      widgetId.current = null;
+      renderWidget();
+    }
   }
 
   useEffect(() => {
@@ -76,6 +116,14 @@ export function TurnstileWidget({ resetSignal }: { resetSignal?: unknown }) {
         onReady={renderWidget}
       />
       <div ref={containerRef} />
+      {failed && (
+        <div role="alert" className="rounded-md bg-subtle px-3.5 py-3 text-[13px] leading-[1.5] text-ink">
+          <p>{t("captchaFailed")}</p>
+          <button type="button" onClick={retry} className="mt-2 font-medium text-action underline underline-offset-2">
+            {t("captchaRetry")}
+          </button>
+        </div>
+      )}
     </>
   );
 }

@@ -111,7 +111,9 @@
     "updatePassword": "Save new password",
     "passwordUpdated": "Password saved. Redirecting to your dashboard...",
     "resetLinkInvalid": "This link is no longer valid. Request a new password reset link.",
-    "newsletterConsent": "I agree to receive news by email"
+    "newsletterConsent": "I agree to receive news by email",
+    "captchaFailed": "The security check couldn't run in your browser. Try again. If it still fails, turn off the ad blocker or tracking protection for this site, or use another browser (e.g. Chrome).",
+    "captchaRetry": "Try again"
   },
   "Profile": {
     "createTitle": "Create your business profile",

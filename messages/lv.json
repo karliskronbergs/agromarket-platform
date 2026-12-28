@@ -111,7 +111,9 @@
     "updatePassword": "Saglabāt jauno paroli",
     "passwordUpdated": "Parole saglabāta. Tiec novirzīts uz savu profilu...",
     "resetLinkInvalid": "Šī saite vairs nav derīga. Pieprasi jaunu paroles atjaunošanas saiti.",
-    "newsletterConsent": "Piekrītu saņemt jaunumus savā e-pastā"
+    "newsletterConsent": "Piekrītu saņemt jaunumus savā e-pastā",
+    "captchaFailed": "Drošības pārbaude Tavā pārlūkā neizdevās. Mēģini vēlreiz. Ja neizdodas, izslēdz reklāmu bloķētāju vai izsekošanas aizsardzību šai lapai, vai izmanto citu pārlūku (piem., Chrome).",
+    "captchaRetry": "Mēģināt vēlreiz"
   },
   "Profile": {
     "createTitle": "Izveido sava uzņēmuma profilu",
