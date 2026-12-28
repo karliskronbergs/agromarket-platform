@@ -38,7 +38,7 @@ export default async function DashboardPage({
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "id, business_name, slug, address, avatar_url, verified, verification_requested_at, view_count, listing_view_count",
+      "id, business_name, slug, address, lat, lng, avatar_url, verified, verification_requested_at, view_count, listing_view_count",
     )
     .eq("user_id", user!.id)
     .maybeSingle();
@@ -104,6 +104,17 @@ export default async function DashboardPage({
           {t("addListing")}
         </Link>
       </div>
+
+      {(profile.lat == null || profile.lng == null) && (
+        <Link
+          href="/dashboard/profile"
+          className="block rounded-xl border border-accent bg-accent-soft px-4 py-3.5 text-[14px] leading-[1.5] text-ink transition hover:border-action"
+        >
+          <span className="font-semibold">{tProfile("notOnMapTitle")}</span>{" "}
+          <span className="text-muted">{tProfile("notOnMapShort")}</span>{" "}
+          <span className="font-medium text-action">{tProfile("notOnMapFix")} →</span>
+        </Link>
+      )}
 
       <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-white p-5">
         <div className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-full ${profile.avatar_url ? "bg-white" : "bg-avatar"}`}>

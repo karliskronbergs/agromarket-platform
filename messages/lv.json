@@ -165,7 +165,17 @@
     "cropHint": "Velc attēlu, lai to pārvietotu. Ar slīdni maini izmēru.",
     "cropZoom": "Izmērs",
     "cropSave": "Gatavs",
-    "cropCancel": "Atcelt"
+    "cropCancel": "Atcelt",
+    "errorBusinessName": "Uzņēmuma nosaukumam jābūt 2–120 rakstzīmes garam.",
+    "errorAddress": "Ievadi adresi (vismaz 3 rakstzīmes).",
+    "errorInvalid": "Pārbaudi ievadīto informāciju un mēģini vēlreiz.",
+    "errorCategory": "Izvēlies vismaz vienu kategoriju.",
+    "errorNameTaken": "Šāds uzņēmuma nosaukums jau ir aizņemts. Lūdzu, izvēlies citu.",
+    "errorSave": "Profilu neizdevās saglabāt. Mēģini vēlreiz.",
+    "notOnMapTitle": "Tavs profils vēl nav redzams kartē.",
+    "notOnMapText": "Mēs neatradām kartē adresi „{address}”. Sāc rakstīt adresi un izvēlies to no ieteikumiem, tad saglabā vēlreiz.",
+    "notOnMapShort": "Mēs neatradām Tavu adresi.",
+    "notOnMapFix": "Labot adresi"
   },
   "Dashboard": {
     "title": "Profils",
@@ -559,7 +569,8 @@
     "newsletterCount": "{count, plural, one {# piekritis} other {# piekrituši}}",
     "newsletterNone": "Vēl neviens nav piekritis saņemt jaunumus.",
     "newsletterLanguage": "Valoda",
-    "newsletterSince": "Piekrita"
+    "newsletterSince": "Piekrita",
+    "profileNotOnMap": "Nav kartē"
   },
   "Share": {
     "listingsCount": "{count, plural, zero {# sludinājumi} one {# sludinājums} other {# sludinājumi}}"

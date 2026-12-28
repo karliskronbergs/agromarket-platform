@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail, emailLayout, emailButton, ADMIN_NOTIFICATION_EMAIL } from "@/lib/email";
@@ -10,12 +11,12 @@ import { getAdminEmails } from "@/lib/supabase/admin";
 export type ProfileState = { error: string | null };
 
 const profileSchema = z.object({
-  businessName: z.string().min(2, "Business name is required.").max(120),
+  businessName: z.string().trim().min(2).max(120),
   description: z.string().max(2000).optional(),
   phone: z.string().max(40).optional(),
   contactEmail: z.string().max(200).optional(),
   website: z.string().max(200).optional(),
-  address: z.string().min(3, "Address is required.").max(200),
+  address: z.string().trim().min(3).max(200),
   country: z.enum(["LV", "LT", "EE"]).default("LV"),
   categoryIds: z.array(z.string().uuid()),
   attributeIds: z.array(z.string().uuid()).optional(),
@@ -89,8 +90,16 @@ export async function saveProfile(
     attributeIds: formData.getAll("attributeIds").map(String),
   });
 
+  // Errors are shown to the business as-is, so they come from the messages
+  // files (lv/en), not zod's English defaults.
+  const t = await getTranslations({ locale, namespace: "Profile" });
+
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+    const field = parsed.error.issues[0]?.path[0];
+    return {
+      error:
+        field === "businessName" ? t("errorBusinessName") : field === "address" ? t("errorAddress") : t("errorInvalid"),
+    };
   }
 
   const { data: adminRow } = await supabase
@@ -101,7 +110,7 @@ export async function saveProfile(
   const isAdmin = !!adminRow;
 
   if (!isAdmin && parsed.data.categoryIds.length === 0) {
-    return { error: "Pick at least one category." };
+    return { error: t("errorCategory") };
   }
 
   const { data: existing } = await supabase
@@ -117,7 +126,7 @@ export async function saveProfile(
   if (existing?.id) nameClashQuery = nameClashQuery.neq("id", existing.id);
   const { data: nameClash } = await nameClashQuery.maybeSingle();
   if (nameClash) {
-    return { error: "This business name is already taken. Please choose a different one." };
+    return { error: t("errorNameTaken") };
   }
 
   let slug = existing?.slug;
@@ -137,8 +146,12 @@ export async function saveProfile(
     }
   }
 
+  // Look the address up again when it changed, and also when the profile
+  // still has no map point (the last lookup found nothing, or OpenStreetMap
+  // didn't answer) -- otherwise resaving the same address never retries.
   const addressChanged = !existing || existing.address !== parsed.data.address;
-  const geo = addressChanged
+  const needsLookup = addressChanged || existing?.lat == null || existing?.lng == null;
+  const geo = needsLookup
     ? await geocode(parsed.data.address)
     : { lat: existing?.lat, lng: existing?.lng, regionName: existing?.region_name, regionCode: existing?.region_code };
 
@@ -197,9 +210,10 @@ export async function saveProfile(
 
   if (error || !profile) {
     if (error?.code === "23505" && error.message.includes("business_name")) {
-      return { error: "This business name is already taken. Please choose a different one." };
+      return { error: t("errorNameTaken") };
     }
-    return { error: error?.message ?? "Could not save profile." };
+    console.error("[profile] save failed", error);
+    return { error: t("errorSave") };
   }
 
   await supabase.from("profile_contacts").upsert(
@@ -231,6 +245,8 @@ export async function saveProfile(
     );
   }
 
+  const onMap = geo?.lat != null && geo?.lng != null;
+
   if (!existing) {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lauks24.lv";
     const adminEmails = await getAdminEmails();
@@ -240,13 +256,16 @@ export async function saveProfile(
       html: emailLayout(
         locale,
         `<p>Reģistrējies jauns profils: <strong>${parsed.data.businessName}</strong>.</p>
+         ${onMap ? "" : `<p><strong>Adrese kartē netika atrasta</strong> („${parsed.data.address.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}”), tāpēc profils kartē nav redzams.</p>`}
          ${emailButton(`${siteUrl}/${locale}/profiles/${profile.slug}`, "Skatīt profilu")}`,
       ),
     });
   }
 
   revalidatePath(`/${locale}/dashboard`);
-  redirect(`/${locale}/profiles/${profile.slug}`);
+  // Not on the map: stay on the form, which says so and how to fix it,
+  // instead of the public page looking as if everything worked.
+  redirect(onMap ? `/${locale}/profiles/${profile.slug}` : `/${locale}/dashboard/profile?notice=noLocation`);
 }
 
 export async function requestVerification(locale: string) {

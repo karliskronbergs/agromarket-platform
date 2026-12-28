@@ -6,10 +6,13 @@ import { ProfileForm } from "./profile-form";
 
 export default async function ProfilePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ notice?: string }>;
 }) {
   const { locale } = await params;
+  const { notice } = await searchParams;
   const t = await getTranslations("Profile");
   const td = await getTranslations("Dashboard");
   const supabase = await createClient();
@@ -69,6 +72,17 @@ export default async function ProfilePage({
           </Link>
         )}
       </div>
+      {profile && (profile.lat == null || profile.lng == null) && (
+        <div
+          role="status"
+          className={`mt-3 rounded-xl border px-4 py-3.5 text-[14px] leading-[1.5] text-ink ${
+            notice === "noLocation" ? "border-accent bg-accent-soft" : "border-line bg-subtle"
+          }`}
+        >
+          <div className="font-semibold">{t("notOnMapTitle")}</div>
+          <div className="mt-1 text-muted">{t("notOnMapText", { address: profile.address ?? "" })}</div>
+        </div>
+      )}
       <div className="mt-2.5">
         <ProfileForm
           locale={locale}

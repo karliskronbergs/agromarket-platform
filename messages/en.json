@@ -165,7 +165,17 @@
     "cropHint": "Drag the image to move it. Use the slider to resize.",
     "cropZoom": "Size",
     "cropSave": "Done",
-    "cropCancel": "Cancel"
+    "cropCancel": "Cancel",
+    "errorBusinessName": "The business name must be 2–120 characters long.",
+    "errorAddress": "Enter an address (at least 3 characters).",
+    "errorInvalid": "Check what you entered and try again.",
+    "errorCategory": "Pick at least one category.",
+    "errorNameTaken": "This business name is already taken. Please choose a different one.",
+    "errorSave": "Your profile couldn't be saved. Please try again.",
+    "notOnMapTitle": "Your profile isn't on the map yet.",
+    "notOnMapText": "We couldn’t find the address “{address}” on the map. Start typing your address, pick it from the suggestions, then save again.",
+    "notOnMapShort": "We couldn't find your address.",
+    "notOnMapFix": "Fix the address"
   },
   "Dashboard": {
     "title": "Dashboard",
@@ -559,7 +569,8 @@
     "newsletterCount": "{count, plural, one {# subscriber} other {# subscribers}}",
     "newsletterNone": "Nobody has agreed to receive news yet.",
     "newsletterLanguage": "Language",
-    "newsletterSince": "Agreed"
+    "newsletterSince": "Agreed",
+    "profileNotOnMap": "Not on map"
   },
   "Share": {
     "listingsCount": "{count, plural, one {# listing} other {# listings}}"

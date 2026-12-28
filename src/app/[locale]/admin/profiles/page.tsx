@@ -16,7 +16,7 @@ export default async function AdminProfilesPage({
       supabase
         .from("profiles")
         .select(
-          "id, business_name, slug, address, status, verified, admin_badge, view_count, listing_view_count, created_at",
+          "id, business_name, slug, address, lat, lng, status, verified, admin_badge, view_count, listing_view_count, created_at",
         )
         .order("created_at", { ascending: false }),
       supabase.from("profile_categories").select("profile_id, categories(name_lv, name_en)"),
@@ -45,6 +45,7 @@ export default async function AdminProfilesPage({
     businessName: p.business_name,
     slug: p.slug,
     address: p.address,
+    onMap: p.lat != null && p.lng != null,
     status: p.status,
     verified: p.verified,
     adminBadge: p.admin_badge,
