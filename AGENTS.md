@@ -38,8 +38,12 @@ Turnstile widget (below).
 - `izsole-lauks24`: no remote, no CI. Deploy with `vercel --prod --yes` from
   that repo's directory, immediately after committing there too.
 - CI here (`.github/workflows/ci.yml`): typecheck (`tsc --noEmit`) → unit
-  tests (`npm test`) → `npm run build`, on every push/PR to `main`. No GitHub
-  secrets are configured or needed — every route in this app renders on
+  tests (`npm test`) → `npm run build`, on every push/PR to `main`, then an
+  `e2e` job (Playwright smoke tests in `e2e/` against the real Supabase, read
+  only; its repo secrets are the public Supabase URL/anon key and a test
+  account). The tests find live data through the catalog (`e2e/helpers.ts`),
+  so a catalog/map design change can break them. The build itself needs no
+  secrets — every route in this app renders on
   demand (`ƒ` in the build output, not `○` static), so the Supabase/Resend/
   Turnstile env reads never execute during `next build`.
 - `izsole-lauks24` has no CI (no remote to run it on) — a `prebuild` npm
