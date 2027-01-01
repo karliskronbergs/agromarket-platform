@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+/* Arial sized to Lexend's metrics, shown until Lexend has loaded (layout.tsx).
+   The values are the ones next/font/google generated for Lexend. */
+@font-face {
+  font-family: "Lexend Fallback";
+  src: local("Arial");
+  ascent-override: 90.98%;
+  descent-override: 22.74%;
+  line-gap-override: 0%;
+  size-adjust: 109.91%;
+}
+
 /* Colour tokens. One role per colour family -- use these classes
    (bg-brand, text-action, border-line, ...) instead of hex values:
      brand   = identity & structure: header, footer, dark banners, map panel
