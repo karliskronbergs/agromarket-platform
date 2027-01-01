@@ -1,24 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
 
 // Fallback for 404s outside the [locale] segment (e.g. a route that doesn't
-// match any locale at all). Same stale-edge-response workaround as
-// src/app/[locale]/not-found.tsx — see that file for why this retries once.
+// match any locale at all). No reload-once hack any more: see
+// src/app/[locale]/not-found.tsx.
 export default function NotFound() {
-  useEffect(() => {
-    try {
-      const key = `nf-retry:${window.location.pathname}`;
-      if (!sessionStorage.getItem(key)) {
-        sessionStorage.setItem(key, "1");
-        window.location.reload();
-      }
-    } catch {
-      // sessionStorage unavailable (e.g. private browsing) — nothing to retry
-    }
-  }, []);
-
   return (
     <html lang="lv">
       <body className="flex min-h-screen items-center justify-center bg-white px-6 text-center font-sans">

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
-import { updateSession } from "./lib/supabase/middleware";
+import { refreshSession } from "./lib/supabase/middleware";
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -12,17 +12,19 @@ const handleI18nRouting = createMiddleware(routing);
 const LOGIN_REQUIRED = /^\/(lv|en)\/(dashboard|admin)(\/|$)/;
 
 export default async function proxy(request: NextRequest) {
-  const { response, user } = await updateSession(request, handleI18nRouting(request));
+  // Session first, then routing: next-intl's response (e.g. the 307 from "/"
+  // to "/lv") is then kept as is, with any refreshed auth cookies added --
+  // see refreshSession for the 404 this order fixes.
+  const { user, applyCookies } = await refreshSession(request);
+  const response = applyCookies(handleI18nRouting(request));
 
   const { pathname, search } = request.nextUrl;
   const match = pathname.match(LOGIN_REQUIRED);
   if (!user && match) {
     const login = new URL(`/${match[1]}/auth/login`, request.url);
     login.searchParams.set("next", pathname + search);
-    const redirect = NextResponse.redirect(login);
     // Keep any cookie changes the session refresh made (e.g. clearing an expired session).
-    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
-    return redirect;
+    return applyCookies(NextResponse.redirect(login));
   }
   return response;
 }

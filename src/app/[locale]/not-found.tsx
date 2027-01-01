@@ -1,28 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
-// Vercel's edge can occasionally serve a stale 404 for a route that genuinely
-// exists, right after a cold start (seen on mobile opening the site after it
-// sat idle a while). A plain reload always fixes it, so do that once,
-// automatically. The sessionStorage guard makes sure a genuinely missing page
-// only retries once per tab instead of reloading forever.
+// A real 404 only. This used to reload itself once: it was hiding a proxy.ts
+// bug where a session-cookie refresh threw away next-intl's redirect, so "/"
+// (or "/map") 404'd for visitors with an old login cookie. Fixed at the
+// source in src/lib/supabase/middleware.ts.
 export default function NotFound() {
   const t = useTranslations("NotFound");
-
-  useEffect(() => {
-    try {
-      const key = `nf-retry:${window.location.pathname}`;
-      if (!sessionStorage.getItem(key)) {
-        sessionStorage.setItem(key, "1");
-        window.location.reload();
-      }
-    } catch {
-      // sessionStorage unavailable (e.g. private browsing) — nothing to retry
-    }
-  }, []);
 
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center gap-4 px-6 py-20 text-center">
